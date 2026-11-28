@@ -1,4 +1,4 @@
-import { AIResultCard, QueueItem, UploadArea, XrayViewer, type AIResultState, type UploadState } from '@/components/ui'
+import { AIResultCard, PendingTag, QueueItem, UploadArea, XrayViewer, type AIResultState, type UploadState } from '@/components/ui'
 import { DevItem, DevSection } from '../DevSection'
 
 const sampleBox = [{ x: 50, y: 21, width: 37.5, height: 31.25, label: 'AI: suspected area (sample)' }]
@@ -65,6 +65,10 @@ export function MedicalSection() {
         <QueueItem className="w-[760px]" position={7} name="Youssef Adel" subtitle={subtitle} priority="normal" timer={{ state: 'stopped', label: 'Seen after 08:30' }} status="completed" />
         <QueueItem className="w-[760px]" position={8} name="Youssef Adel" subtitle={subtitle} missingInfo="Missing: contact number" priority="normal" timer={{ state: 'normal', label: '05:00 waiting' }} status="missing-information" />
         <QueueItem className="w-[760px]" position={9} name="Youssef Adel" subtitle={subtitle} fairness priority="normal" timer={{ state: 'almost-due', label: '02:10 left' }} status="waiting" />
+      </DevItem>
+      <DevItem name="Pending Tag" node="2179:2015">
+        <PendingTag />
+        <PendingTag type="timer" />
       </DevItem>
     </DevSection>
   )

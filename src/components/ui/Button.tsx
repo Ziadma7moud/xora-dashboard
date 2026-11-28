@@ -6,14 +6,16 @@ export type ButtonVariant = 'primary' | 'neutral' | 'text' | 'destructive'
 
 type ButtonProps = ComponentProps<'button'> & {
   variant?: ButtonVariant
-  /** md = standard 40px button; lg = 56px full-width form button used on the auth screens. */
-  size?: 'md' | 'lg'
+  /** md = standard 40px button; action = 48px page action ("Register new patient"); lg = 56px auth form button. */
+  size?: 'md' | 'action' | 'lg'
   /** Shows the spinner and blocks clicks (Figma State=Loading). */
   loading?: boolean
   /** Action result feedback — Primary only (Figma State=Success / Error). */
   feedback?: 'success' | 'error'
   /** Optional leading icon. */
   icon?: ReactNode
+  /** Optional trailing icon, e.g. the plus on "Register new patient". */
+  iconEnd?: ReactNode
 }
 
 const base =
@@ -49,6 +51,7 @@ export function Button({
   loading = false,
   feedback,
   icon,
+  iconEnd,
   className,
   children,
   disabled,
@@ -62,8 +65,8 @@ export function Button({
   } else if (variant === 'primary' && !loading && !disabled && feedback === 'error') {
     look = 'bg-error-500 text-error-25'
   }
-  const font = size === 'lg' || variant === 'text' ? 'text-16-semibold' : 'text-14-semibold'
-  const height = size === 'lg' ? 'h-14' : 'h-10'
+  const font = size !== 'md' || variant === 'text' ? 'text-16-semibold' : 'text-14-semibold'
+  const height = { md: 'h-10', action: 'h-12', lg: 'h-14' }[size]
 
   let leading = icon
   if (loading) leading = <LoaderCircle className="size-4 animate-spin" aria-hidden />
@@ -82,6 +85,7 @@ export function Button({
     >
       {leading}
       {children}
+      {iconEnd}
     </button>
   )
 }

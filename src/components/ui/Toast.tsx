@@ -40,12 +40,12 @@ export function Toast({ type = 'info', title, message, onDismiss, className }: T
   )
 }
 
-/** Renders queued toasts top-right. Mount once in the app shell. */
+/** Renders queued toasts top-right, 16px under the 105px App Header (Figma 4026:8143). Mount once in the app shell. */
 export function Toaster() {
   const toasts = useToastStore((s) => s.toasts)
   const dismiss = useToastStore((s) => s.dismiss)
   return (
-    <div className="pointer-events-none fixed top-6 right-6 z-50 flex flex-col gap-3">
+    <div className="pointer-events-none fixed top-[121px] right-6 z-50 flex flex-col gap-3">
       {toasts.map((t) => (
         <Toast
           key={t.id}

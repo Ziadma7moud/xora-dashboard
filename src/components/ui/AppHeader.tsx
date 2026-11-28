@@ -1,3 +1,4 @@
+import { CircleAlert } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/cn'
 import { NotificationBell } from './NotificationBell'
@@ -16,6 +17,8 @@ type AppHeaderProps = {
   user: { name: string; title: string }
   accountMenuOpen?: boolean
   onAccountMenuClick?: () => void
+  /** Shows the "Offline — changes will not be saved" pill (Figma Dashboard / Offline 2479:22788). */
+  offline?: boolean
   /** Slot for header overlays (notification panel, account menu), positioned by the caller. */
   children?: ReactNode
   className?: string
@@ -33,6 +36,7 @@ export function AppHeader({
   user,
   accountMenuOpen,
   onAccountMenuClick,
+  offline,
   children,
   className,
 }: AppHeaderProps) {
@@ -60,6 +64,15 @@ export function AppHeader({
         />
       )}
       <div className="flex h-14 shrink-0 items-center gap-6">
+        {offline && (
+          <span
+            role="status"
+            className="inline-flex h-7 items-center gap-1.5 rounded-lg border border-warning-400 bg-warning-100 px-2.5 text-12-semibold whitespace-nowrap text-warning-800"
+          >
+            <CircleAlert className="size-4" aria-hidden />
+            Offline — changes will not be saved
+          </span>
+        )}
         <div className="flex items-center border-r border-gray-100 pr-4">
           <NotificationBell
             data-overlay-trigger="notifications"

@@ -6,6 +6,7 @@ import { AppHeader, Sidebar, Toaster } from '@/components/ui'
 import { navigation } from '@/config/navigation'
 import { roles } from '@/config/roles'
 import { LogoutDialog } from '@/features/shared/LogoutDialog'
+import { useOnlineStatus } from '@/hooks/useOnlineStatus'
 import { useAuthStore } from '@/store/authStore'
 import type { Role } from '@/types/domain'
 import { HeaderOverlays, type OpenOverlay } from './HeaderOverlays'
@@ -20,6 +21,7 @@ export function AppShell({ role }: { role: Role }) {
   const [open, setOpen] = useState<OpenOverlay>(null)
   const [logoutOpen, setLogoutOpen] = useState(false)
   const [search, setSearch] = useState('')
+  const online = useOnlineStatus()
   const matches = useMatches()
   const breadcrumb = [...matches].reverse().map((m) => (m.handle as RouteHandle | undefined)?.breadcrumb).find(Boolean)
 
@@ -45,6 +47,7 @@ export function AppShell({ role }: { role: Role }) {
           user={{ name: user.data?.name ?? '', title: user.data?.title ?? '' }}
           accountMenuOpen={open === 'account'}
           onAccountMenuClick={() => toggle('account')}
+          offline={!online}
         >
           <HeaderOverlays role={role} user={user.data} open={open} onClose={close} onLogout={() => setLogoutOpen(true)} />
         </AppHeader>

@@ -71,6 +71,10 @@ export type Visit = {
   /** Views requested, e.g. "AP + Lateral · Left". */
   views?: string
   assignedDoctorId?: string
+  /** When the doctor opened the case — stops the waiting timer ("Seen after 01:40"). */
+  reviewStartedAt?: string
+  /** When the doctor completed the case. */
+  completedAt?: string
 }
 
 /** Right-hand "Notification details" card on the Notifications page. */

@@ -8,6 +8,7 @@ import {
   PatientTableRow,
   StaffRow,
   StatCard,
+  StatCardSkeleton,
 } from '@/components/ui'
 import { DevItem, DevSection } from '../DevSection'
 
@@ -28,6 +29,7 @@ export function DataSection() {
         <StatCard className="w-64" tone="attention" value="0" label="Label" chip="Supporting text" />
         <StatCard className="w-64" tone="success" value="0" label="Label" chip="Supporting text" />
         <StatCard className="w-64" loading />
+        <StatCardSkeleton className="w-64" />
       </DevItem>
       <DevItem name="Info Field" node="4024:3125">
         <InfoField label="National ID" value="29708211234567" />

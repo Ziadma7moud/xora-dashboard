@@ -14,9 +14,9 @@ const tones: Record<StatTone, { border: string; circle: string; value: string; c
   },
   critical: {
     border: 'border-error-200',
-    circle: 'bg-error-50 text-error-500',
-    value: 'text-error-500',
-    chip: 'bg-error-50 text-error-500',
+    circle: 'bg-error-50 text-error-400',
+    value: 'text-error-400',
+    chip: 'bg-error-50 text-error-400',
     icon: <TriangleAlert />,
   },
   attention: {
@@ -48,6 +48,23 @@ type StatCardProps = {
 }
 
 const shell = 'flex items-center gap-4 rounded-2xl border-l-2 bg-gray-25 px-6 py-4 shadow-cardshadow'
+
+/** Loading placeholder used on the dashboards while figures load (Figma "Stat Card", loading: 3 bars). */
+export function StatCardSkeleton({ className }: { className?: string }) {
+  return (
+    <div
+      aria-hidden
+      className={cn(
+        'flex h-[120px] animate-pulse flex-col items-start gap-2.5 rounded-xl border border-gray-100 bg-gray-25 px-6 py-[18px]',
+        className,
+      )}
+    >
+      <div className="h-3 w-[110px] rounded bg-gray-50" />
+      <div className="h-7 w-[70px] rounded bg-gray-50" />
+      <div className="h-2.5 w-[150px] rounded bg-gray-50" />
+    </div>
+  )
+}
 
 /** KPI card: icon, number, label and chip (Figma "Stat Card v4"). */
 export function StatCard({ tone = 'neutral', value, label, chip, icon, loading, className }: StatCardProps) {

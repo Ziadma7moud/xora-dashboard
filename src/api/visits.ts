@@ -9,7 +9,7 @@ export type VisitWithPatient = Visit & { patient: Patient }
 const PRIORITY_RANK = { critical: 0, urgent: 1, normal: 2 } as const
 const ACTIVE: CaseStatus[] = ['waiting', 'called', 'being-reviewed', 'missing-information', 'imaging-pending', 'ai-processing', 'ai-completed', 'ai-failed', 'overdue']
 
-function withPatient(visit: Visit): VisitWithPatient {
+export function withPatient(visit: Visit): VisitWithPatient {
   const patient = db().patients.find((p) => p.id === visit.patientId)
   if (!patient) throw new ApiError(`Patient ${visit.patientId} not found.`, 500)
   return { ...visit, patient }
