@@ -105,6 +105,8 @@
 
   /* ---------- Effects ---------- */
   --shadow-cardshadow: 1px 1px 4px 0 #0000001f;
+  /* Sidebar v5 logo tile glow (primary/600 at 12%) */
+  --shadow-logo: 0 0 12px 0 #114a6e1f;
 }
 
 /* ---------- Figma text styles: "<size>/<weight>" -> text-<size>-<weight> ---------- */

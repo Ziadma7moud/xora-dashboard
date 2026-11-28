@@ -1,0 +1,90 @@
+import { Calendar } from 'lucide-react'
+import { useId, useRef } from 'react'
+import { cn } from '@/lib/cn'
+import { FieldLabel, FieldMessage } from './FieldMessage'
+import { fieldBoxClass } from './fieldStyles'
+
+type DateInputProps = {
+  /** ISO date `YYYY-MM-DD`. */
+  value?: string
+  onChange?: (value: string) => void
+  onBlur?: () => void
+  name?: string
+  label?: string
+  helper?: string
+  error?: string
+  disabled?: boolean
+  /** Latest selectable date, ISO (Figma "Future dates disabled"). */
+  max?: string
+  min?: string
+  className?: string
+  id?: string
+}
+
+const displayFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+
+/** Formats `2026-03-12` as `12 Mar 2026` (Figma date display). */
+function formatDate(iso: string) {
+  const date = new Date(`${iso}T00:00:00`)
+  return Number.isNaN(date.getTime()) ? iso : displayFormat.format(date)
+}
+
+/**
+ * Closed date field (Figma "Select", Type=Date). Opens the browser date picker for now —
+ * the custom "Date Picker Popover" (2023:1372) will replace it when a screen needs it.
+ */
+export function DateInput({
+  value,
+  onChange,
+  onBlur,
+  name,
+  label,
+  helper,
+  error,
+  disabled,
+  max,
+  min,
+  className,
+  id,
+}: DateInputProps) {
+  const autoId = useId()
+  const fieldId = id ?? autoId
+  const inputRef = useRef<HTMLInputElement>(null)
+
+  return (
+    <div className={cn('flex flex-col gap-1.5', className)}>
+      {label && (
+        <FieldLabel htmlFor={fieldId} disabled={disabled}>
+          {label}
+        </FieldLabel>
+      )}
+      <div
+        className={cn(
+          'relative flex h-10 w-full items-center gap-2 rounded-lg px-3',
+          fieldBoxClass({ invalid: !!error, disabled }),
+        )}
+      >
+        <span className={cn('min-w-0 flex-1 truncate text-14-regular', !value && !disabled && 'text-gray-400')}>
+          {value ? formatDate(value) : 'DD / MM / YYYY'}
+        </span>
+        <Calendar className={cn('size-[18px] shrink-0', disabled ? 'text-gray-300' : 'text-gray-500')} aria-hidden />
+        <input
+          ref={inputRef}
+          id={fieldId}
+          name={name}
+          type="date"
+          value={value ?? ''}
+          min={min}
+          max={max}
+          disabled={disabled}
+          aria-invalid={!!error || undefined}
+          onChange={(e) => onChange?.(e.target.value)}
+          onBlur={onBlur}
+          onClick={() => inputRef.current?.showPicker?.()}
+          className="absolute inset-0 cursor-pointer opacity-0 disabled:cursor-not-allowed"
+        />
+      </div>
+      <FieldMessage error={error} helper={helper} disabled={disabled} />
+    </div>
+  )
+}
