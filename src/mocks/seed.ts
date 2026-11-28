@@ -1,5 +1,4 @@
-import type { AppNotification, Patient, Staff, Visit } from '@/types/models'
-import type { Role } from '@/types/domain'
+import type { Patient, Staff, StaffProfile, Visit } from '@/types/models'
 
 /**
  * Seed data for the mock DB. Names, IDs, exams and statuses come from the Figma screens
@@ -9,13 +8,47 @@ import type { Role } from '@/types/domain'
 
 const minutesAgo = (m: number) => new Date(Date.now() - m * 60_000).toISOString()
 
+/** Today at hh:mm local time, for "Today, 07:52"-style values. */
+const todayAt = (hours: number, minutes: number) => {
+  const d = new Date()
+  d.setHours(hours, minutes, 0, 0)
+  return d.toISOString()
+}
+
+type ProfileSeed = Pick<StaffProfile, 'staffId' | 'phone' | 'department' | 'shift' | 'joinedAt'>
+
+/** My Profile values from Figma (4026:7619, 4036:17536, 4044:22301, 4053:31413). */
+const profile = (p: ProfileSeed): StaffProfile => ({
+  ...p,
+  language: 'English',
+  lastLoginAt: todayAt(7, 52),
+  sessionDevice: 'Chrome on Windows',
+  passwordChangedAt: minutesAgo(32 * 24 * 60),
+  updatedAt: '2026-10-12T09:00:00.000Z',
+})
+
 export const seedStaff: Staff[] = [
-  { id: 'st-karim', name: 'Dr. Karim Adel', email: 'karim.adel@xora-hospital.eg', role: 'doctor', title: 'Emergency Physician', department: 'Emergency', status: 'active', lastActive: 'Today, 09:12' },
-  { id: 'st-mona', name: 'Mona Fathy', email: 'mona.fathy@xora-hospital.eg', role: 'receptionist', title: 'Receptionist', department: 'Emergency', status: 'active', lastActive: 'Today, 09:40' },
-  // e-mail assumed (same pattern as the Figma addresses)
-  { id: 'st-omar', name: 'Omar Nabil', email: 'omar.nabil@xora-hospital.eg', role: 'radiology', title: 'Radiology Technician', department: 'Radiology', status: 'active', lastActive: 'Today, 10:42' },
-  { id: 'st-sara', name: 'Sara Mahmoud', email: 'sara.mahmoud@xora-hospital.eg', role: 'admin', title: 'System Administrator', department: 'IT', status: 'active', lastActive: 'Today, 10:31' },
-  { id: 'st-salma', name: 'Dr. Salma Nour', email: 'salma.nour@xora-hospital.eg', role: 'doctor', title: 'Emergency Physician', department: 'Emergency', status: 'active', lastActive: 'Today, 08:05' },
+  {
+    id: 'st-karim', name: 'Dr. Karim Adel', email: 'karim.adel@xora-hospital.eg', role: 'doctor', title: 'Emergency Physician', department: 'Emergency', status: 'active', lastActive: 'Today, 09:12',
+    profile: profile({ staffId: 'EMP-0315', phone: '012 3456 7890', department: 'Emergency Medicine', shift: 'Day · 08:00–20:00', joinedAt: '2021-01-10' }),
+  },
+  {
+    id: 'st-mona', name: 'Mona Fathy', email: 'mona.fathy@xora-hospital.eg', role: 'receptionist', title: 'Receptionist', department: 'Emergency', status: 'active', lastActive: 'Today, 09:40',
+    profile: profile({ staffId: 'EMP-1042', phone: '010 1234 5678', department: 'Emergency · Reception', shift: 'Morning · 08:00–16:00', joinedAt: '2023-02-14' }),
+  },
+  {
+    id: 'st-omar', name: 'Omar Nabil', email: 'omar.nabil@xora-hospital.eg', role: 'radiology', title: 'Radiology Technician', department: 'Radiology', status: 'active', lastActive: 'Today, 10:42',
+    profile: profile({ staffId: 'EMP-2087', phone: '011 2345 6789', department: 'Radiology · Emergency', shift: 'Day · 07:00–15:00', joinedAt: '2022-09-03' }),
+  },
+  {
+    id: 'st-sara', name: 'Sara Mahmoud', email: 'sara.mahmoud@xora-hospital.eg', role: 'admin', title: 'System Administrator', department: 'IT', status: 'active', lastActive: 'Today, 10:31',
+    profile: profile({ staffId: 'EMP-0021', phone: '010 9876 5432', department: 'IT & Operations', shift: 'Office · 09:00–17:00', joinedAt: '2020-06-01' }),
+  },
+  // Not a login account — profile values assumed.
+  {
+    id: 'st-salma', name: 'Dr. Salma Nour', email: 'salma.nour@xora-hospital.eg', role: 'doctor', title: 'Emergency Physician', department: 'Emergency', status: 'active', lastActive: 'Today, 08:05',
+    profile: profile({ staffId: 'EMP-0322', phone: '012 4567 8901', department: 'Emergency Medicine', shift: 'Day · 08:00–20:00', joinedAt: '2022-04-17' }),
+  },
 ]
 
 /** Login accounts from CLAUDE.md (password for all: Xora@2026). */
@@ -57,30 +90,4 @@ export const seedVisits: Visit[] = [
   { id: 'ER-2026-00432', patientId: 'PT-004191', complaint: 'Ankle pain', priority: null, status: 'imaging-pending', arrivedAt: minutesAgo(2) },
 ]
 
-const note = (role: Role, n: Omit<AppNotification, 'id' | 'role' | 'createdAt'> & { minutes: number }): AppNotification => {
-  const { minutes, ...rest } = n
-  return { ...rest, role, id: `${role}-${n.title}-${minutes}`, createdAt: minutesAgo(minutes) }
-}
-
-/** Receptionist items are the Figma "Overlay / Receptionist / Notifications panel"; others follow their dashboards. */
-export const seedNotifications: AppNotification[] = [
-  note('receptionist', { kind: 'critical', title: 'Waiting time exceeded', message: 'Mona Said · ER-2026-00418 has passed the allowed waiting time.', read: false, minutes: 2 }),
-  note('receptionist', { kind: 'urgent', title: 'Patient called', message: 'Omar Khaled was called by the doctor.', read: false, minutes: 2 }),
-  note('receptionist', { kind: 'attention', title: 'Information missing', message: 'Salma Ibrahim — emergency contact is missing.', read: false, minutes: 2 }),
-  note('receptionist', { kind: 'info', title: 'Visit created', message: 'Laila Mostafa was added to the priority queue.', read: true, minutes: 60 }),
-
-  note('doctor', { kind: 'critical', title: 'Waiting time exceeded', message: 'Mona Said · ER-2026-00418 has passed the allowed waiting time.', read: false, minutes: 2 }),
-  note('doctor', { kind: 'normal', title: 'AI analysis completed', message: 'Omar Khaled · ER-2026-00421 — Ankle X-ray is ready for review.', read: false, minutes: 5 }),
-  note('doctor', { kind: 'attention', title: 'AI analysis failed', message: 'Karim Fouad · ER-2026-00423 — review the image manually.', read: false, minutes: 9 }),
-  note('doctor', { kind: 'info', title: 'Case completed', message: 'Youssef Adel · ER-2026-00425 was marked completed.', read: true, minutes: 60 }),
-
-  note('radiology', { kind: 'critical', title: 'New critical imaging request', message: 'Mona Said · ER-2026-00418 — Wrist X-ray · AP + Lateral.', read: false, minutes: 2 }),
-  note('radiology', { kind: 'attention', title: 'Upload interrupted', message: 'chest_pa.jpg for Nour Hassan was not saved.', read: false, minutes: 4 }),
-  note('radiology', { kind: 'attention', title: 'AI analysis failed', message: 'Karim Fouad · Forearm X-ray — retry or escalate.', read: false, minutes: 10 }),
-  note('radiology', { kind: 'info', title: 'AI analysis completed', message: 'Hana Said · Wrist X-ray — doctor notified.', read: true, minutes: 60 }),
-
-  note('admin', { kind: 'critical', title: 'Account locked', message: 'Dr. Karim Adel — 5 failed sign-ins in 10 min.', read: false, minutes: 3 }),
-  note('admin', { kind: 'attention', title: 'AI analysis slower than usual', message: 'Average time is 5.4 min (usual: 2 min).', read: false, minutes: 15 }),
-  note('admin', { kind: 'attention', title: 'Pending invites', message: '3 invited staff have not signed in yet.', read: false, minutes: 30 }),
-  note('admin', { kind: 'info', title: 'Role changed', message: 'Role changed for Dr. Salma Nour.', read: true, minutes: 70 }),
-]
+export { seedNotifications } from './seedNotifications'

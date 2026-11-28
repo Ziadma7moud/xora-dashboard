@@ -1,4 +1,33 @@
-import type { AccountStatus, CaseStatus, NotificationKind, Priority, Role } from './domain'
+import type {
+  AccountStatus,
+  CaseStatus,
+  NotificationCategory,
+  NotificationKind,
+  Priority,
+  Role,
+  TimerState,
+} from './domain'
+
+/** Personal and work details shown on My Profile (Figma 4026:7619). */
+export type StaffProfile = {
+  /** e.g. "EMP-1042" */
+  staffId: string
+  /** e.g. "010 1234 5678" */
+  phone: string
+  language: 'English'
+  /** Department as shown on the profile, e.g. "Emergency · Reception". */
+  department: string
+  /** e.g. "Morning · 08:00–16:00" */
+  shift: string
+  /** ISO date the staff member joined. */
+  joinedAt: string
+  lastLoginAt: string
+  /** Browser + OS of the current session, e.g. "Chrome on Windows". */
+  sessionDevice: string
+  passwordChangedAt: string
+  /** Last time the profile was saved. */
+  updatedAt: string
+}
 
 /** Staff member (also the signed-in user). */
 export type Staff = {
@@ -12,6 +41,7 @@ export type Staff = {
   department: string
   status: AccountStatus
   lastActive: string
+  profile: StaffProfile
 }
 
 export type Patient = {
@@ -43,17 +73,34 @@ export type Visit = {
   assignedDoctorId?: string
 }
 
+/** Right-hand "Notification details" card on the Notifications page. */
+export type NotificationDetails = {
+  description: string
+  priority?: Priority
+  timer?: { state: TimerState; label: string }
+  /** Info fields, shown two per row. */
+  fields: { label: string; value: string }[]
+  /** Primary button, e.g. "Open priority queue". */
+  action?: { label: string; to: string }
+}
+
 export type AppNotification = {
   id: string
   /** Role that receives it. */
   role: Role
   kind: NotificationKind
+  /** Overrides the urgency tag text, e.g. "Security" / "Action needed" (Admin). */
+  tag?: string
+  /** Which filter chip counts it (besides All / Unread). */
+  category?: NotificationCategory
   title: string
+  /** Full text, shown on the Notifications page. */
   message: string
+  /** Shorter text for the header panel; falls back to `message`. */
+  panelMessage?: string
   createdAt: string
   read: boolean
-  /** Optional in-app link. */
-  href?: string
+  details?: NotificationDetails
 }
 
 /** Signed-in session (stored in localStorage by the auth store). */

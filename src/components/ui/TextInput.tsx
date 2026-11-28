@@ -17,6 +17,8 @@ type TextInputProps = Omit<ComponentProps<'input'>, 'type'> & {
   fieldClassName?: string
   /** Label text size: 14 (default) or 16 (auth screens). */
   labelSize?: 14 | 16
+  /** Keep the 16px helper row even when empty, so fields don't jump when a message appears (app forms). */
+  reserveMessage?: boolean
 }
 
 /** Single-line input (Figma "Text Input"). Works with React Hook Form via spread `register()`. */
@@ -31,6 +33,7 @@ export function TextInput({
   className,
   fieldClassName,
   labelSize,
+  reserveMessage,
   id,
   ...props
 }: TextInputProps) {
@@ -92,6 +95,7 @@ export function TextInput({
         helper={helper}
         disabled={disabled}
       />
+      {reserveMessage && !error && !valid && !helper && <span className="h-4" aria-hidden />}
     </div>
   )
 }

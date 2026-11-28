@@ -1,17 +1,29 @@
 import { Navigate, type RouteObject } from 'react-router'
 import { navigation } from '@/config/navigation'
 import { roles } from '@/config/roles'
+import { NotificationsPage } from '@/features/shared/notifications/NotificationsPage'
 import { PlaceholderPage } from '@/features/shared/PlaceholderPage'
-import { AppShell } from '@/layouts/AppShell'
+import { ChangePasswordPage } from '@/features/shared/profile/ChangePasswordPage'
+import { EditProfilePage } from '@/features/shared/profile/EditProfilePage'
+import { ProfilePage } from '@/features/shared/profile/ProfilePage'
+import { AppShell, type RouteHandle } from '@/layouts/AppShell'
 import type { Role } from '@/types/domain'
 import { RequireRole } from './guards'
 
-/** Shared account pages mounted under every role (built in Phase 4). */
-const sharedPages = [
-  { path: 'notifications', title: 'Notifications' },
-  { path: 'profile', title: 'My Profile' },
-  { path: 'profile/edit', title: 'Edit Profile' },
-  { path: 'profile/password', title: 'Change Password' },
+/** Pages identical for every role (Notifications, My Profile, Edit profile, Change password). */
+const sharedPages = (role: Role): RouteObject[] => [
+  { path: 'notifications', element: <NotificationsPage role={role} /> },
+  { path: 'profile', element: <ProfilePage /> },
+  {
+    path: 'profile/edit',
+    element: <EditProfilePage />,
+    handle: { breadcrumb: ['My Profile', 'Edit profile'] } satisfies RouteHandle,
+  },
+  {
+    path: 'profile/password',
+    element: <ChangePasswordPage />,
+    handle: { breadcrumb: ['My Profile', 'Change password'] } satisfies RouteHandle,
+  },
 ]
 
 /**
@@ -34,7 +46,7 @@ export function roleRoutes(role: Role): RouteObject {
             path: item.to.slice(base.length + 1),
             element: <PlaceholderPage title={item.label} />,
           })),
-          ...sharedPages.map((page) => ({ path: page.path, element: <PlaceholderPage title={page.title} /> })),
+          ...sharedPages(role),
           // Unknown URL inside a role → back to its dashboard.
           { path: '*', element: <Navigate to={base} replace /> },
         ],

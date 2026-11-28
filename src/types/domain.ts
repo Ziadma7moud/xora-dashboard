@@ -21,3 +21,6 @@ export type AccountStatus = 'active' | 'inactive' | 'pending-invite' | 'locked'
 export type TimerState = 'normal' | 'almost-due' | 'overdue' | 'stopped'
 
 export type NotificationKind = 'critical' | 'urgent' | 'normal' | 'attention' | 'info'
+
+/** Filter-chip bucket on the Notifications page (labels differ per role). */
+export type NotificationCategory = 'critical' | 'attention' | 'update'

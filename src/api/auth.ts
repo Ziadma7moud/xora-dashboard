@@ -15,6 +15,10 @@ export function login({ email, password }: LoginInput): Promise<{ session: Sessi
     }
     const user = staff.find((s) => s.id === account.staffId)
     if (!user || user.status !== 'active') throw new ApiError('This account is not active.', 403)
+    const lastLoginAt = new Date().toISOString()
+    db().update(({ staff }) => ({
+      staff: staff.map((s) => (s.id === user.id ? { ...s, profile: { ...s.profile, lastLoginAt } } : s)),
+    }))
     return { session: { userId: user.id, role: user.role }, user }
   })
 }

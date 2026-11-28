@@ -31,6 +31,8 @@ const kinds: Record<
 
 type NotificationItemProps = {
   kind: NotificationKind
+  /** Overrides the urgency tag text (e.g. "Security", "Action needed"); the kind keeps its colours. */
+  tag?: string
   title: string
   message: string
   /** Relative time, e.g. "2 min", "1 h". */
@@ -42,9 +44,13 @@ type NotificationItemProps = {
   className?: string
 }
 
-/** Notification row (Figma "Notification Item v3"). Unread = dot + bold title + "Mark as read". */
+/**
+ * Notification row (Figma "Notification Item v3"). Unread = dot + bold title + "Mark as read".
+ * Selected adds the left accent bar; a selected unread item keeps its dot and action (Admin / Doctor frames).
+ */
 export function NotificationItem({
   kind,
+  tag,
   title,
   message,
   time,
@@ -59,8 +65,19 @@ export function NotificationItem({
   return (
     <div
       onClick={onClick}
+      role={onClick ? 'button' : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      aria-pressed={onClick ? selected : undefined}
+      onKeyDown={(e) => {
+        if (onClick && e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault()
+          onClick()
+        }
+      }}
       className={cn(
-        'flex cursor-pointer items-start gap-3 border-b px-4 py-3.5 transition-colors',
+        'flex items-start gap-3 border-b px-4 py-3.5 text-left transition-colors',
+        'focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-primary-200',
+        onClick && 'cursor-pointer',
         selected
           ? 'border-b-gray-50 border-l-3 border-l-primary-500 bg-primary-50'
           : cn('border-gray-50 hover:bg-primary-25', !read && 'bg-primary-25'),
@@ -68,7 +85,7 @@ export function NotificationItem({
       )}
     >
       <span className="flex h-[22px] w-2 shrink-0 items-center" aria-hidden>
-        {!read && !selected && <span className="size-2 rounded-full bg-primary-500" />}
+        {!read && <span className="size-2 rounded-full bg-primary-500" />}
       </span>
       <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-full', k.circle)} aria-hidden>
         <k.Icon className="size-[18px]" />
@@ -85,11 +102,11 @@ export function NotificationItem({
               className={cn('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-12-semibold', k.tag.box)}
             >
               <TagIcon className="size-3" aria-hidden />
-              {k.tag.label}
+              {tag ?? k.tag.label}
             </span>
           )}
           <span className="flex-1" />
-          {read || selected ? (
+          {read ? (
             <span className="text-12-regular text-gray-500">Read</span>
           ) : (
             <button

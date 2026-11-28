@@ -9,6 +9,7 @@ import { LogoutDialog } from '@/features/shared/LogoutDialog'
 import { useAuthStore } from '@/store/authStore'
 import type { Role } from '@/types/domain'
 import { HeaderOverlays, type OpenOverlay } from './HeaderOverlays'
+import type { ShellContext } from './shellContext'
 
 /** Optional route `handle`: detail and form pages show a breadcrumb instead of the search field. */
 export type RouteHandle = { breadcrumb?: string[] }
@@ -48,7 +49,7 @@ export function AppShell({ role }: { role: Role }) {
           <HeaderOverlays role={role} user={user.data} open={open} onClose={close} onLogout={() => setLogoutOpen(true)} />
         </AppHeader>
         <main className="min-h-0 flex-1 overflow-y-auto p-6">
-          <Outlet />
+          <Outlet context={{ openLogout: () => setLogoutOpen(true) } satisfies ShellContext} />
         </main>
       </div>
       <LogoutDialog open={logoutOpen} onClose={() => setLogoutOpen(false)} />

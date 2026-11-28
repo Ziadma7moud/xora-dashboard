@@ -3,13 +3,12 @@ import type { Role } from '@/types/domain'
 import type { AppNotification } from '@/types/models'
 import { mock } from './client'
 
-/** GET /notifications — newest first, for the signed-in role. */
+/**
+ * GET /notifications — for the signed-in role, in delivery order (new ones are prepended).
+ * Not re-sorted by time: Figma keeps the same order when items are marked as read.
+ */
 export function getNotifications(role: Role): Promise<AppNotification[]> {
-  return mock(() =>
-    db()
-      .notifications.filter((n) => n.role === role)
-      .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
-  )
+  return mock(() => db().notifications.filter((n) => n.role === role))
 }
 
 /** PATCH /notifications/:id/read */

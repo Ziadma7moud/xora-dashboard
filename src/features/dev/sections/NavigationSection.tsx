@@ -2,9 +2,11 @@ import { useState } from 'react'
 import {
   AccountMenu,
   AppHeader,
+  Button,
   FilterChip,
   NotificationBell,
   NotificationItem,
+  PageTitle,
   Pagination,
   Sidebar,
   Stepper,
@@ -85,6 +87,23 @@ export function NavigationSection() {
             <NotificationItem {...n} time="1 h" selected className="w-[440px]" />
           </div>
         ))}
+        <NotificationItem
+          kind="critical"
+          tag="Security"
+          title="Account locked"
+          message="karim.adel@… was locked after 5 failed sign-ins."
+          time="2 h"
+          selected
+          className="w-[440px]"
+        />
+      </DevItem>
+      <DevItem name="Page title" node="4025:7227" className="flex-col">
+        <PageTitle
+          title="Notifications"
+          subtitle="Queue alerts, case updates and reminders for your shift."
+          actions={<Button variant="neutral">Mark all as read</Button>}
+          className="w-full"
+        />
       </DevItem>
       <DevItem name="Tab · Filter Chip" node="2019:904 · 2032:1282" className="flex-col">
         <Tabs
