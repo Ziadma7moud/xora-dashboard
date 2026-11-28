@@ -1,10 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
-import { CircleCheck } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { getPatient, queryKeys } from '@/api'
 import { Button, EmptyState, PageTitle } from '@/components/ui'
 import { CardSkeleton } from '../details/DetailCard'
+import { ResultCard } from '../shared/ResultCard'
 import { EditPatientForm } from './EditPatientForm'
 
 /** Receptionist › Edit Patient (`/reception/patients/:patientId/edit`, Figma 4168:33205). */
@@ -58,20 +58,10 @@ export function EditPatientPage() {
 /** Success (Figma 4168:34433): the form is replaced by a confirmation card, 267px below the header. */
 function SavedCard({ onBack }: { onBack: () => void }) {
   return (
-    <div className="flex justify-center pt-[243px]">
-      <section
-        role="status"
-        className="flex h-[280px] w-[520px] flex-col items-center justify-center gap-[14px] rounded-xl border border-gray-100 bg-gray-25 p-8 text-center"
-      >
-        <div className="flex size-14 items-center justify-center rounded-full bg-green-50">
-          <CircleCheck className="size-8 text-green-600" strokeWidth={1.5} aria-hidden />
-        </div>
-        <h1 className="text-28-semibold text-gray-800">Patient information updated</h1>
-        <p className="text-14-regular text-gray-500">
-          The patient’s information has been successfully updated.
-        </p>
-        <Button onClick={onBack}>Back to patient details</Button>
-      </section>
-    </div>
+    <ResultCard
+      title="Patient information updated"
+      description="The patient’s information has been successfully updated."
+      actions={<Button onClick={onBack}>Back to patient details</Button>}
+    />
   )
 }

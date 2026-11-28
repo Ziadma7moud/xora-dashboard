@@ -4,6 +4,7 @@ import {
   ImagingHistoryRow,
   ImagingRequestRow,
   InfoField,
+  PatientCard,
   PatientTableHeader,
   PatientTableRow,
   StaffRow,
@@ -39,6 +40,15 @@ export function DataSection() {
       </DevItem>
       <DevItem name="Info Field" node="4024:3125">
         <InfoField label="National ID" value="29708211234567" />
+      </DevItem>
+      <DevItem name="Patient Card" node="2023:630">
+        <PatientCard
+          name="Mona Said"
+          patientId="PT-004182"
+          ageSex="35 years · Female"
+          phone="01X XXXX XXXX"
+          onOpen={() => {}}
+        />
       </DevItem>
       <DevItem
         name="Patient Table Header / Row"

@@ -1,6 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import type { ReactNode } from 'react'
 import { useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { queryKeys, updatePatient } from '@/api'
@@ -9,6 +8,7 @@ import { useDemoStore } from '@/demo/demoStore'
 import { useDemoKeys } from '@/demo/useDemoKeys'
 import { cn } from '@/lib/cn'
 import type { Patient } from '@/types/models'
+import { FormActionBar, FormCard } from '../shared/FormCard'
 import {
   editPatientSchema,
   toFormValues,
@@ -20,29 +20,6 @@ const genderOptions = [
   { value: 'Female', label: 'Female' },
   { value: 'Male', label: 'Male' },
 ]
-
-/** Form card (Figma: gray/50 border, 20×18 padding, 16px gap, 16/semibold title). */
-function FormCard({
-  title,
-  children,
-  className,
-}: {
-  title: string
-  children: ReactNode
-  className?: string
-}) {
-  return (
-    <section
-      className={cn(
-        'flex flex-col gap-4 rounded-xl border border-gray-50 bg-gray-25 px-5 py-[18px]',
-        className,
-      )}
-    >
-      <h2 className="text-16-semibold text-gray-800">{title}</h2>
-      {children}
-    </section>
-  )
-}
 
 type EditPatientFormProps = {
   patient: Patient
@@ -190,7 +167,7 @@ export function EditPatientForm({ patient, onSaved, onLeave }: EditPatientFormPr
         </div>
       </div>
 
-      <div className="mt-4 flex items-center justify-end gap-3 rounded-xl border border-gray-50 bg-gray-25 px-5 py-3">
+      <FormActionBar className="mt-4">
         <Button
           variant="neutral"
           disabled={saving}
@@ -201,7 +178,7 @@ export function EditPatientForm({ patient, onSaved, onLeave }: EditPatientFormPr
         <Button type="submit" loading={saving} disabled={!isDirty || !isValid}>
           {saving ? 'Saving...' : 'Save changes'}
         </Button>
-      </div>
+      </FormActionBar>
 
       <Modal
         open={dialog === 'confirm'}

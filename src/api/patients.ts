@@ -1,6 +1,7 @@
 import { ACTIVE_VISIT } from '@/config/queue'
 import { daysAgo } from '@/lib/dates'
 import { missingDetails } from '@/lib/patientRecord'
+import { useAuthStore } from '@/store/authStore'
 import { db, useDb } from '@/store/db'
 import type { EmergencyContact, Patient, Visit } from '@/types/models'
 import { ApiError, mock } from './client'
@@ -186,18 +187,37 @@ export function updatePatient(id: string, input: PatientUpdate): Promise<Patient
   })
 }
 
-export type NewPatient = Omit<Patient, 'id' | 'registeredAt' | 'missing'>
+/** What reception enters on Register new patient (Figma 2491:29729). */
+export type NewPatient = Omit<
+  Patient,
+  'id' | 'registeredAt' | 'missing' | 'registeredBy' | 'updatedAt'
+>
 
-/** POST /patients */
+/** 409 from POST /patients: the national ID already belongs to `existing` (Figma 2506:31427). */
+export class DuplicatePatientError extends ApiError {
+  readonly existing: Patient
+  constructor(existing: Patient) {
+    super('A patient with this national ID already exists.', 409)
+    this.name = 'DuplicatePatientError'
+    this.existing = existing
+  }
+}
+
+/** POST /patients — the signed-in receptionist is the registrar (the server reads it from the session). */
 export function createPatient(input: NewPatient): Promise<Patient> {
   return mock(() => {
     const { patients } = db()
-    const lastNumber = Math.max(...patients.map((p) => Number(p.id.slice(3))))
+    const existing = input.nationalId
+      ? patients.find((p) => p.nationalId === input.nationalId)
+      : undefined
+    if (existing) throw new DuplicatePatientError(structuredClone(existing))
+    const lastNumber = Math.max(0, ...patients.map((p) => Number(p.id.slice(3)) || 0))
     const patient: Patient = {
       ...input,
       id: `PT-${String(lastNumber + 1).padStart(6, '0')}`,
       missing: missingDetails(input),
       registeredAt: new Date().toISOString(),
+      registeredBy: useAuthStore.getState().session?.userId,
     }
     useDb.getState().update((d) => ({ patients: [...d.patients, patient] }))
     return patient

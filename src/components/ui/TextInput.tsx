@@ -11,6 +11,8 @@ type TextInputProps = Omit<ComponentProps<'input'>, 'type'> & {
   helper?: string
   /** Validation error — shows the Invalid state and message. */
   error?: string
+  /** Invalid state without its own message (the message sits under a sibling field). */
+  invalid?: boolean
   /** Success message — shows the Valid state ("Looks good."). */
   valid?: string
   /** Extra classes for the 56px field box (e.g. the header search uses the hover border). */
@@ -27,6 +29,7 @@ export function TextInput({
   label,
   helper,
   error,
+  invalid,
   valid,
   disabled,
   readOnly,
@@ -55,7 +58,7 @@ export function TextInput({
       <div
         className={cn(
           'flex h-14 w-full items-center gap-2 overflow-hidden rounded-lg px-3',
-          fieldBoxClass({ invalid: !!error, valid: !!valid, disabled, readOnly }),
+          fieldBoxClass({ invalid: !!error || invalid, valid: !!valid, disabled, readOnly }),
           fieldClassName,
         )}
       >
@@ -67,7 +70,7 @@ export function TextInput({
           type={isPassword && showPassword ? 'text' : type}
           disabled={disabled}
           readOnly={readOnly}
-          aria-invalid={!!error || undefined}
+          aria-invalid={!!error || invalid || undefined}
           aria-describedby={error || valid || helper ? messageId : undefined}
           className="min-w-0 flex-1 bg-transparent text-14-regular outline-none placeholder:text-gray-400 disabled:cursor-not-allowed [&::-webkit-search-cancel-button]:hidden"
           {...props}
@@ -94,6 +97,7 @@ export function TextInput({
         valid={valid}
         helper={helper}
         disabled={disabled}
+        errorSize={14}
       />
       {reserveMessage && !error && !valid && !helper && <span className="h-4" aria-hidden />}
     </div>

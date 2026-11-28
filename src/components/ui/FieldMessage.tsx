@@ -7,14 +7,36 @@ type FieldMessageProps = {
   valid?: string
   helper?: string
   disabled?: boolean
+  /**
+   * Error text size: 12/regular + 14px icon (Select, Date, Text Area) or 14/regular + 16px icon
+   * (Text Input, Figma 2009:566).
+   */
+  errorSize?: 12 | 14
 }
 
 /** Helper / validation row that sits directly under every form field. */
-export function FieldMessage({ id, error, valid, helper, disabled }: FieldMessageProps) {
+export function FieldMessage({
+  id,
+  error,
+  valid,
+  helper,
+  disabled,
+  errorSize = 12,
+}: FieldMessageProps) {
   if (error) {
     return (
-      <p id={id} role="alert" className="flex items-center gap-1.5 text-12-regular text-error-500">
-        <CircleAlert className="size-3.5 shrink-0" aria-hidden />
+      <p
+        id={id}
+        role="alert"
+        className={cn(
+          'flex items-center gap-1.5 text-error-500',
+          errorSize === 14 ? 'text-14-regular' : 'text-12-regular',
+        )}
+      >
+        <CircleAlert
+          className={cn('shrink-0', errorSize === 14 ? 'size-4' : 'size-3.5')}
+          aria-hidden
+        />
         {error}
       </p>
     )

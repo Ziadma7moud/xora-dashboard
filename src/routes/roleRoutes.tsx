@@ -6,6 +6,7 @@ import { ReceptionDashboardPage } from '@/features/reception/dashboard/Reception
 import { PatientDetailsPage } from '@/features/reception/patients/details/PatientDetailsPage'
 import { EditPatientPage } from '@/features/reception/patients/edit/EditPatientPage'
 import { PatientListPage } from '@/features/reception/patients/list/PatientListPage'
+import { RegisterPatientPage } from '@/features/reception/patients/register/RegisterPatientPage'
 import { NotificationsPage } from '@/features/shared/notifications/NotificationsPage'
 import { PlaceholderPage } from '@/features/shared/PlaceholderPage'
 import { ChangePasswordPage } from '@/features/shared/profile/ChangePasswordPage'
@@ -22,7 +23,7 @@ const dashboards: Partial<Record<Role, ReactNode>> = {
 
 /**
  * Built pages per role. They replace the nav placeholder with the same path; pages not built yet
- * (Register patient, Create ER visit, Visit details) keep a placeholder so links do not bounce to
+ * (Create ER visit, Visit details) keep a placeholder so links do not bounce to
  * the dashboard.
  */
 const rolePages: Partial<Record<Role, RouteObject[]>> = {
@@ -33,7 +34,7 @@ const rolePages: Partial<Record<Role, RouteObject[]>> = {
       element: <PatientListPage mode="search" />,
       handle: { breadcrumb: ['Patient Management', 'Search'] } satisfies RouteHandle,
     },
-    { path: 'patients/new', element: <PlaceholderPage title="Register patient" /> },
+    { path: 'patients/new', element: <RegisterPatientPage /> },
     { path: 'patients/:patientId', element: <PatientDetailsPage /> },
     { path: 'patients/:patientId/edit', element: <EditPatientPage /> },
     { path: 'visits/new', element: <PlaceholderPage title="Create ER visit" /> },
