@@ -12,6 +12,7 @@ import { useDemoKeys } from '@/demo/useDemoKeys'
 import { useOnlineStatus } from '@/hooks/useOnlineStatus'
 import { useAuthStore } from '@/store/authStore'
 import { AuthSubmitButton } from './AuthActions'
+import { validateOnBlockedEnter } from './validateOnBlockedEnter'
 import { AuthBannerSlot, AuthCard, AuthHeading, AuthLayout } from './AuthLayout'
 
 const REQUIRED = 'This field is required.'
@@ -105,7 +106,12 @@ export function LoginPage() {
           <p className="text-20-regular text-gray-800">Sign in to manage emergency care.</p>
         </AuthHeading>
         <AuthBannerSlot banner={alert} gap={48} />
-        <form noValidate onSubmit={submit} className="flex flex-col gap-6">
+        <form
+          noValidate
+          onSubmit={submit}
+          onKeyDown={validateOnBlockedEnter(canSubmit, trigger)}
+          className="flex flex-col gap-6"
+        >
           <TextInput
             label="Email"
             labelSize={16}

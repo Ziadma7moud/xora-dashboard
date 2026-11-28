@@ -10,6 +10,7 @@ import { Alert, Button, TextInput } from '@/components/ui'
 import { useDemoStore } from '@/demo/demoStore'
 import { useDemoKeys } from '@/demo/useDemoKeys'
 import { AuthSubmitButton } from './AuthActions'
+import { validateOnBlockedEnter } from './validateOnBlockedEnter'
 import { AuthBannerSlot, AuthCard, AuthHeading, AuthLayout } from './AuthLayout'
 import { PasswordRequirements } from './PasswordRequirements'
 import { meetsPasswordRules } from './passwordRules'
@@ -82,7 +83,12 @@ export function ResetPasswordPage() {
           </p>
         </AuthHeading>
         <AuthBannerSlot banner={alert} gap={48} />
-        <form noValidate onSubmit={submit} className="flex flex-col">
+        <form
+          noValidate
+          onSubmit={submit}
+          onKeyDown={validateOnBlockedEnter(passwordOk && confirmOk, trigger)}
+          className="flex flex-col"
+        >
           <div className="flex flex-col gap-6">
             <TextInput
               label="New password"

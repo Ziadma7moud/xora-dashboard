@@ -9,6 +9,7 @@ import { Alert, Button, TextInput } from '@/components/ui'
 import { useDemoStore } from '@/demo/demoStore'
 import { useDemoKeys } from '@/demo/useDemoKeys'
 import { AuthSubmitButton, AuthTextAction } from './AuthActions'
+import { validateOnBlockedEnter } from './validateOnBlockedEnter'
 import { AuthBannerSlot, AuthCard, AuthHeading, AuthLayout } from './AuthLayout'
 
 const schema = z.object({
@@ -86,7 +87,12 @@ export function ForgotPasswordPage() {
           </p>
         </AuthHeading>
         <AuthBannerSlot banner={alert} gap={24} />
-        <form noValidate onSubmit={submit} className="flex flex-col gap-6">
+        <form
+          noValidate
+          onSubmit={submit}
+          onKeyDown={validateOnBlockedEnter(canSubmit, trigger)}
+          className="flex flex-col gap-6"
+        >
           <TextInput
             label="Registered email"
             labelSize={16}
