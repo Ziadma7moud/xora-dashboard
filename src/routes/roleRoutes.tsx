@@ -4,6 +4,7 @@ import { navigation } from '@/config/navigation'
 import { roles } from '@/config/roles'
 import { ReceptionDashboardPage } from '@/features/reception/dashboard/ReceptionDashboardPage'
 import { PatientDetailsPage } from '@/features/reception/patients/details/PatientDetailsPage'
+import { EditPatientPage } from '@/features/reception/patients/edit/EditPatientPage'
 import { PatientListPage } from '@/features/reception/patients/list/PatientListPage'
 import { NotificationsPage } from '@/features/shared/notifications/NotificationsPage'
 import { PlaceholderPage } from '@/features/shared/PlaceholderPage'
@@ -34,7 +35,7 @@ const rolePages: Partial<Record<Role, RouteObject[]>> = {
     },
     { path: 'patients/new', element: <PlaceholderPage title="Register patient" /> },
     { path: 'patients/:patientId', element: <PatientDetailsPage /> },
-    { path: 'patients/:patientId/edit', element: <PlaceholderPage title="Edit patient" /> },
+    { path: 'patients/:patientId/edit', element: <EditPatientPage /> },
     { path: 'visits/new', element: <PlaceholderPage title="Create ER visit" /> },
     { path: 'visits/:visitId', element: <PlaceholderPage title="Visit details" /> },
   ],
