@@ -114,7 +114,15 @@ function FieldGrid({ fields }: { fields: [string, string][] }) {
   )
 }
 
-function SecurityRow({ title, detail, children }: { title: string; detail: string; children: ReactNode }) {
+function SecurityRow({
+  title,
+  detail,
+  children,
+}: {
+  title: string
+  detail: string
+  children: ReactNode
+}) {
   return (
     <div className="flex items-center justify-between gap-6 border-b border-gray-50 py-3">
       <div className="flex min-w-0 flex-col gap-1">

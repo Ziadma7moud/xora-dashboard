@@ -1,6 +1,10 @@
 import { useState, type ReactNode } from 'react'
 import { Alert, Button, EmptyState, FilterChip, PageTitle, SkeletonRow } from '@/components/ui'
-import { NOTIFICATIONS_EMPTY_TITLE, NOTIFICATIONS_ERROR, notificationsCopy } from '@/config/notifications'
+import {
+  NOTIFICATIONS_EMPTY_TITLE,
+  NOTIFICATIONS_ERROR,
+  notificationsCopy,
+} from '@/config/notifications'
 import { useDemoStore } from '@/demo/demoStore'
 import { useDemoKeys } from '@/demo/useDemoKeys'
 import type { NotificationCategory, Role } from '@/types/domain'
@@ -85,7 +89,11 @@ export function NotificationsPage({ role }: { role: Role }) {
 
       <div className="flex flex-wrap gap-2" role="group" aria-label="Filter notifications">
         {chips.map((chip) => (
-          <FilterChip key={chip.value} selected={filter === chip.value} onClick={() => setFilter(chip.value)}>
+          <FilterChip
+            key={chip.value}
+            selected={filter === chip.value}
+            onClick={() => setFilter(chip.value)}
+          >
             {chip.label} ({items.filter(matches(chip.value)).length})
           </FilterChip>
         ))}
@@ -112,7 +120,11 @@ export function NotificationsPage({ role }: { role: Role }) {
         </StatusCard>
       ) : !selected ? (
         <StatusCard>
-          <EmptyState className="w-auto" title={NOTIFICATIONS_EMPTY_TITLE} description={copy.empty.page} />
+          <EmptyState
+            className="w-auto"
+            title={NOTIFICATIONS_EMPTY_TITLE}
+            description={copy.empty.page}
+          />
         </StatusCard>
       ) : (
         <div className="grid grid-cols-[minmax(0,720fr)_minmax(300px,348fr)] items-start gap-4">

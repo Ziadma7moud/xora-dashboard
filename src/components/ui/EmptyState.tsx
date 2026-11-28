@@ -19,10 +19,21 @@ const circle = {
 }
 
 /** Empty lists, no search results and load errors (Figma "Empty State"). Always give a next step. */
-export function EmptyState({ type = 'empty', title, description, action, className }: EmptyStateProps) {
+export function EmptyState({
+  type = 'empty',
+  title,
+  description,
+  action,
+  className,
+}: EmptyStateProps) {
   const { box, Icon } = circle[type]
   return (
-    <div className={cn('flex w-[360px] max-w-full flex-col items-center gap-3 p-6 text-center', className)}>
+    <div
+      className={cn(
+        'flex w-[360px] max-w-full flex-col items-center gap-3 p-6 text-center',
+        className,
+      )}
+    >
       <div className={cn('flex items-center justify-center', box)} aria-hidden>
         <Icon className="size-8" />
       </div>

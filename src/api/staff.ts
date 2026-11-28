@@ -6,7 +6,9 @@ import { ApiError, mock } from './client'
 export function getStaff(search = ''): Promise<Staff[]> {
   return mock(() => {
     const q = search.trim().toLowerCase()
-    return db().staff.filter((s) => !q || s.name.toLowerCase().includes(q) || s.email.toLowerCase().includes(q))
+    return db().staff.filter(
+      (s) => !q || s.name.toLowerCase().includes(q) || s.email.toLowerCase().includes(q),
+    )
   })
 }
 

@@ -13,7 +13,12 @@ const minutesAgo = (m: number) => new Date(Date.now() - m * 60_000).toISOString(
 type Seed = Omit<AppNotification, 'id' | 'role' | 'createdAt'> & { minutes: number }
 
 const forRole = (role: Role, seeds: Seed[]): AppNotification[] =>
-  seeds.map(({ minutes, ...n }, i) => ({ ...n, role, id: `${role}-${i + 1}`, createdAt: minutesAgo(minutes) }))
+  seeds.map(({ minutes, ...n }, i) => ({
+    ...n,
+    role,
+    id: `${role}-${i + 1}`,
+    createdAt: minutesAgo(minutes),
+  }))
 
 const monaWaitingFields = [
   { label: 'Patient', value: 'Mona Said' },
@@ -39,7 +44,13 @@ const receptionist: Seed[] = [
       action: { label: 'Open priority queue', to: '/reception/queue' },
     },
   },
-  { kind: 'urgent', title: 'Patient called', message: 'Omar Khaled was called by the doctor.', read: false, minutes: 6 },
+  {
+    kind: 'urgent',
+    title: 'Patient called',
+    message: 'Omar Khaled was called by the doctor.',
+    read: false,
+    minutes: 6,
+  },
   {
     kind: 'attention',
     category: 'attention',
@@ -84,7 +95,8 @@ const radiology: Seed[] = [
     read: false,
     minutes: 2,
     details: {
-      description: 'A critical wrist X-ray was requested for Mona Said. Verify the patient and image this request first.',
+      description:
+        'A critical wrist X-ray was requested for Mona Said. Verify the patient and image this request first.',
       priority: 'critical',
       timer: { state: 'almost-due', label: 'Waiting 18 min' },
       fields: [
@@ -149,7 +161,8 @@ const doctor: Seed[] = [
     read: false,
     minutes: 2,
     details: {
-      description: 'Mona Said has passed the allowed waiting time for Critical priority. Review her case now.',
+      description:
+        'Mona Said has passed the allowed waiting time for Critical priority. Review her case now.',
       priority: 'critical',
       timer: { state: 'overdue', label: 'Overdue +04:12' },
       fields: monaWaitingFields,

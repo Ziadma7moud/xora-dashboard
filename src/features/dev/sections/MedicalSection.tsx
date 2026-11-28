@@ -1,10 +1,28 @@
-import { AIResultCard, PendingTag, QueueItem, UploadArea, XrayViewer, type AIResultState, type UploadState } from '@/components/ui'
+import {
+  AIResultCard,
+  PendingTag,
+  QueueItem,
+  UploadArea,
+  XrayViewer,
+  type AIResultState,
+  type UploadState,
+} from '@/components/ui'
 import { DevItem, DevSection } from '../DevSection'
 
-const sampleBox = [{ x: 50, y: 21, width: 37.5, height: 31.25, label: 'AI: suspected area (sample)' }]
+const sampleBox = [
+  { x: 50, y: 21, width: 37.5, height: 31.25, label: 'AI: suspected area (sample)' },
+]
 const file = { name: 'wrist_left_ap.jpg', size: '2.4 MB', type: 'JPG' }
 
-const aiStates: AIResultState[] = ['waiting', 'processing', 'completed', 'doctor-review', 'failed', 'escalation', 'missing']
+const aiStates: AIResultState[] = [
+  'waiting',
+  'processing',
+  'completed',
+  'doctor-review',
+  'failed',
+  'escalation',
+  'missing',
+]
 const uploadStates: UploadState[] = [
   'empty',
   'file-selected',
@@ -45,7 +63,11 @@ export function MedicalSection() {
           />
         ))}
       </DevItem>
-      <DevItem name="Upload Area (drag a file onto the first one)" node="2021:931" className="grid grid-cols-2">
+      <DevItem
+        name="Upload Area (drag a file onto the first one)"
+        node="2021:931"
+        className="grid grid-cols-2"
+      >
         {uploadStates.map((state) => (
           <UploadArea
             key={state}
@@ -56,15 +78,89 @@ export function MedicalSection() {
         ))}
       </DevItem>
       <DevItem name="Queue Item" node="2023:1145" className="flex-col">
-        <QueueItem className="w-[760px]" position={1} name="Youssef Adel" subtitle={subtitle} priority="normal" timer={{ state: 'normal', label: '12:45 waiting' }} status="waiting" />
-        <QueueItem className="w-[760px]" position={2} name="Youssef Adel" subtitle={subtitle} priority="urgent" timer={{ state: 'normal', label: '08:20 waiting' }} status="waiting" />
-        <QueueItem className="w-[760px]" position={3} name="Youssef Adel" subtitle={subtitle} priority="critical" timer={{ state: 'normal', label: '01:05 waiting' }} status="waiting" />
-        <QueueItem className="w-[760px]" position={4} name="Youssef Adel" subtitle={subtitle} priority="urgent" timer={{ state: 'overdue', label: 'Overdue +04:12' }} status="waiting" />
-        <QueueItem className="w-[760px]" position={5} name="Youssef Adel" subtitle={subtitle} priority="urgent" timer={{ state: 'normal', label: '09:30 waiting' }} status="called" />
-        <QueueItem className="w-[760px]" position={6} name="Youssef Adel" subtitle={subtitle} priority="critical" timer={{ state: 'stopped', label: 'Seen after 01:40' }} status="being-reviewed" />
-        <QueueItem className="w-[760px]" position={7} name="Youssef Adel" subtitle={subtitle} priority="normal" timer={{ state: 'stopped', label: 'Seen after 08:30' }} status="completed" />
-        <QueueItem className="w-[760px]" position={8} name="Youssef Adel" subtitle={subtitle} missingInfo="Missing: contact number" priority="normal" timer={{ state: 'normal', label: '05:00 waiting' }} status="missing-information" />
-        <QueueItem className="w-[760px]" position={9} name="Youssef Adel" subtitle={subtitle} fairness priority="normal" timer={{ state: 'almost-due', label: '02:10 left' }} status="waiting" />
+        <QueueItem
+          className="w-[760px]"
+          position={1}
+          name="Youssef Adel"
+          subtitle={subtitle}
+          priority="normal"
+          timer={{ state: 'normal', label: '12:45 waiting' }}
+          status="waiting"
+        />
+        <QueueItem
+          className="w-[760px]"
+          position={2}
+          name="Youssef Adel"
+          subtitle={subtitle}
+          priority="urgent"
+          timer={{ state: 'normal', label: '08:20 waiting' }}
+          status="waiting"
+        />
+        <QueueItem
+          className="w-[760px]"
+          position={3}
+          name="Youssef Adel"
+          subtitle={subtitle}
+          priority="critical"
+          timer={{ state: 'normal', label: '01:05 waiting' }}
+          status="waiting"
+        />
+        <QueueItem
+          className="w-[760px]"
+          position={4}
+          name="Youssef Adel"
+          subtitle={subtitle}
+          priority="urgent"
+          timer={{ state: 'overdue', label: 'Overdue +04:12' }}
+          status="waiting"
+        />
+        <QueueItem
+          className="w-[760px]"
+          position={5}
+          name="Youssef Adel"
+          subtitle={subtitle}
+          priority="urgent"
+          timer={{ state: 'normal', label: '09:30 waiting' }}
+          status="called"
+        />
+        <QueueItem
+          className="w-[760px]"
+          position={6}
+          name="Youssef Adel"
+          subtitle={subtitle}
+          priority="critical"
+          timer={{ state: 'stopped', label: 'Seen after 01:40' }}
+          status="being-reviewed"
+        />
+        <QueueItem
+          className="w-[760px]"
+          position={7}
+          name="Youssef Adel"
+          subtitle={subtitle}
+          priority="normal"
+          timer={{ state: 'stopped', label: 'Seen after 08:30' }}
+          status="completed"
+        />
+        <QueueItem
+          className="w-[760px]"
+          position={8}
+          name="Youssef Adel"
+          subtitle={subtitle}
+          missingInfo="Missing: contact number"
+          priority="normal"
+          timer={{ state: 'normal', label: '05:00 waiting' }}
+          status="missing-information"
+        />
+        <QueueItem
+          className="w-[760px]"
+          position={9}
+          name="Youssef Adel"
+          subtitle={subtitle}
+          fairness
+          priority="normal"
+          timer={{ state: 'almost-due', label: '02:10 left' }}
+          status="waiting"
+        />
       </DevItem>
       <DevItem name="Pending Tag" node="2179:2015">
         <PendingTag />

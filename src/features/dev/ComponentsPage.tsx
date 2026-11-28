@@ -28,7 +28,11 @@ export function ComponentsPage() {
         <h1 className="text-20-semibold text-gray-800">Xora components</h1>
         <nav className="flex gap-4">
           {sections.map((s) => (
-            <a key={s.id} href={`#${s.id}`} className="text-14-medium text-primary-500 hover:underline">
+            <a
+              key={s.id}
+              href={`#${s.id}`}
+              className="text-14-medium text-primary-500 hover:underline"
+            >
               {s.label}
             </a>
           ))}

@@ -17,7 +17,14 @@ const variants = {
 }
 
 /** 40px square icon-only button (Figma "Icon Button"). Icons render at 20px. */
-export function IconButton({ variant = 'primary', icon, label, className, type = 'button', ...props }: IconButtonProps) {
+export function IconButton({
+  variant = 'primary',
+  icon,
+  label,
+  className,
+  type = 'button',
+  ...props
+}: IconButtonProps) {
   return (
     <button
       type={type}

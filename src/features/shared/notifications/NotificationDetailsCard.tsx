@@ -17,7 +17,8 @@ export function NotificationDetailsCard({ notification: n, marking, onMarkRead }
   const open = action ? () => navigate(action.to) : undefined
   // Info fields are drawn two per row.
   const rows = []
-  for (let i = 0; i < (details?.fields.length ?? 0); i += 2) rows.push(details!.fields.slice(i, i + 2))
+  for (let i = 0; i < (details?.fields.length ?? 0); i += 2)
+    rows.push(details!.fields.slice(i, i + 2))
 
   return (
     <section
@@ -26,18 +27,26 @@ export function NotificationDetailsCard({ notification: n, marking, onMarkRead }
     >
       <p className="text-14-semibold text-gray-500">Notification details</p>
       {open ? (
-        <button type="button" onClick={open} className="cursor-pointer text-left text-20-semibold text-gray-800 hover:underline">
+        <button
+          type="button"
+          onClick={open}
+          className="cursor-pointer text-left text-20-semibold text-gray-800 hover:underline"
+        >
           {n.title}
         </button>
       ) : (
         <h2 className="text-20-semibold text-gray-800">{n.title}</h2>
       )}
-      <p className="max-w-[300px] text-14-regular text-gray-600">{details?.description ?? n.message}</p>
+      <p className="max-w-[300px] text-14-regular text-gray-600">
+        {details?.description ?? n.message}
+      </p>
 
       {(details?.priority || details?.timer) && (
         <div className="flex items-start gap-2">
           {details.priority && <PriorityBadge level={details.priority} />}
-          {details.timer && <WaitingTimer state={details.timer.state} label={details.timer.label} />}
+          {details.timer && (
+            <WaitingTimer state={details.timer.state} label={details.timer.label} />
+          )}
         </div>
       )}
 
@@ -59,7 +68,13 @@ export function NotificationDetailsCard({ notification: n, marking, onMarkRead }
             {action.label}
           </Button>
         )}
-        <Button variant="neutral" className="w-full" disabled={n.read} loading={marking} onClick={onMarkRead}>
+        <Button
+          variant="neutral"
+          className="w-full"
+          disabled={n.read}
+          loading={marking}
+          onClick={onMarkRead}
+        >
           Mark as read
         </Button>
       </div>

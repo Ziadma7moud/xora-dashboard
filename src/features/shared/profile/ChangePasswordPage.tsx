@@ -22,9 +22,14 @@ const schema = z
   .superRefine((v, ctx) => {
     // The requirements card shows which rule failed; the field itself carries no message (Figma 4027:8377).
     if (!changePasswordRules(v.current).every((r) => r.test(v.next))) {
-      ctx.addIssue({ code: 'custom', path: ['next'], message: 'This password does not meet the requirements.' })
+      ctx.addIssue({
+        code: 'custom',
+        path: ['next'],
+        message: 'This password does not meet the requirements.',
+      })
     }
-    if (v.confirm !== v.next) ctx.addIssue({ code: 'custom', path: ['confirm'], message: 'Passwords do not match.' })
+    if (v.confirm !== v.next)
+      ctx.addIssue({ code: 'custom', path: ['confirm'], message: 'Passwords do not match.' })
   })
 type FormValues = z.infer<typeof schema>
 
@@ -37,15 +42,17 @@ export function ChangePasswordPage() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [banner, setBanner] = useState<'invalid' | 'failed' | null>(null)
-  const { register, handleSubmit, control, formState, setError, trigger, reset } = useForm<FormValues>({
-    resolver: zodResolver(schema),
-    defaultValues: { current: '', next: '', confirm: '' },
-  })
+  const { register, handleSubmit, control, formState, setError, trigger, reset } =
+    useForm<FormValues>({
+      resolver: zodResolver(schema),
+      defaultValues: { current: '', next: '', confirm: '' },
+    })
   const [current, next, confirm] = useWatch({ control, name: ['current', 'next', 'confirm'] })
   const { errors } = formState
 
   const mutation = useMutation({
-    mutationFn: (v: FormValues) => changePassword(userId, { currentPassword: v.current, newPassword: v.next }),
+    mutationFn: (v: FormValues) =>
+      changePassword(userId, { currentPassword: v.current, newPassword: v.next }),
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: queryKeys.me(userId) }),
     onError: (error) => {
       if (error instanceof ApiError && error.message === WRONG_CURRENT_PASSWORD) {
@@ -76,7 +83,10 @@ export function ChangePasswordPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <PageTitle title="Change password" subtitle="Use a strong password that you do not use for any other account." />
+      <PageTitle
+        title="Change password"
+        subtitle="Use a strong password that you do not use for any other account."
+      />
 
       {banner === 'invalid' && (
         <Alert type="error" title="Password not changed" onDismiss={() => setBanner(null)}>
@@ -91,8 +101,8 @@ export function ChangePasswordPage() {
           onAction={() => void submit()}
           onDismiss={() => setBanner(null)}
         >
-          Your password was not changed, and the details you entered are still here. Check your connection and try
-          again.
+          Your password was not changed, and the details you entered are still here. Check your
+          connection and try again.
         </Alert>
       )}
 

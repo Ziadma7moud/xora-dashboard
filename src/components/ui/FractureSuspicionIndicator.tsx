@@ -12,7 +12,11 @@ type FractureSuspicionIndicatorProps = {
  * AI fracture suspicion bar (Figma "Fracture Suspicion Indicator").
  * Neutral primary colour on purpose — not red/green — so it is not read as a verdict.
  */
-export function FractureSuspicionIndicator({ percent, sample, className }: FractureSuspicionIndicatorProps) {
+export function FractureSuspicionIndicator({
+  percent,
+  sample,
+  className,
+}: FractureSuspicionIndicatorProps) {
   const value = Math.min(100, Math.max(0, Math.round(percent)))
   return (
     <div className={cn('flex flex-col gap-2', className)}>
@@ -32,9 +36,13 @@ export function FractureSuspicionIndicator({ percent, sample, className }: Fract
       </div>
       <div className="flex min-w-0 items-center gap-1.5">
         {sample && (
-          <span className="shrink-0 rounded-full bg-gray-50 px-2 py-0.5 text-12-medium text-gray-700">Sample value</span>
+          <span className="shrink-0 rounded-full bg-gray-50 px-2 py-0.5 text-12-medium text-gray-700">
+            Sample value
+          </span>
         )}
-        <p className="truncate text-12-regular text-gray-500">Percentage is AI-estimated suspicion, not a diagnosis.</p>
+        <p className="truncate text-12-regular text-gray-500">
+          Percentage is AI-estimated suspicion, not a diagnosis.
+        </p>
       </div>
     </div>
   )

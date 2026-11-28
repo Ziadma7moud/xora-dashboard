@@ -32,7 +32,18 @@ function containerTone({ status, priority, timer, missingInfo, fairness }: Queue
 
 /** Single waiting-queue entry (Figma "Queue Item"). */
 export function QueueItem(props: QueueItemProps) {
-  const { position, name, subtitle, priority, timer, status, missingInfo, fairness, onClick, className } = props
+  const {
+    position,
+    name,
+    subtitle,
+    priority,
+    timer,
+    status,
+    missingInfo,
+    fairness,
+    onClick,
+    className,
+  } = props
   return (
     <div
       onClick={onClick}
@@ -54,7 +65,12 @@ export function QueueItem(props: QueueItemProps) {
             Fairness rule applied: longest-waiting patient is next
           </p>
         ) : (
-          <p className={cn('truncate text-12-regular', missingInfo ? 'text-warning-800' : 'text-gray-500')}>
+          <p
+            className={cn(
+              'truncate text-12-regular',
+              missingInfo ? 'text-warning-800' : 'text-gray-500',
+            )}
+          >
             {missingInfo ?? subtitle}
           </p>
         )}

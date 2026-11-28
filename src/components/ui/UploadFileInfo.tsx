@@ -30,7 +30,11 @@ export function UploadFileInfo({ file, progress }: { file: UploadFile; progress?
           {uploading && ` · ${progress}% uploaded`}
         </p>
         {uploading && (
-          <div role="progressbar" aria-valuenow={progress} className="h-1.5 w-full overflow-hidden rounded bg-gray-50">
+          <div
+            role="progressbar"
+            aria-valuenow={progress}
+            className="h-1.5 w-full overflow-hidden rounded bg-gray-50"
+          >
             <div className="h-1.5 rounded-[3px] bg-primary-500" style={{ width: `${progress}%` }} />
           </div>
         )}

@@ -53,7 +53,11 @@ export function FeedbackSection() {
         <AccountStatusBadge status="pending-invite" />
         <AccountStatusBadge status="locked" />
       </DevItem>
-      <DevItem name="Waiting Timer" node="2014:119" className="grid grid-cols-4 justify-items-start">
+      <DevItem
+        name="Waiting Timer"
+        node="2014:119"
+        className="grid grid-cols-4 justify-items-start"
+      >
         <WaitingTimer state="normal" label="12:45 waiting" />
         <WaitingTimer state="normal" label="12:45 waiting" size="compact" />
         <WaitingTimer state="almost-due" label="02:10 left" />
@@ -90,9 +94,24 @@ export function FeedbackSection() {
         </Alert>
       </DevItem>
       <DevItem name="Toast" node="2014:235">
-        <Toast type="info" title="Information" message="Imaging results are shared with the doctor automatically." onDismiss={() => {}} />
-        <Toast type="success" title="Saved successfully" message="The patient record has been updated." onDismiss={() => {}} />
-        <Toast type="warning" title="Attention required" message="Some required information is missing." onDismiss={() => {}} />
+        <Toast
+          type="info"
+          title="Information"
+          message="Imaging results are shared with the doctor automatically."
+          onDismiss={() => {}}
+        />
+        <Toast
+          type="success"
+          title="Saved successfully"
+          message="The patient record has been updated."
+          onDismiss={() => {}}
+        />
+        <Toast
+          type="warning"
+          title="Attention required"
+          message="Some required information is missing."
+          onDismiss={() => {}}
+        />
         <Toast
           type="error"
           title="Could not save"
@@ -101,7 +120,13 @@ export function FeedbackSection() {
         />
         <Button
           variant="neutral"
-          onClick={() => toast({ type: 'success', title: 'Saved successfully', message: 'The patient record has been updated.' })}
+          onClick={() =>
+            toast({
+              type: 'success',
+              title: 'Saved successfully',
+              message: 'The patient record has been updated.',
+            })
+          }
         >
           Show live toast
         </Button>

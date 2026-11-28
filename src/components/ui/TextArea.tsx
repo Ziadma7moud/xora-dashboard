@@ -10,7 +10,17 @@ type TextAreaProps = ComponentProps<'textarea'> & {
 }
 
 /** Multi-line input for notes and diagnosis text (Figma "Text Area"). */
-export function TextArea({ label, helper, error, disabled, readOnly, className, id, rows, ...props }: TextAreaProps) {
+export function TextArea({
+  label,
+  helper,
+  error,
+  disabled,
+  readOnly,
+  className,
+  id,
+  rows,
+  ...props
+}: TextAreaProps) {
   const autoId = useId()
   const inputId = id ?? autoId
   const messageId = `${inputId}-message`
@@ -22,7 +32,12 @@ export function TextArea({ label, helper, error, disabled, readOnly, className, 
           {label}
         </FieldLabel>
       )}
-      <div className={cn('flex w-full rounded-lg', fieldBoxClass({ invalid: !!error, disabled, readOnly }))}>
+      <div
+        className={cn(
+          'flex w-full rounded-lg',
+          fieldBoxClass({ invalid: !!error, disabled, readOnly }),
+        )}
+      >
         <textarea
           id={inputId}
           rows={rows}

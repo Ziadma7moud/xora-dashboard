@@ -18,7 +18,12 @@ export function updateProfile(userId: string, input: ProfileInput): Promise<Staf
       ...user,
       name: input.name,
       email: input.email,
-      profile: { ...user.profile, phone: input.phone, language: input.language, updatedAt: new Date().toISOString() },
+      profile: {
+        ...user.profile,
+        phone: input.phone,
+        language: input.language,
+        updatedAt: new Date().toISOString(),
+      },
     }
     db().update(({ staff }) => ({ staff: staff.map((s) => (s.id === userId ? updated : s)) }))
     return updated
@@ -39,8 +44,12 @@ export function changePassword(userId: string, input: ChangePasswordInput): Prom
     if (account.password !== input.currentPassword) throw new ApiError(WRONG_CURRENT_PASSWORD, 422)
     const now = new Date().toISOString()
     db().update(({ accounts, staff }) => ({
-      accounts: accounts.map((a) => (a.staffId === userId ? { ...a, password: input.newPassword } : a)),
-      staff: staff.map((s) => (s.id === userId ? { ...s, profile: { ...s.profile, passwordChangedAt: now } } : s)),
+      accounts: accounts.map((a) =>
+        a.staffId === userId ? { ...a, password: input.newPassword } : a,
+      ),
+      staff: staff.map((s) =>
+        s.id === userId ? { ...s, profile: { ...s.profile, passwordChangedAt: now } } : s,
+      ),
     }))
   })
 }

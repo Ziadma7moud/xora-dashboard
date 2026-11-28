@@ -36,7 +36,15 @@ export function TwoLine({ primary, secondary }: { primary: ReactNode; secondary:
   )
 }
 
-export function CellText({ children, muted, medium }: { children: ReactNode; muted?: boolean; medium?: boolean }) {
+export function CellText({
+  children,
+  muted,
+  medium,
+}: {
+  children: ReactNode
+  muted?: boolean
+  medium?: boolean
+}) {
   return (
     <p
       className={cn(
@@ -53,7 +61,11 @@ export function CellText({ children, muted, medium }: { children: ReactNode; mut
 /** Stops row clicks when an inner action button is pressed. */
 export function ActionCell({ children }: { children: ReactNode }) {
   return (
-    <div role="cell" className="flex min-w-0 flex-1 justify-end" onClick={(e) => e.stopPropagation()}>
+    <div
+      role="cell"
+      className="flex min-w-0 flex-1 justify-end"
+      onClick={(e) => e.stopPropagation()}
+    >
       {children}
     </div>
   )

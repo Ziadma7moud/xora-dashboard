@@ -12,7 +12,13 @@ type AccountMenuItemProps = {
 }
 
 /** Row in the account menu (Figma "Account Menu Item"). */
-export function AccountMenuItem({ icon, label, selected, disabled, onClick }: AccountMenuItemProps) {
+export function AccountMenuItem({
+  icon,
+  label,
+  selected,
+  disabled,
+  onClick,
+}: AccountMenuItemProps) {
   return (
     <button
       type="button"
@@ -62,7 +68,13 @@ export function AccountMenu({
   className,
 }: AccountMenuProps) {
   return (
-    <div role="menu" className={cn('flex w-72 flex-col gap-0.5 rounded-xl border border-gray-50 bg-gray-25 p-1', className)}>
+    <div
+      role="menu"
+      className={cn(
+        'flex w-72 flex-col gap-0.5 rounded-xl border border-gray-50 bg-gray-25 p-1',
+        className,
+      )}
+    >
       <div className="flex items-center gap-3 p-3">
         <Avatar name={name} size="lg" />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -72,7 +84,12 @@ export function AccountMenu({
         </div>
       </div>
       <div className="h-px bg-gray-50" />
-      <AccountMenuItem icon={<User />} label="My Profile" selected={current === 'profile'} onClick={onProfile} />
+      <AccountMenuItem
+        icon={<User />}
+        label="My Profile"
+        selected={current === 'profile'}
+        onClick={onProfile}
+      />
       <AccountMenuItem
         icon={<Lock />}
         label="Change Password"

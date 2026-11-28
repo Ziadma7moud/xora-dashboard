@@ -7,7 +7,10 @@ export function DropdownMenu({ className, ...props }: ComponentProps<'ul'>) {
   return (
     <ul
       role="listbox"
-      className={cn('flex flex-col gap-0.5 rounded-lg border border-gray-50 bg-gray-25 p-1', className)}
+      className={cn(
+        'flex flex-col gap-0.5 rounded-lg border border-gray-50 bg-gray-25 p-1',
+        className,
+      )}
       {...props}
     />
   )
@@ -39,7 +42,11 @@ export function DropdownOption({
       onClick={() => !disabled && onSelect?.()}
       className={cn(
         'flex h-9 cursor-pointer items-center gap-2 rounded-md px-3 text-14-regular text-gray-800',
-        selected ? 'bg-primary-50 text-14-medium' : active ? 'bg-primary-25' : 'hover:bg-primary-25',
+        selected
+          ? 'bg-primary-50 text-14-medium'
+          : active
+            ? 'bg-primary-25'
+            : 'hover:bg-primary-25',
         disabled && 'cursor-not-allowed text-gray-300 hover:bg-transparent',
         className,
       )}

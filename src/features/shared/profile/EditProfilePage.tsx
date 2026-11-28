@@ -19,14 +19,20 @@ const schema = z.object({
   email: z
     .string()
     .trim()
-    .regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'Enter a valid email address, for example name@xora-hospital.eg.'),
-  phone: z.string().refine((v) => /^\d{11}$/.test(v.replace(/\s/g, '')), 'Enter an 11-digit mobile number.'),
+    .regex(
+      /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+      'Enter a valid email address, for example name@xora-hospital.eg.',
+    ),
+  phone: z
+    .string()
+    .refine((v) => /^\d{11}$/.test(v.replace(/\s/g, '')), 'Enter an 11-digit mobile number.'),
   language: z.literal('English'),
 })
 type FormValues = z.infer<typeof schema>
 
 /** "01012345678" → "010 1234 5678" (the format drawn in Figma). */
-const formatPhone = (v: string) => v.replace(/\s/g, '').replace(/^(\d{3})(\d{4})(\d{4})$/, '$1 $2 $3')
+const formatPhone = (v: string) =>
+  v.replace(/\s/g, '').replace(/^(\d{3})(\d{4})(\d{4})$/, '$1 $2 $3')
 
 const languageOptions = [{ value: 'English', label: 'English' }]
 
@@ -35,8 +41,15 @@ export function EditProfilePage() {
   const { data: user, error, refetch } = useCurrentUser()
   return (
     <div className="flex flex-col gap-4">
-      <PageTitle title="Edit profile" subtitle="Update your contact details. Fields marked * are required." />
-      {user ? <EditProfileForm user={user} /> : <ProfileLoadState error={error} onRetry={() => void refetch()} />}
+      <PageTitle
+        title="Edit profile"
+        subtitle="Update your contact details. Fields marked * are required."
+      />
+      {user ? (
+        <EditProfileForm user={user} />
+      ) : (
+        <ProfileLoadState error={error} onRetry={() => void refetch()} />
+      )}
     </div>
   )
 }
@@ -47,16 +60,26 @@ function EditProfileForm({ user }: { user: Staff }) {
   const [banner, setBanner] = useState<'invalid' | 'failed' | null>(null)
   const { register, handleSubmit, control, formState, trigger } = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { name: user.name, email: user.email, phone: user.profile.phone, language: user.profile.language },
+    defaultValues: {
+      name: user.name,
+      email: user.email,
+      phone: user.profile.phone,
+      language: user.profile.language,
+    },
   })
   const { errors } = formState
   const errorCount = Object.keys(errors).length
 
   const mutation = useMutation({
-    mutationFn: (values: FormValues) => updateProfile(user.id, { ...values, phone: formatPhone(values.phone) }),
+    mutationFn: (values: FormValues) =>
+      updateProfile(user.id, { ...values, phone: formatPhone(values.phone) }),
     onSuccess: (updated) => {
       queryClient.setQueryData(queryKeys.me(user.id), updated)
-      toast({ type: 'success', title: 'Profile updated', message: 'Your contact details were saved.' })
+      toast({
+        type: 'success',
+        title: 'Profile updated',
+        message: 'Your contact details were saved.',
+      })
       navigate('..', { relative: 'path' })
     },
     onError: () => setBanner('failed'),
@@ -81,19 +104,36 @@ function EditProfileForm({ user }: { user: Staff }) {
   return (
     <form noValidate onSubmit={submit} className="flex flex-col gap-4">
       {banner === 'invalid' && errorCount > 0 && (
-        <Alert type="error" title={`Fix ${errorCount} field${errorCount === 1 ? '' : 's'} to save your changes`} onDismiss={dismiss}>
+        <Alert
+          type="error"
+          title={`Fix ${errorCount} field${errorCount === 1 ? '' : 's'} to save your changes`}
+          onDismiss={dismiss}
+        >
           Check the highlighted fields below.
         </Alert>
       )}
       {banner === 'failed' && (
-        <Alert type="error" title="Could not save your profile" actionLabel="Retry" onAction={() => void submit()} onDismiss={dismiss}>
-          Nothing was changed, and the details you entered are still here. Check your connection and try again.
+        <Alert
+          type="error"
+          title="Could not save your profile"
+          actionLabel="Retry"
+          onAction={() => void submit()}
+          onDismiss={dismiss}
+        >
+          Nothing was changed, and the details you entered are still here. Check your connection and
+          try again.
         </Alert>
       )}
 
       <ProfileCard title="Personal information">
         <FormGrid>
-          <TextInput label="Full name *" autoComplete="name" reserveMessage error={errors.name?.message} {...register('name')} />
+          <TextInput
+            label="Full name *"
+            autoComplete="name"
+            reserveMessage
+            error={errors.name?.message}
+            {...register('name')}
+          />
           <TextInput
             label="Email *"
             type="email"
@@ -129,7 +169,12 @@ function EditProfileForm({ user }: { user: Staff }) {
 
       <ProfileCard title="Work information">
         <FormGrid>
-          <TextInput label="Role" value={user.title} readOnly helper="Managed by the system administrator." />
+          <TextInput
+            label="Role"
+            value={user.title}
+            readOnly
+            helper="Managed by the system administrator."
+          />
           <TextInput
             label="Department"
             value={user.profile.department}
@@ -144,7 +189,11 @@ function EditProfileForm({ user }: { user: Staff }) {
           {saving ? 'Saving your changes...' : `Last updated ${formatDate(user.profile.updatedAt)}`}
         </p>
         <div className="flex gap-3">
-          <Button variant="neutral" disabled={saving} onClick={() => navigate('..', { relative: 'path' })}>
+          <Button
+            variant="neutral"
+            disabled={saving}
+            onClick={() => navigate('..', { relative: 'path' })}
+          >
             Cancel
           </Button>
           <Button type="submit" loading={saving}>

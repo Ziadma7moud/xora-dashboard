@@ -10,7 +10,13 @@ type NotificationBellProps = Omit<ComponentProps<'button'>, 'children'> & {
 }
 
 /** Header bell with unread badge (Figma "Notification Bell"). */
-export function NotificationBell({ count = 0, open = false, disabled, className, ...props }: NotificationBellProps) {
+export function NotificationBell({
+  count = 0,
+  open = false,
+  disabled,
+  className,
+  ...props
+}: NotificationBellProps) {
   const badge = count > 9 ? '9+' : count > 0 ? String(count) : null
   return (
     <button

@@ -4,6 +4,10 @@ import { passwordRules } from '@/features/auth/passwordRules'
 export function changePasswordRules(current: string) {
   return [
     ...passwordRules,
-    { id: 'different', label: 'Different from your current password', test: (p: string) => p !== current },
+    {
+      id: 'different',
+      label: 'Different from your current password',
+      test: (p: string) => p !== current,
+    },
   ]
 }

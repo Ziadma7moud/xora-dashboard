@@ -93,7 +93,10 @@ export function Select({
         )}
       >
         <span
-          className={cn('min-w-0 flex-1 truncate text-14-regular', !selected && !disabled && 'text-gray-400')}
+          className={cn(
+            'min-w-0 flex-1 truncate text-14-regular',
+            !selected && !disabled && 'text-gray-400',
+          )}
         >
           {selected?.label ?? placeholder}
         </span>

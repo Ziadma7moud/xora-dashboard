@@ -21,7 +21,11 @@ type DateInputProps = {
   id?: string
 }
 
-const displayFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+const displayFormat = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+})
 
 /** Formats `2026-03-12` as `12 Mar 2026` (Figma date display). */
 function formatDate(iso: string) {
@@ -64,10 +68,18 @@ export function DateInput({
           fieldBoxClass({ invalid: !!error, disabled }),
         )}
       >
-        <span className={cn('min-w-0 flex-1 truncate text-14-regular', !value && !disabled && 'text-gray-400')}>
+        <span
+          className={cn(
+            'min-w-0 flex-1 truncate text-14-regular',
+            !value && !disabled && 'text-gray-400',
+          )}
+        >
           {value ? formatDate(value) : 'DD / MM / YYYY'}
         </span>
-        <Calendar className={cn('size-[18px] shrink-0', disabled ? 'text-gray-300' : 'text-gray-500')} aria-hidden />
+        <Calendar
+          className={cn('size-[18px] shrink-0', disabled ? 'text-gray-300' : 'text-gray-500')}
+          aria-hidden
+        />
         <input
           ref={inputRef}
           id={fieldId}

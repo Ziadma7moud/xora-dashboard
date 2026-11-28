@@ -18,11 +18,27 @@ import type { NotificationKind, Role } from '@/types/domain'
 import { DevItem, DevSection } from '../DevSection'
 
 const notifications: { kind: NotificationKind; title: string; message: string }[] = [
-  { kind: 'critical', title: 'Waiting time exceeded', message: 'Mona Said · ER-2026-00418 has passed the allowed waiting time.' },
+  {
+    kind: 'critical',
+    title: 'Waiting time exceeded',
+    message: 'Mona Said · ER-2026-00418 has passed the allowed waiting time.',
+  },
   { kind: 'urgent', title: 'Patient called', message: 'Omar Khaled was called by the doctor.' },
-  { kind: 'normal', title: 'Case completed', message: 'Youssef Adel · ER-2026-00425 was marked completed.' },
-  { kind: 'attention', title: 'Information missing', message: 'Salma Ibrahim — emergency contact is missing.' },
-  { kind: 'info', title: 'Visit created', message: 'Laila Mostafa was added to the priority queue.' },
+  {
+    kind: 'normal',
+    title: 'Case completed',
+    message: 'Youssef Adel · ER-2026-00425 was marked completed.',
+  },
+  {
+    kind: 'attention',
+    title: 'Information missing',
+    message: 'Salma Ibrahim — emergency contact is missing.',
+  },
+  {
+    kind: 'info',
+    title: 'Visit created',
+    message: 'Laila Mostafa was added to the priority queue.',
+  },
 ]
 
 const sidebars: { role: Role; active: string }[] = [
@@ -76,8 +92,18 @@ export function NavigationSection() {
       </DevItem>
       <DevItem name="Account Menu" node="2032:1072">
         <AccountMenu name="Sample User" email="user@hospital.example" roleLabel="Receptionist" />
-        <AccountMenu name="Sample User" email="user@hospital.example" roleLabel="Receptionist" current="profile" />
-        <AccountMenu name="Sample User" email="user@hospital.example" roleLabel="Receptionist" current="password" />
+        <AccountMenu
+          name="Sample User"
+          email="user@hospital.example"
+          roleLabel="Receptionist"
+          current="profile"
+        />
+        <AccountMenu
+          name="Sample User"
+          email="user@hospital.example"
+          roleLabel="Receptionist"
+          current="password"
+        />
       </DevItem>
       <DevItem name="Notification Item v3" node="2165:2246" className="grid grid-cols-3">
         {notifications.map((n) => (
@@ -126,13 +152,39 @@ export function NavigationSection() {
       </DevItem>
       <DevItem name="Stepper" node="2164:2282" className="flex-col">
         {[1, 2, 3].map((current) => (
-          <Stepper key={current} steps={['Patient', 'Visit details', 'Review & confirm']} current={current} className="w-[640px]" />
+          <Stepper
+            key={current}
+            steps={['Patient', 'Visit details', 'Review & confirm']}
+            current={current}
+            className="w-[640px]"
+          />
         ))}
       </DevItem>
       <DevItem name="Pagination" node="2015:303" className="flex-col">
-        <Pagination page={page} pageSize={4} total={48} onPageChange={setPage} itemLabel="patients" className="w-[880px]" />
-        <Pagination page={5} pageSize={4} total={48} onPageChange={() => {}} itemLabel="patients" className="w-[880px]" />
-        <Pagination page={12} pageSize={4} total={48} onPageChange={() => {}} itemLabel="patients" className="w-[880px]" />
+        <Pagination
+          page={page}
+          pageSize={4}
+          total={48}
+          onPageChange={setPage}
+          itemLabel="patients"
+          className="w-[880px]"
+        />
+        <Pagination
+          page={5}
+          pageSize={4}
+          total={48}
+          onPageChange={() => {}}
+          itemLabel="patients"
+          className="w-[880px]"
+        />
+        <Pagination
+          page={12}
+          pageSize={4}
+          total={48}
+          onPageChange={() => {}}
+          itemLabel="patients"
+          className="w-[880px]"
+        />
       </DevItem>
     </DevSection>
   )

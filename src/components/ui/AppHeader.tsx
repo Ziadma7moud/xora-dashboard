@@ -49,7 +49,10 @@ export function AppHeader({
       )}
     >
       {breadcrumb ? (
-        <nav aria-label="Breadcrumb" className="min-w-0 flex-1 text-16-medium whitespace-pre text-gray-500">
+        <nav
+          aria-label="Breadcrumb"
+          className="min-w-0 flex-1 text-16-medium whitespace-pre text-gray-500"
+        >
           {breadcrumb.join('  /  ')}
         </nav>
       ) : (

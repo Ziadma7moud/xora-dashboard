@@ -1,6 +1,10 @@
 import { useState } from 'react'
 import { Button, EmptyState, NotificationItem, SkeletonList, Tabs } from '@/components/ui'
-import { NOTIFICATIONS_EMPTY_TITLE, NOTIFICATIONS_ERROR, notificationsCopy } from '@/config/notifications'
+import {
+  NOTIFICATIONS_EMPTY_TITLE,
+  NOTIFICATIONS_ERROR,
+  notificationsCopy,
+} from '@/config/notifications'
 import { cn } from '@/lib/cn'
 import { timeAgo } from '@/lib/timeAgo'
 import type { Role } from '@/types/domain'

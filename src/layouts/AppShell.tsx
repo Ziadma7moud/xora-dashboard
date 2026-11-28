@@ -23,13 +23,24 @@ export function AppShell({ role }: { role: Role }) {
   const [search, setSearch] = useState('')
   const online = useOnlineStatus()
   const matches = useMatches()
-  const breadcrumb = [...matches].reverse().map((m) => (m.handle as RouteHandle | undefined)?.breadcrumb).find(Boolean)
+  const breadcrumb = [...matches]
+    .reverse()
+    .map((m) => (m.handle as RouteHandle | undefined)?.breadcrumb)
+    .find(Boolean)
 
-  const user = useQuery({ queryKey: queryKeys.me(userId), queryFn: () => getCurrentUser(userId), enabled: !!userId })
-  const notifications = useQuery({ queryKey: queryKeys.notifications(role), queryFn: () => getNotifications(role) })
+  const user = useQuery({
+    queryKey: queryKeys.me(userId),
+    queryFn: () => getCurrentUser(userId),
+    enabled: !!userId,
+  })
+  const notifications = useQuery({
+    queryKey: queryKeys.notifications(role),
+    queryFn: () => getNotifications(role),
+  })
   const unread = notifications.data?.filter((n) => !n.read).length ?? 0
 
-  const toggle = (overlay: Exclude<OpenOverlay, null>) => setOpen((o) => (o === overlay ? null : overlay))
+  const toggle = (overlay: Exclude<OpenOverlay, null>) =>
+    setOpen((o) => (o === overlay ? null : overlay))
   const close = useCallback(() => setOpen(null), [])
 
   return (
@@ -49,7 +60,13 @@ export function AppShell({ role }: { role: Role }) {
           onAccountMenuClick={() => toggle('account')}
           offline={!online}
         >
-          <HeaderOverlays role={role} user={user.data} open={open} onClose={close} onLogout={() => setLogoutOpen(true)} />
+          <HeaderOverlays
+            role={role}
+            user={user.data}
+            open={open}
+            onClose={close}
+            onLogout={() => setLogoutOpen(true)}
+          />
         </AppHeader>
         <main className="min-h-0 flex-1 overflow-y-auto p-6">
           <Outlet context={{ openLogout: () => setLogoutOpen(true) } satisfies ShellContext} />

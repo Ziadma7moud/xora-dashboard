@@ -4,7 +4,10 @@ import { cn } from '@/lib/cn'
 
 export type StatTone = 'neutral' | 'critical' | 'attention' | 'success'
 
-const tones: Record<StatTone, { border: string; circle: string; value: string; chip: string; icon: ReactNode }> = {
+const tones: Record<
+  StatTone,
+  { border: string; circle: string; value: string; chip: string; icon: ReactNode }
+> = {
   neutral: {
     border: 'border-primary-500',
     circle: 'bg-primary-50 text-primary-600',
@@ -47,7 +50,8 @@ type StatCardProps = {
   className?: string
 }
 
-const shell = 'flex items-center gap-4 rounded-2xl border-l-2 bg-gray-25 px-6 py-4 shadow-cardshadow'
+const shell =
+  'flex items-center gap-4 rounded-2xl border-l-2 bg-gray-25 px-6 py-4 shadow-cardshadow'
 
 /** Loading placeholder used on the dashboards while figures load (Figma "Stat Card", loading: 3 bars). */
 export function StatCardSkeleton({ className }: { className?: string }) {
@@ -67,7 +71,15 @@ export function StatCardSkeleton({ className }: { className?: string }) {
 }
 
 /** KPI card: icon, number, label and chip (Figma "Stat Card v4"). */
-export function StatCard({ tone = 'neutral', value, label, chip, icon, loading, className }: StatCardProps) {
+export function StatCard({
+  tone = 'neutral',
+  value,
+  label,
+  chip,
+  icon,
+  loading,
+  className,
+}: StatCardProps) {
   if (loading) {
     return (
       <div role="status" className={cn(shell, 'h-[120px] animate-pulse border-gray-50', className)}>
@@ -84,13 +96,24 @@ export function StatCard({ tone = 'neutral', value, label, chip, icon, loading, 
   const t = tones[tone]
   return (
     <div className={cn(shell, t.border, className)}>
-      <div className={cn('flex size-14 shrink-0 items-center justify-center rounded-full [&_svg]:size-[26px]', t.circle)}>
+      <div
+        className={cn(
+          'flex size-14 shrink-0 items-center justify-center rounded-full [&_svg]:size-[26px]',
+          t.circle,
+        )}
+      >
         {icon ?? t.icon}
       </div>
       <div className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
         <p className={cn('text-32-bold', t.value)}>{value}</p>
         <p className="text-16-medium text-gray-700">{label}</p>
-        {chip && <span className={cn('rounded-full px-2 py-0.5 text-12-regular whitespace-nowrap', t.chip)}>{chip}</span>}
+        {chip && (
+          <span
+            className={cn('rounded-full px-2 py-0.5 text-12-regular whitespace-nowrap', t.chip)}
+          >
+            {chip}
+          </span>
+        )}
       </div>
     </div>
   )

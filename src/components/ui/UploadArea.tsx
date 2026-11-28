@@ -53,19 +53,61 @@ function message(state: UploadState | 'dragging', file?: UploadFile): Message | 
   const alert = <CircleAlert className="size-6" aria-hidden />
   switch (state) {
     case 'empty':
-      return { circle: 'bg-primary-50 text-primary-600', icon: upload, titleColor: 'text-gray-800', title: 'Drag and drop the X-ray here', text: 'or choose a file from this computer.' }
+      return {
+        circle: 'bg-primary-50 text-primary-600',
+        icon: upload,
+        titleColor: 'text-gray-800',
+        title: 'Drag and drop the X-ray here',
+        text: 'or choose a file from this computer.',
+      }
     case 'dragging':
-      return { circle: 'bg-primary-100 text-primary-700', icon: upload, titleColor: 'text-primary-800', title: 'Drop the file to upload', text: 'Release to select this X-ray.' }
+      return {
+        circle: 'bg-primary-100 text-primary-700',
+        icon: upload,
+        titleColor: 'text-primary-800',
+        title: 'Drop the file to upload',
+        text: 'Release to select this X-ray.',
+      }
     case 'invalid-type':
-      return { circle: 'bg-error-50 text-error-500', icon: alert, titleColor: 'text-error-700', title: 'This file type is not supported', text: 'Choose a JPG or PNG image of the X-ray.' }
+      return {
+        circle: 'bg-error-50 text-error-500',
+        icon: alert,
+        titleColor: 'text-error-700',
+        title: 'This file type is not supported',
+        text: 'Choose a JPG or PNG image of the X-ray.',
+      }
     case 'too-large':
-      return { circle: 'bg-error-50 text-error-500', icon: alert, titleColor: 'text-error-700', title: 'This file is too large', text: `The file is ${file?.size ?? ''}, which is larger than the allowed file size. Compress it or choose another file.` }
+      return {
+        circle: 'bg-error-50 text-error-500',
+        icon: alert,
+        titleColor: 'text-error-700',
+        title: 'This file is too large',
+        text: `The file is ${file?.size ?? ''}, which is larger than the allowed file size. Compress it or choose another file.`,
+      }
     case 'missing-file':
-      return { circle: 'bg-error-50 text-error-500', icon: upload, titleColor: 'text-error-700', title: 'Select an X-ray image to continue', text: 'An image is required before you can upload.' }
+      return {
+        circle: 'bg-error-50 text-error-500',
+        icon: upload,
+        titleColor: 'text-error-700',
+        title: 'Select an X-ray image to continue',
+        text: 'An image is required before you can upload.',
+      }
     case 'duplicate':
-      return { circle: 'bg-warning-100 text-warning-800', icon: <TriangleAlert className="size-6" aria-hidden />, titleColor: 'text-warning-800', title: 'This image may already be uploaded', text: 'An identical image exists for this visit. Upload it again only if it is a new X-ray.' }
+      return {
+        circle: 'bg-warning-100 text-warning-800',
+        icon: <TriangleAlert className="size-6" aria-hidden />,
+        titleColor: 'text-warning-800',
+        title: 'This image may already be uploaded',
+        text: 'An identical image exists for this visit. Upload it again only if it is a new X-ray.',
+      }
     case 'success':
-      return { circle: 'bg-green-50 text-green-600', icon: <CircleCheck className="size-6" aria-hidden />, titleColor: 'text-green-800', title: 'X-ray uploaded', text: 'Saved to the correct patient record. AI analysis has started automatically.' }
+      return {
+        circle: 'bg-green-50 text-green-600',
+        icon: <CircleCheck className="size-6" aria-hidden />,
+        titleColor: 'text-green-800',
+        title: 'X-ray uploaded',
+        text: 'Saved to the correct patient record. AI analysis has started automatically.',
+      }
     default:
       return null
   }
@@ -108,7 +150,11 @@ export function UploadArea({
       }}
       onDragLeave={() => setDragging(false)}
       onDrop={onDrop}
-      className={cn('flex flex-col items-center justify-center gap-3 rounded-xl p-8 text-center', box[visual], className)}
+      className={cn(
+        'flex flex-col items-center justify-center gap-3 rounded-xl p-8 text-center',
+        box[visual],
+        className,
+      )}
     >
       <input
         ref={inputRef}
@@ -124,7 +170,9 @@ export function UploadArea({
       />
       {msg && (
         <>
-          <div className={cn('flex size-12 items-center justify-center rounded-full', msg.circle)}>{msg.icon}</div>
+          <div className={cn('flex size-12 items-center justify-center rounded-full', msg.circle)}>
+            {msg.icon}
+          </div>
           <p className={cn('text-16-semibold', msg.titleColor)}>{msg.title}</p>
           <p className="text-14-regular text-gray-500">{msg.text}</p>
         </>
@@ -141,7 +189,9 @@ export function UploadArea({
               Choose another file
             </Button>
           )}
-          {state === 'empty' && <p className="text-12-regular text-gray-500">JPG or PNG images only</p>}
+          {state === 'empty' && (
+            <p className="text-12-regular text-gray-500">JPG or PNG images only</p>
+          )}
           {(state === 'file-selected' || state === 'uploading' || state === 'failed') && file && (
             <UploadFileInfo file={file} progress={state === 'uploading' ? progress : undefined} />
           )}

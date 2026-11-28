@@ -9,7 +9,14 @@ type CheckboxProps = Omit<ComponentProps<'input'>, 'type'> & {
 }
 
 /** Checkbox with label (Figma "Checkbox": Unchecked / Checked / Indeterminate). */
-export function Checkbox({ label, indeterminate = false, disabled, className, checked, ...props }: CheckboxProps) {
+export function Checkbox({
+  label,
+  indeterminate = false,
+  disabled,
+  className,
+  checked,
+  ...props
+}: CheckboxProps) {
   const ref = useRef<HTMLInputElement>(null)
   useEffect(() => {
     if (ref.current) ref.current.indeterminate = indeterminate
@@ -23,7 +30,14 @@ export function Checkbox({ label, indeterminate = false, disabled, className, ch
         className,
       )}
     >
-      <input ref={ref} type="checkbox" className="peer sr-only" disabled={disabled} checked={checked} {...props} />
+      <input
+        ref={ref}
+        type="checkbox"
+        className="peer sr-only"
+        disabled={disabled}
+        checked={checked}
+        {...props}
+      />
       <span
         aria-hidden
         className={cn(
@@ -34,7 +48,7 @@ export function Checkbox({ label, indeterminate = false, disabled, className, ch
           'peer-focus-visible:border-3 peer-focus-visible:border-primary-200',
           'peer-disabled:border-gray-100 peer-disabled:bg-gray-50 peer-disabled:text-gray-300',
           'peer-disabled:group-hover:border-gray-100 peer-disabled:group-hover:bg-gray-50',
-          '[&>svg]:hidden peer-checked:[&>.check]:block peer-indeterminate:[&>.minus]:block peer-indeterminate:[&>.check]:hidden',
+          'peer-checked:[&>.check]:block peer-indeterminate:[&>.check]:hidden peer-indeterminate:[&>.minus]:block [&>svg]:hidden',
         )}
       >
         <Check className="check size-3.5" />

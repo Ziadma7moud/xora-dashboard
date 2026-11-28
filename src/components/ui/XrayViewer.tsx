@@ -1,4 +1,13 @@
-import { CircleAlert, Eye, Image, LoaderCircle, Maximize, TriangleAlert, ZoomIn, ZoomOut } from 'lucide-react'
+import {
+  CircleAlert,
+  Eye,
+  Image,
+  LoaderCircle,
+  Maximize,
+  TriangleAlert,
+  ZoomIn,
+  ZoomOut,
+} from 'lucide-react'
 import { useRef, useState, type ReactNode } from 'react'
 import { cn } from '@/lib/cn'
 import { Button } from './Button'
@@ -21,7 +30,17 @@ type XrayViewerProps = {
 
 const ZOOM_STEPS = [50, 75, 100, 125, 150, 200, 300]
 
-function ToolButton({ label, disabled, onClick, children }: { label: string; disabled?: boolean; onClick?: () => void; children: ReactNode }) {
+function ToolButton({
+  label,
+  disabled,
+  onClick,
+  children,
+}: {
+  label: string
+  disabled?: boolean
+  onClick?: () => void
+  children: ReactNode
+}) {
   return (
     <button
       type="button"
@@ -46,7 +65,10 @@ export function BoundingBoxOverlay({ box }: { box: BoundingBox }) {
       <span className="self-start rounded bg-warning-100 px-1.5 py-0.5 text-12-semibold whitespace-nowrap text-warning-800">
         {box.label ?? 'AI: suspected area'}
       </span>
-      <div className="w-full border-2 border-warning-300" style={{ aspectRatio: `${box.width} / ${box.height}` }} />
+      <div
+        className="w-full border-2 border-warning-300"
+        style={{ aspectRatio: `${box.width} / ${box.height}` }}
+      />
     </div>
   )
 }
@@ -70,12 +92,26 @@ export function XrayViewer({
   const zoom = ZOOM_STEPS[zoomIndex]!
 
   return (
-    <div ref={rootRef} className={cn('flex flex-col overflow-hidden rounded-xl bg-gray-800', className)}>
+    <div
+      ref={rootRef}
+      className={cn('flex flex-col overflow-hidden rounded-xl bg-gray-800', className)}
+    >
       <div className="flex h-12 shrink-0 items-center gap-3 bg-gray-700 px-4">
-        <ToolButton label="Zoom out" disabled={!loaded || zoomIndex === 0} onClick={() => setZoomIndex((i) => i - 1)}>
+        <ToolButton
+          label="Zoom out"
+          disabled={!loaded || zoomIndex === 0}
+          onClick={() => setZoomIndex((i) => i - 1)}
+        >
           <ZoomOut />
         </ToolButton>
-        <p className={cn('w-10 text-center text-14-medium', loaded ? 'text-gray-25' : 'text-gray-400')}>{zoom}%</p>
+        <p
+          className={cn(
+            'w-10 text-center text-14-medium',
+            loaded ? 'text-gray-25' : 'text-gray-400',
+          )}
+        >
+          {zoom}%
+        </p>
         <ToolButton
           label="Zoom in"
           disabled={!loaded || zoomIndex === ZOOM_STEPS.length - 1}
@@ -83,7 +119,11 @@ export function XrayViewer({
         >
           <ZoomIn />
         </ToolButton>
-        <ToolButton label="Full screen" disabled={!loaded} onClick={() => rootRef.current?.requestFullscreen?.()}>
+        <ToolButton
+          label="Full screen"
+          disabled={!loaded}
+          onClick={() => rootRef.current?.requestFullscreen?.()}
+        >
           <Maximize />
         </ToolButton>
         <span className="flex-1" />
@@ -129,7 +169,9 @@ export function XrayViewer({
           <>
             <Image className="size-8 text-gray-200" aria-hidden />
             <p className="text-16-semibold text-gray-25">No X-ray image yet</p>
-            <p className="text-14-regular text-gray-100">The radiology team has not uploaded an image for this visit.</p>
+            <p className="text-14-regular text-gray-100">
+              The radiology team has not uploaded an image for this visit.
+            </p>
             {onNotifyRadiology && (
               <Button variant="neutral" onClick={onNotifyRadiology}>
                 Notify radiology

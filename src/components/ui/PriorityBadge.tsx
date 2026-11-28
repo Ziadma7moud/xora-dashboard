@@ -4,8 +4,16 @@ import type { Priority } from '@/types/domain'
 
 const levels: Record<Priority, { label: string; box: string; Icon: typeof Clock }> = {
   critical: { label: 'Critical', box: 'bg-error-400 text-error-25', Icon: TriangleAlert },
-  urgent: { label: 'Urgent', box: 'border border-warning-400 bg-warning-100 text-warning-800', Icon: Clock },
-  normal: { label: 'Normal', box: 'border border-green-300 bg-green-50 text-green-700', Icon: CircleCheck },
+  urgent: {
+    label: 'Urgent',
+    box: 'border border-warning-400 bg-warning-100 text-warning-800',
+    Icon: Clock,
+  },
+  normal: {
+    label: 'Normal',
+    box: 'border border-green-300 bg-green-50 text-green-700',
+    Icon: CircleCheck,
+  },
 }
 
 type PriorityBadgeProps = { level: Priority; size?: 'md' | 'lg'; className?: string }

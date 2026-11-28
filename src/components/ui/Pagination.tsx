@@ -61,7 +61,14 @@ function PageButton({
 }
 
 /** Table footer (Figma "Pagination"). First/last disable the unavailable arrow. */
-export function Pagination({ page, pageSize, total, onPageChange, itemLabel = 'items', className }: PaginationProps) {
+export function Pagination({
+  page,
+  pageSize,
+  total,
+  onPageChange,
+  itemLabel = 'items',
+  className,
+}: PaginationProps) {
   const count = Math.max(1, Math.ceil(total / pageSize))
   const from = total === 0 ? 0 : (page - 1) * pageSize + 1
   const to = Math.min(page * pageSize, total)
@@ -80,7 +87,10 @@ export function Pagination({ page, pageSize, total, onPageChange, itemLabel = 'i
             {token}
           </PageButton>
         ) : (
-          <span key={token} className="flex size-8 items-center justify-center text-14-medium text-gray-700">
+          <span
+            key={token}
+            className="flex size-8 items-center justify-center text-14-medium text-gray-700"
+          >
             …
           </span>
         ),

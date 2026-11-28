@@ -48,7 +48,10 @@ export function roleRoutes(role: Role): RouteObject {
       {
         element: <AppShell role={role} />,
         children: [
-          { index: true, element: dashboards[role] ?? <PlaceholderPage title={dashboard!.label} /> },
+          {
+            index: true,
+            element: dashboards[role] ?? <PlaceholderPage title={dashboard!.label} />,
+          },
           ...sections.map((item) => ({
             path: item.to.slice(base.length + 1),
             element: <PlaceholderPage title={item.label} />,

@@ -6,13 +6,7 @@ import { FractureSuspicionIndicator } from './FractureSuspicionIndicator'
 import { StatusBadge } from './StatusBadge'
 
 export type AIResultState =
-  | 'waiting'
-  | 'processing'
-  | 'completed'
-  | 'doctor-review'
-  | 'failed'
-  | 'escalation'
-  | 'missing'
+  'waiting' | 'processing' | 'completed' | 'doctor-review' | 'failed' | 'escalation' | 'missing'
 
 const badge: Record<AIResultState, CaseStatus> = {
   waiting: 'imaging-pending',
@@ -27,8 +21,10 @@ const badge: Record<AIResultState, CaseStatus> = {
 const messages: Partial<Record<AIResultState, string>> = {
   waiting: 'Analysis starts automatically after the X-ray is uploaded.',
   failed: 'The analysis could not be completed. Your image is saved. You can retry the analysis.',
-  escalation: 'Retrying did not fix the problem. Escalate to the system administrator so the analysis can be run.',
-  missing: 'No analysis result was found for this image. Request the analysis again or contact radiology.',
+  escalation:
+    'Retrying did not fix the problem. Escalate to the system administrator so the analysis can be run.',
+  missing:
+    'No analysis result was found for this image. Request the analysis again or contact radiology.',
 }
 
 type AIResultCardProps = {
@@ -63,7 +59,12 @@ export function AIResultCard({
   const done = state === 'completed' || state === 'doctor-review'
   const message = messages[state]
   return (
-    <section className={cn('flex flex-col gap-4 rounded-xl border border-gray-50 bg-gray-25 p-5', className)}>
+    <section
+      className={cn(
+        'flex flex-col gap-4 rounded-xl border border-gray-50 bg-gray-25 p-5',
+        className,
+      )}
+    >
       <header className="flex items-center gap-2">
         <h3 className="min-w-0 flex-1 text-16-semibold text-gray-800">AI analysis</h3>
         <span className="flex items-center gap-1 rounded-full bg-primary-50 px-2 py-0.5 text-12-medium text-primary-700">
@@ -75,20 +76,35 @@ export function AIResultCard({
       <div className="flex flex-col items-start gap-3">
         <StatusBadge status={badge[state]} />
         {message && (
-          <p className={cn('text-14-regular', state === 'waiting' ? 'text-gray-500' : 'text-gray-700')}>{message}</p>
+          <p
+            className={cn(
+              'text-14-regular',
+              state === 'waiting' ? 'text-gray-500' : 'text-gray-700',
+            )}
+          >
+            {message}
+          </p>
         )}
         {state === 'processing' && (
           <>
-            <div role="progressbar" aria-valuenow={progress} className="h-2 w-full overflow-hidden rounded bg-gray-50">
+            <div
+              role="progressbar"
+              aria-valuenow={progress}
+              className="h-2 w-full overflow-hidden rounded bg-gray-50"
+            >
               <div className="h-2 rounded bg-primary-500" style={{ width: `${progress}%` }} />
             </div>
-            <p className="text-14-regular text-gray-500">Analyzing the image. This usually finishes within a short time.</p>
+            <p className="text-14-regular text-gray-500">
+              Analyzing the image. This usually finishes within a short time.
+            </p>
           </>
         )}
         {done && (
           <>
             <FractureSuspicionIndicator percent={percent} sample={sample} className="w-full" />
-            <p className="text-14-regular text-gray-500">A bounding box marks the suspected area on the image.</p>
+            <p className="text-14-regular text-gray-500">
+              A bounding box marks the suspected area on the image.
+            </p>
           </>
         )}
         {state === 'completed' && (
@@ -101,7 +117,8 @@ export function AIResultCard({
             <div className="flex w-full flex-col gap-1 rounded-lg border border-dashed border-gray-200 p-3">
               <p className="text-12-semibold text-gray-700">Doctor’s assessment</p>
               <p className="text-14-regular text-gray-500">
-                {doctorAssessment ?? 'Not recorded yet. Record your own assessment after reviewing the image.'}
+                {doctorAssessment ??
+                  'Not recorded yet. Record your own assessment after reviewing the image.'}
               </p>
             </div>
             {onOpenViewer && <Button onClick={onOpenViewer}>Open in X-ray viewer</Button>}

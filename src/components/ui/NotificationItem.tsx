@@ -24,7 +24,10 @@ const kinds: Record<
   attention: {
     circle: 'bg-warning-100 text-warning-800',
     Icon: CircleAlert,
-    tag: { label: 'Needs attention', box: 'border border-warning-400 bg-warning-100 text-warning-800' },
+    tag: {
+      label: 'Needs attention',
+      box: 'border border-warning-400 bg-warning-100 text-warning-800',
+    },
   },
   info: { circle: 'bg-green-50 text-green-600', Icon: CircleCheck },
 }
@@ -79,7 +82,7 @@ export function NotificationItem({
         'focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-primary-200',
         onClick && 'cursor-pointer',
         selected
-          ? 'border-b-gray-50 border-l-3 border-l-primary-500 bg-primary-50'
+          ? 'border-l-3 border-b-gray-50 border-l-primary-500 bg-primary-50'
           : cn('border-gray-50 hover:bg-primary-25', !read && 'bg-primary-25'),
         className,
       )}
@@ -87,19 +90,32 @@ export function NotificationItem({
       <span className="flex h-[22px] w-2 shrink-0 items-center" aria-hidden>
         {!read && <span className="size-2 rounded-full bg-primary-500" />}
       </span>
-      <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-full', k.circle)} aria-hidden>
+      <span
+        className={cn('flex size-9 shrink-0 items-center justify-center rounded-full', k.circle)}
+        aria-hidden
+      >
         <k.Icon className="size-[18px]" />
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex items-center gap-2">
-          <p className={cn('min-w-0 flex-1 text-gray-800', read ? 'text-14-medium' : 'text-14-semibold')}>{title}</p>
+          <p
+            className={cn(
+              'min-w-0 flex-1 text-gray-800',
+              read ? 'text-14-medium' : 'text-14-semibold',
+            )}
+          >
+            {title}
+          </p>
           <p className="shrink-0 text-12-regular text-gray-500">{time}</p>
         </div>
         <p className="text-14-regular text-gray-700">{message}</p>
         <div className="flex items-center gap-2">
           {k.tag && (
             <span
-              className={cn('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-12-semibold', k.tag.box)}
+              className={cn(
+                'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-12-semibold',
+                k.tag.box,
+              )}
             >
               <TagIcon className="size-3" aria-hidden />
               {tag ?? k.tag.label}

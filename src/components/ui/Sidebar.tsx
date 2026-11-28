@@ -30,7 +30,10 @@ export function Sidebar({ items, activePath, className }: SidebarProps) {
 
   return (
     <aside
-      className={cn('relative flex h-full w-[308px] shrink-0 flex-col overflow-hidden bg-primary-600', className)}
+      className={cn(
+        'relative flex h-full w-[308px] shrink-0 flex-col overflow-hidden bg-primary-600',
+        className,
+      )}
     >
       {/* Decorative bones and curve (bottom-anchored so they stay put at any height). */}
       <BoneMark className="pointer-events-none absolute bottom-[163px] left-[181px] h-[199px] w-[180px] opacity-5" />

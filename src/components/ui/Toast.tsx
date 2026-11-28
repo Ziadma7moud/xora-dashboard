@@ -24,7 +24,10 @@ export function Toast({ type = 'info', title, message, onDismiss, className }: T
   return (
     <div
       role={type === 'error' || type === 'warning' ? 'alert' : 'status'}
-      className={cn('flex w-[400px] items-center gap-3 rounded-lg bg-gray-800 px-4 py-3', className)}
+      className={cn(
+        'flex w-[400px] items-center gap-3 rounded-lg bg-gray-800 px-4 py-3',
+        className,
+      )}
     >
       <Icon className={cn('size-5 shrink-0', color)} aria-hidden />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -32,7 +35,12 @@ export function Toast({ type = 'info', title, message, onDismiss, className }: T
         {message && <p className="text-12-regular text-gray-100">{message}</p>}
       </div>
       {onDismiss && (
-        <button type="button" onClick={onDismiss} aria-label="Dismiss" className="shrink-0 cursor-pointer text-gray-100">
+        <button
+          type="button"
+          onClick={onDismiss}
+          aria-label="Dismiss"
+          className="shrink-0 cursor-pointer text-gray-100"
+        >
           <X className="size-4" aria-hidden />
         </button>
       )}

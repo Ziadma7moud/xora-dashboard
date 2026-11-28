@@ -7,7 +7,9 @@ export function getPatients(search = ''): Promise<Patient[]> {
   return mock(() => {
     const q = search.trim().toLowerCase()
     return db()
-      .patients.filter((p) => !q || p.name.toLowerCase().includes(q) || p.id.toLowerCase().includes(q))
+      .patients.filter(
+        (p) => !q || p.name.toLowerCase().includes(q) || p.id.toLowerCase().includes(q),
+      )
       .sort((a, b) => b.registeredAt.localeCompare(a.registeredAt))
   })
 }

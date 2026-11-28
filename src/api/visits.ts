@@ -7,7 +7,17 @@ import { ApiError, mock } from './client'
 export type VisitWithPatient = Visit & { patient: Patient }
 
 const PRIORITY_RANK = { critical: 0, urgent: 1, normal: 2 } as const
-const ACTIVE: CaseStatus[] = ['waiting', 'called', 'being-reviewed', 'missing-information', 'imaging-pending', 'ai-processing', 'ai-completed', 'ai-failed', 'overdue']
+const ACTIVE: CaseStatus[] = [
+  'waiting',
+  'called',
+  'being-reviewed',
+  'missing-information',
+  'imaging-pending',
+  'ai-processing',
+  'ai-completed',
+  'ai-failed',
+  'overdue',
+]
 
 export function withPatient(visit: Visit): VisitWithPatient {
   const patient = db().patients.find((p) => p.id === visit.patientId)
@@ -17,7 +27,11 @@ export function withPatient(visit: Visit): VisitWithPatient {
 
 /** GET /visits */
 export function getVisits(): Promise<VisitWithPatient[]> {
-  return mock(() => db().visits.map(withPatient).sort((a, b) => b.arrivedAt.localeCompare(a.arrivedAt)))
+  return mock(() =>
+    db()
+      .visits.map(withPatient)
+      .sort((a, b) => b.arrivedAt.localeCompare(a.arrivedAt)),
+  )
 }
 
 /** GET /visits/:id */
@@ -37,16 +51,26 @@ export function getQueue(): Promise<VisitWithPatient[]> {
   return mock(() =>
     db()
       .visits.filter((v) => v.priority && ACTIVE.includes(v.status))
-      .sort((a, b) => PRIORITY_RANK[a.priority!] - PRIORITY_RANK[b.priority!] || a.arrivedAt.localeCompare(b.arrivedAt))
+      .sort(
+        (a, b) =>
+          PRIORITY_RANK[a.priority!] - PRIORITY_RANK[b.priority!] ||
+          a.arrivedAt.localeCompare(b.arrivedAt),
+      )
       .map(withPatient),
   )
 }
 
 /** POST /visits — Reception creates a visit; it waits for imaging. */
-export function createVisit(input: { patientId: string; complaint: string; exam?: string; views?: string }): Promise<Visit> {
+export function createVisit(input: {
+  patientId: string
+  complaint: string
+  exam?: string
+  views?: string
+}): Promise<Visit> {
   return mock(() => {
     const { visits, patients } = db()
-    if (!patients.some((p) => p.id === input.patientId)) throw new ApiError('Patient not found.', 404)
+    if (!patients.some((p) => p.id === input.patientId))
+      throw new ApiError('Patient not found.', 404)
     if (visits.some((v) => v.patientId === input.patientId && ACTIVE.includes(v.status))) {
       throw new ApiError('This patient is already in the active queue.', 409)
     }

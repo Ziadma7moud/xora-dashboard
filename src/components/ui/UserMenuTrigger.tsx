@@ -11,7 +11,14 @@ type UserMenuTriggerProps = Omit<ComponentProps<'button'>, 'children'> & {
 }
 
 /** Avatar + name + title; opens the account menu (Figma "User Menu Trigger"). */
-export function UserMenuTrigger({ name, title, open = false, disabled, className, ...props }: UserMenuTriggerProps) {
+export function UserMenuTrigger({
+  name,
+  title,
+  open = false,
+  disabled,
+  className,
+  ...props
+}: UserMenuTriggerProps) {
   const Chevron = open ? ChevronUp : ChevronDown
   return (
     <button
@@ -30,8 +37,12 @@ export function UserMenuTrigger({ name, title, open = false, disabled, className
     >
       <Avatar name={name} disabled={disabled} />
       <span className="flex flex-col whitespace-nowrap">
-        <span className={cn('text-14-semibold', disabled ? 'text-gray-300' : 'text-gray-800')}>{name}</span>
-        <span className={cn('text-12-regular', disabled ? 'text-gray-300' : 'text-gray-500')}>{title}</span>
+        <span className={cn('text-14-semibold', disabled ? 'text-gray-300' : 'text-gray-800')}>
+          {name}
+        </span>
+        <span className={cn('text-12-regular', disabled ? 'text-gray-300' : 'text-gray-500')}>
+          {title}
+        </span>
       </span>
       <Chevron className={cn('size-4', disabled ? 'text-gray-300' : 'text-gray-500')} aria-hidden />
     </button>

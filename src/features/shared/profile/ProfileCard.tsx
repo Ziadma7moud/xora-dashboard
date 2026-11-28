@@ -18,7 +18,13 @@ export function ProfileCard({
   className?: string
 }) {
   return (
-    <section className={cn('flex flex-col rounded-xl border border-gray-100 bg-gray-25 p-6', gaps[gap], className)}>
+    <section
+      className={cn(
+        'flex flex-col rounded-xl border border-gray-100 bg-gray-25 p-6',
+        gaps[gap],
+        className,
+      )}
+    >
       {title && <h2 className="text-18-semibold text-gray-800">{title}</h2>}
       {children}
     </section>
@@ -26,7 +32,13 @@ export function ProfileCard({
 }
 
 /** Loading / error placeholder while the signed-in user is fetched. */
-export function ProfileLoadState({ error, onRetry }: { error?: Error | null; onRetry: () => void }) {
+export function ProfileLoadState({
+  error,
+  onRetry,
+}: {
+  error?: Error | null
+  onRetry: () => void
+}) {
   if (error) {
     return (
       <Alert

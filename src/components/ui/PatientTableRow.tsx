@@ -3,7 +3,13 @@ import { cn } from '@/lib/cn'
 import { Avatar } from './Avatar'
 import { Button } from './Button'
 
-const COLS = { age: 'w-[130px]', phone: 'w-[160px]', lastVisit: 'w-[140px]', record: 'w-[170px]', action: 'w-[110px]' }
+const COLS = {
+  age: 'w-[130px]',
+  phone: 'w-[160px]',
+  lastVisit: 'w-[140px]',
+  record: 'w-[170px]',
+  action: 'w-[110px]',
+}
 
 type PatientTableRowProps = {
   name: string
@@ -28,7 +34,9 @@ export function PatientTableRow(p: PatientTableRowProps) {
       onClick={p.onView}
       className={cn(
         'flex h-16 items-center border-b px-2 transition-colors',
-        p.selected ? 'border-b-gray-50 border-l-3 border-l-primary-500 bg-primary-50' : 'border-gray-50 hover:bg-primary-25',
+        p.selected
+          ? 'border-l-3 border-b-gray-50 border-l-primary-500 bg-primary-50'
+          : 'border-gray-50 hover:bg-primary-25',
         p.onView && 'cursor-pointer',
         p.className,
       )}
@@ -40,13 +48,22 @@ export function PatientTableRow(p: PatientTableRowProps) {
           <p className="text-12-regular text-gray-500">{p.patientId}</p>
         </div>
       </div>
-      <p role="cell" className={cn('shrink-0 truncate px-3 text-14-regular text-gray-700', COLS.age)}>
+      <p
+        role="cell"
+        className={cn('shrink-0 truncate px-3 text-14-regular text-gray-700', COLS.age)}
+      >
         {p.ageSex}
       </p>
-      <p role="cell" className={cn('shrink-0 truncate px-3 text-14-regular text-gray-700', COLS.phone)}>
+      <p
+        role="cell"
+        className={cn('shrink-0 truncate px-3 text-14-regular text-gray-700', COLS.phone)}
+      >
         {p.phone}
       </p>
-      <p role="cell" className={cn('shrink-0 truncate px-3 text-14-regular text-gray-700', COLS.lastVisit)}>
+      <p
+        role="cell"
+        className={cn('shrink-0 truncate px-3 text-14-regular text-gray-700', COLS.lastVisit)}
+      >
         {p.lastVisit}
       </p>
       <div role="cell" className={cn('shrink-0 px-3', COLS.record)}>
@@ -64,7 +81,11 @@ export function PatientTableRow(p: PatientTableRowProps) {
           {p.recordComplete ? 'Record complete' : 'Record incomplete'}
         </span>
       </div>
-      <div role="cell" className={cn('flex shrink-0 justify-end px-3', COLS.action)} onClick={(e) => e.stopPropagation()}>
+      <div
+        role="cell"
+        className={cn('flex shrink-0 justify-end px-3', COLS.action)}
+        onClick={(e) => e.stopPropagation()}
+      >
         <Button variant="text" onClick={p.onView}>
           View
         </Button>

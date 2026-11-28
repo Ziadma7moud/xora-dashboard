@@ -11,14 +11,22 @@ type RoleConfig = {
 
 /** Per-role shell settings, taken from the four Figma dashboards. */
 export const roles: Record<Role, RoleConfig> = {
-  receptionist: { basePath: '/reception', label: 'Receptionist', searchPlaceholder: 'Search patients' },
+  receptionist: {
+    basePath: '/reception',
+    label: 'Receptionist',
+    searchPlaceholder: 'Search patients',
+  },
   radiology: {
     basePath: '/radiology',
     label: 'Radiology Technician',
     searchPlaceholder: 'Search requests, patients or visit ID',
   },
   doctor: { basePath: '/doctor', label: 'Doctor', searchPlaceholder: 'Search cases or patients' },
-  admin: { basePath: '/admin', label: 'Admin', searchPlaceholder: 'Search staff, roles or activity' },
+  admin: {
+    basePath: '/admin',
+    label: 'Admin',
+    searchPlaceholder: 'Search staff, roles or activity',
+  },
 }
 
 export const dashboardPath = (role: Role) => roles[role].basePath

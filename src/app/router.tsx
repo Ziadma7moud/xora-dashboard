@@ -10,7 +10,9 @@ const devRoutes: RouteObject[] = import.meta.env.DEV
   ? [
       {
         path: '/dev/components',
-        lazy: async () => ({ Component: (await import('@/features/dev/ComponentsPage')).ComponentsPage }),
+        lazy: async () => ({
+          Component: (await import('@/features/dev/ComponentsPage')).ComponentsPage,
+        }),
       },
     ]
   : []

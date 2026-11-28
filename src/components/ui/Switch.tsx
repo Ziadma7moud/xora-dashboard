@@ -9,7 +9,14 @@ type SwitchProps = Omit<ComponentProps<'button'>, 'onChange' | 'value'> & {
 }
 
 /** On/Off toggle used in Settings and Permissions (Figma "Switch", 40×24). */
-export function Switch({ checked, onCheckedChange, label, className, disabled, ...props }: SwitchProps) {
+export function Switch({
+  checked,
+  onCheckedChange,
+  label,
+  className,
+  disabled,
+  ...props
+}: SwitchProps) {
   return (
     <button
       type="button"
@@ -28,7 +35,10 @@ export function Switch({ checked, onCheckedChange, label, className, disabled, .
     >
       <span
         aria-hidden
-        className={cn('size-5 rounded-full bg-gray-25 transition-transform', checked && 'translate-x-4')}
+        className={cn(
+          'size-5 rounded-full bg-gray-25 transition-transform',
+          checked && 'translate-x-4',
+        )}
       />
     </button>
   )

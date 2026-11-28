@@ -6,7 +6,9 @@ export function PlaceholderPage({ title, subtitle }: { title: string; subtitle?:
   return (
     <div className="flex flex-col gap-1">
       <h1 className="text-28-bold text-primary-800">{title}</h1>
-      <p className="text-16-regular text-gray-500">{subtitle ?? 'This page is coming in a later build phase.'}</p>
+      <p className="text-16-regular text-gray-500">
+        {subtitle ?? 'This page is coming in a later build phase.'}
+      </p>
     </div>
   )
 }

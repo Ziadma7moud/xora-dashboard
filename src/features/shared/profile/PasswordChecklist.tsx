@@ -28,7 +28,9 @@ export function PasswordChecklist({ password, current }: { password: string; cur
           )
         })}
       </ul>
-      <p className="text-12-regular text-gray-400">Changing your password signs you out on other devices.</p>
+      <p className="text-12-regular text-gray-400">
+        Changing your password signs you out on other devices.
+      </p>
     </ProfileCard>
   )
 }

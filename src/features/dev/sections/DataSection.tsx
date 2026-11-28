@@ -26,7 +26,13 @@ export function DataSection() {
       <DevItem name="Stat Card v4" node="2231:2429">
         <StatCard className="w-64" value="0" label="Label" chip="Supporting text" />
         <StatCard className="w-64" tone="critical" value="0" label="Label" chip="Supporting text" />
-        <StatCard className="w-64" tone="attention" value="0" label="Label" chip="Supporting text" />
+        <StatCard
+          className="w-64"
+          tone="attention"
+          value="0"
+          label="Label"
+          chip="Supporting text"
+        />
         <StatCard className="w-64" tone="success" value="0" label="Label" chip="Supporting text" />
         <StatCard className="w-64" loading />
         <StatCardSkeleton className="w-64" />
@@ -34,7 +40,11 @@ export function DataSection() {
       <DevItem name="Info Field" node="4024:3125">
         <InfoField label="National ID" value="29708211234567" />
       </DevItem>
-      <DevItem name="Patient Table Header / Row" node="2164:2193 · 2164:2192" className="flex-col gap-0">
+      <DevItem
+        name="Patient Table Header / Row"
+        node="2164:2193 · 2164:2192"
+        className="flex-col gap-0"
+      >
         <div className="w-[1152px]">
           <PatientTableHeader />
           <PatientTableRow {...patient} recordComplete onView={() => {}} />
