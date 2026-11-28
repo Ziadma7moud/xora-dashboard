@@ -1,5 +1,5 @@
 import type { Priority } from '@/types/domain'
-import type { Patient, Staff, StaffProfile, Visit } from '@/types/models'
+import type { Staff, StaffProfile, Visit } from '@/types/models'
 
 /**
  * Seed data for the mock DB. Names, IDs, exams and statuses come from the Figma screens
@@ -126,187 +126,7 @@ export const seedAccounts: { email: string; password: string; staffId: string }[
   { email: 'admin@xora.com', password: 'Xora@2026', staffId: 'st-sara' },
 ]
 
-const phone = '01X XXXX XXXX' // Figma masks phone numbers
-
-/**
- * Registration times are relative to "now" so the Receptionist dashboard (2295:20700) reads like Figma:
- * the 4 newest are Mona Adel, Laila Ali, Adel Ahmed, Omar Khaled, and 15 patients were registered today.
- */
-export const seedPatients: Patient[] = [
-  {
-    id: 'PT-004182',
-    name: 'Mona Said',
-    age: 34,
-    sex: 'Female',
-    phone,
-    missing: [],
-    registeredAt: minutesAgo(70),
-  },
-  {
-    id: 'PT-004183',
-    name: 'Nour Hassan',
-    age: 29,
-    sex: 'Female',
-    phone,
-    missing: [],
-    registeredAt: minutesAgo(75),
-  },
-  {
-    id: 'PT-004184',
-    name: 'Youssef Ali',
-    age: 41,
-    sex: 'Male',
-    phone,
-    missing: [],
-    registeredAt: minutesAgo(60),
-  },
-  {
-    id: 'PT-004185',
-    name: 'Karim Fouad',
-    age: 52,
-    sex: 'Male',
-    phone,
-    missing: [],
-    registeredAt: minutesAgo(78),
-  },
-  {
-    id: 'PT-004186',
-    name: 'Hana Said',
-    age: 23,
-    sex: 'Female',
-    phone,
-    missing: [],
-    registeredAt: minutesAgo(80),
-  },
-  {
-    id: 'PT-004187',
-    name: 'Salma Ibrahim',
-    age: 38,
-    sex: 'Female',
-    phone,
-    missing: ['Emergency contact'],
-    registeredAt: minutesAgo(125),
-  },
-  {
-    id: 'PT-004188',
-    name: 'Omar Khaled',
-    age: 31,
-    sex: 'Male',
-    phone,
-    missing: [],
-    registeredAt: minutesAgo(50),
-  },
-  {
-    id: 'PT-004189',
-    name: 'Adel Ahmed',
-    age: 45,
-    sex: 'Male',
-    phone,
-    missing: [],
-    registeredAt: minutesAgo(36),
-  },
-  {
-    id: 'PT-004190',
-    name: 'Laila Ali',
-    age: 27,
-    sex: 'Female',
-    phone,
-    missing: ['Contact number'],
-    registeredAt: minutesAgo(17),
-  },
-  {
-    id: 'PT-004191',
-    name: 'Mona Adel',
-    age: 36,
-    sex: 'Female',
-    phone,
-    missing: [],
-    registeredAt: minutesAgo(2),
-  },
-  {
-    id: 'PT-004192',
-    name: 'Laila Mostafa',
-    age: 19,
-    sex: 'Female',
-    phone,
-    missing: ['Contact number'],
-    registeredAt: minutesAgo(110),
-  },
-  {
-    id: 'PT-004193',
-    name: 'Ahmed Samir',
-    age: 50,
-    sex: 'Male',
-    phone,
-    missing: [],
-    registeredAt: minutesAgo(95),
-  },
-  {
-    id: 'PT-004194',
-    name: 'Youssef Adel',
-    age: 27,
-    sex: 'Male',
-    phone,
-    missing: [],
-    registeredAt: minutesAgo(130),
-  },
-  // Assumed (not in Figma): bring "Registered today" to 15.
-  {
-    id: 'PT-004195',
-    name: 'Rana Tarek',
-    age: 33,
-    sex: 'Female',
-    phone,
-    missing: [],
-    registeredAt: minutesAgo(140),
-  },
-  {
-    id: 'PT-004196',
-    name: 'Hassan Mahmoud',
-    age: 61,
-    sex: 'Male',
-    phone,
-    missing: [],
-    registeredAt: minutesAgo(150),
-  },
-  // Assumed returning patients, registered on earlier days.
-  {
-    id: 'PT-004101',
-    name: 'Dina Fawzy',
-    age: 44,
-    sex: 'Female',
-    phone,
-    missing: [],
-    registeredAt: minutesAgo(3 * 24 * 60),
-  },
-  {
-    id: 'PT-004102',
-    name: 'Khaled Samy',
-    age: 58,
-    sex: 'Male',
-    phone,
-    missing: [],
-    registeredAt: minutesAgo(5 * 24 * 60),
-  },
-  {
-    id: 'PT-004103',
-    name: 'Rania Adel',
-    age: 25,
-    sex: 'Female',
-    phone,
-    missing: [],
-    registeredAt: minutesAgo(9 * 24 * 60),
-  },
-  {
-    id: 'PT-004104',
-    name: 'Mahmoud Zaki',
-    age: 39,
-    sex: 'Male',
-    phone,
-    missing: [],
-    registeredAt: minutesAgo(12 * 24 * 60),
-  },
-]
+export { seedPatients } from './seedPatients'
 
 /** A visit the doctor already closed today. */
 const completed = (
@@ -327,6 +147,24 @@ const completed = (
   assignedDoctorId: 'st-karim',
 })
 
+/** A visit closed on an earlier day (local date-time `YYYY-MM-DDTHH:mm`), seen for about 40 minutes. */
+const past = (
+  id: string,
+  patientId: string,
+  complaint: string,
+  priority: Priority,
+  arrived: string,
+): Visit => ({
+  id,
+  patientId,
+  complaint,
+  priority,
+  status: 'completed',
+  arrivedAt: new Date(arrived).toISOString(),
+  completedAt: new Date(new Date(arrived).getTime() + 40 * 60_000).toISOString(),
+  assignedDoctorId: 'st-karim',
+})
+
 /**
  * Active visits give the dashboard's "Active Visits 6 / Critical cases 2" and the queue timers Figma shows at load:
  * "Overdue +04:12", "Seen after 01:40", "09:30 waiting", "12:45 waiting". The 9 completed visits are assumed.
@@ -339,8 +177,23 @@ export const seedVisits: Visit[] = [
   completed('ER-2026-00413', 'PT-004195', 'Wrist pain', 'normal', 112, 70),
   completed('ER-2026-00414', 'PT-004101', 'Knee injury', 'urgent', 105, 66),
   completed('ER-2026-00415', 'PT-004194', 'Elbow pain', 'normal', 100, 58),
-  completed('ER-2026-00416', 'PT-004187', 'Forearm pain', 'urgent', 94, 40),
+  completed('ER-2026-00416', 'PT-004171', 'Forearm pain', 'urgent', 94, 40),
   completed('ER-2026-00417', 'PT-004193', 'Back pain after lifting', 'normal', 90, 30),
+  // Mona Said's earlier visits (Patient details / already in the active queue, 2533:26662).
+  past(
+    'ER-2026-00112',
+    'PT-004182',
+    'Severe pain and swelling in the right arm',
+    'urgent',
+    '2026-03-12T11:20',
+  ),
+  past(
+    'ER-2026-00301',
+    'PT-004182',
+    'Right ankle injury after a fall',
+    'normal',
+    '2026-10-02T16:05',
+  ),
   {
     id: 'ER-2026-00418',
     patientId: 'PT-004182',

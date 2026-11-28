@@ -44,16 +44,31 @@ export type Staff = {
   profile: StaffProfile
 }
 
+/** Person to call about the patient (Figma "Contact information"). */
+export type EmergencyContact = { name: string; phone: string }
+
 export type Patient = {
   /** e.g. "PT-004182" */
   id: string
   name: string
-  age: number
+  /** ISO date `YYYY-MM-DD`; the age shown everywhere is derived from it. */
+  dateOfBirth: string
   sex: 'Male' | 'Female'
   phone: string
-  /** Missing details make the record incomplete, e.g. "Emergency contact". */
+  /** 14-digit national ID; children may not have one (shown as "—"). */
+  nationalId?: string
+  emergencyContact?: EmergencyContact
+  /** Recorded at registration; empty = "No known allergies". */
+  allergies?: string
+  /** Recorded at registration; empty = "None reported". */
+  conditions?: string
+  /** Missing details make the record incomplete, e.g. "Emergency contact". Kept in sync by the API. */
   missing: string[]
   registeredAt: string
+  /** Staff member who registered the patient (Record activity card). */
+  registeredBy?: string
+  /** Last time the record was edited. */
+  updatedAt?: string
 }
 
 /** Emergency visit — one ER case. */

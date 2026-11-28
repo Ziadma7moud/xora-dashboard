@@ -1,3 +1,4 @@
+import { ACTIVE_VISIT as ACTIVE, PRIORITY_RANK } from '@/config/queue'
 import { db, useDb } from '@/store/db'
 import type { CaseStatus } from '@/types/domain'
 import type { Patient, Visit } from '@/types/models'
@@ -5,19 +6,6 @@ import { ApiError, mock } from './client'
 
 /** A visit joined with its patient — what lists and the queue display. */
 export type VisitWithPatient = Visit & { patient: Patient }
-
-const PRIORITY_RANK = { critical: 0, urgent: 1, normal: 2 } as const
-const ACTIVE: CaseStatus[] = [
-  'waiting',
-  'called',
-  'being-reviewed',
-  'missing-information',
-  'imaging-pending',
-  'ai-processing',
-  'ai-completed',
-  'ai-failed',
-  'overdue',
-]
 
 export function withPatient(visit: Visit): VisitWithPatient {
   const patient = db().patients.find((p) => p.id === visit.patientId)

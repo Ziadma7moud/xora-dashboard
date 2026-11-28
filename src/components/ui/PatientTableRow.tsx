@@ -1,14 +1,15 @@
-import { CircleCheck, TriangleAlert } from 'lucide-react'
 import { cn } from '@/lib/cn'
 import { Avatar } from './Avatar'
 import { Button } from './Button'
+import { RecordChip } from './RecordChip'
 
+/** Figma widths at 1440; slightly narrower below so the Patient column keeps room at 1280. */
 const COLS = {
-  age: 'w-[130px]',
-  phone: 'w-[160px]',
-  lastVisit: 'w-[140px]',
-  record: 'w-[170px]',
-  action: 'w-[110px]',
+  age: 'w-[120px] min-[1440px]:w-[130px]',
+  phone: 'w-[150px] min-[1440px]:w-[160px]',
+  lastVisit: 'w-[130px] min-[1440px]:w-[140px]',
+  record: 'w-[160px] min-[1440px]:w-[170px]',
+  action: 'w-[100px] min-[1440px]:w-[110px]',
 }
 
 type PatientTableRowProps = {
@@ -33,7 +34,7 @@ export function PatientTableRow(p: PatientTableRowProps) {
       aria-selected={p.selected}
       onClick={p.onView}
       className={cn(
-        'flex h-16 items-center border-b px-2 transition-colors',
+        'flex h-16 items-center border-b px-3 transition-colors',
         p.selected
           ? 'border-l-3 border-b-gray-50 border-l-primary-500 bg-primary-50'
           : 'border-gray-50 hover:bg-primary-25',
@@ -67,19 +68,7 @@ export function PatientTableRow(p: PatientTableRowProps) {
         {p.lastVisit}
       </p>
       <div role="cell" className={cn('shrink-0 px-3', COLS.record)}>
-        <span
-          className={cn(
-            'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-12-medium whitespace-nowrap',
-            p.recordComplete ? 'bg-green-50 text-green-700' : 'bg-warning-100 text-warning-800',
-          )}
-        >
-          {p.recordComplete ? (
-            <CircleCheck className="size-3" aria-hidden />
-          ) : (
-            <TriangleAlert className="size-3" aria-hidden />
-          )}
-          {p.recordComplete ? 'Record complete' : 'Record incomplete'}
-        </span>
+        <RecordChip complete={p.recordComplete} />
       </div>
       <div
         role="cell"
@@ -98,12 +87,12 @@ export function PatientTableRow(p: PatientTableRowProps) {
 export function PatientTableHeader({ className }: { className?: string }) {
   const head = 'shrink-0 px-3 text-14-semibold text-primary-700'
   return (
-    <div role="row" className={cn('flex h-11 items-center bg-primary-25 px-2', className)}>
+    <div role="row" className={cn('flex h-11 items-center bg-primary-25 px-3', className)}>
       <p role="columnheader" className="min-w-0 flex-1 px-3 text-14-semibold text-primary-700">
         Patient
       </p>
       <p role="columnheader" className={cn(head, COLS.age)}>
-        Age · Sex
+        Age · Gender
       </p>
       <p role="columnheader" className={cn(head, COLS.phone)}>
         Phone

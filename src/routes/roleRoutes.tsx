@@ -3,6 +3,7 @@ import { Navigate, type RouteObject } from 'react-router'
 import { navigation } from '@/config/navigation'
 import { roles } from '@/config/roles'
 import { ReceptionDashboardPage } from '@/features/reception/dashboard/ReceptionDashboardPage'
+import { PatientListPage } from '@/features/reception/patients/list/PatientListPage'
 import { NotificationsPage } from '@/features/shared/notifications/NotificationsPage'
 import { PlaceholderPage } from '@/features/shared/PlaceholderPage'
 import { ChangePasswordPage } from '@/features/shared/profile/ChangePasswordPage'
@@ -15,6 +16,27 @@ import { RequireRole } from './guards'
 /** Built role dashboards; the others keep a placeholder until their Figma page is built. */
 const dashboards: Partial<Record<Role, ReactNode>> = {
   receptionist: <ReceptionDashboardPage />,
+}
+
+/**
+ * Built pages per role. They replace the nav placeholder with the same path; pages not built yet
+ * (Register patient, Create ER visit, Visit details) keep a placeholder so links do not bounce to
+ * the dashboard.
+ */
+const rolePages: Partial<Record<Role, RouteObject[]>> = {
+  receptionist: [
+    { path: 'patients', element: <PatientListPage /> },
+    {
+      path: 'patients/search',
+      element: <PatientListPage mode="search" />,
+      handle: { breadcrumb: ['Patient Management', 'Search'] } satisfies RouteHandle,
+    },
+    { path: 'patients/new', element: <PlaceholderPage title="Register patient" /> },
+    { path: 'patients/:patientId', element: <PlaceholderPage title="Patient details" /> },
+    { path: 'patients/:patientId/edit', element: <PlaceholderPage title="Edit patient" /> },
+    { path: 'visits/new', element: <PlaceholderPage title="Create ER visit" /> },
+    { path: 'visits/:visitId', element: <PlaceholderPage title="Visit details" /> },
+  ],
 }
 
 /** Pages identical for every role (Notifications, My Profile, Edit profile, Change password). */
@@ -40,6 +62,8 @@ const sharedPages = (role: Role): RouteObject[] => [
 export function roleRoutes(role: Role): RouteObject {
   const base = roles[role].basePath
   const [dashboard, ...sections] = navigation[role]
+  const pages = rolePages[role] ?? []
+  const built = new Set(pages.map((page) => page.path))
 
   return {
     path: base,
@@ -52,10 +76,14 @@ export function roleRoutes(role: Role): RouteObject {
             index: true,
             element: dashboards[role] ?? <PlaceholderPage title={dashboard!.label} />,
           },
-          ...sections.map((item) => ({
-            path: item.to.slice(base.length + 1),
-            element: <PlaceholderPage title={item.label} />,
-          })),
+          ...pages,
+          ...sections
+            .map((item) => ({ item, path: item.to.slice(base.length + 1) }))
+            .filter(({ path }) => !built.has(path))
+            .map(({ item, path }) => ({
+              path,
+              element: <PlaceholderPage title={item.label} />,
+            })),
           ...sharedPages(role),
           // Unknown URL inside a role → back to its dashboard.
           { path: '*', element: <Navigate to={base} replace /> },

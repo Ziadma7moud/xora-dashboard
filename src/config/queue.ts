@@ -14,4 +14,17 @@ export const MAX_WAIT_SECONDS: Record<Priority, number> = {
 /** Visits that have a priority and wait for (or are with) the doctor — "Ready for the doctor". */
 export const READY_FOR_DOCTOR: CaseStatus[] = ['waiting', 'called', 'being-reviewed', 'overdue']
 
+/** Every status of a visit that is still open — the patient is "in the active queue". */
+export const ACTIVE_VISIT: CaseStatus[] = [
+  'waiting',
+  'called',
+  'being-reviewed',
+  'missing-information',
+  'imaging-pending',
+  'ai-processing',
+  'ai-completed',
+  'ai-failed',
+  'overdue',
+]
+
 export const PRIORITY_RANK: Record<Priority, number> = { critical: 0, urgent: 1, normal: 2 }

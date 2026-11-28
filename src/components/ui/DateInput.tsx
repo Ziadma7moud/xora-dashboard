@@ -17,6 +17,8 @@ type DateInputProps = {
   /** Latest selectable date, ISO (Figma "Future dates disabled"). */
   max?: string
   min?: string
+  /** `short` = "12 Mar 2026" (default); `numeric` = "12 / 03 / 2026" (date of birth fields). */
+  display?: 'short' | 'numeric'
   className?: string
   id?: string
 }
@@ -27,10 +29,11 @@ const displayFormat = new Intl.DateTimeFormat('en-GB', {
   year: 'numeric',
 })
 
-/** Formats `2026-03-12` as `12 Mar 2026` (Figma date display). */
-function formatDate(iso: string) {
+/** Formats `2026-03-12` as `12 Mar 2026`, or `12 / 03 / 2026` when numeric (Figma date display). */
+function formatDate(iso: string, display: 'short' | 'numeric') {
   const date = new Date(`${iso}T00:00:00`)
-  return Number.isNaN(date.getTime()) ? iso : displayFormat.format(date)
+  if (Number.isNaN(date.getTime())) return iso
+  return display === 'numeric' ? iso.split('-').reverse().join(' / ') : displayFormat.format(date)
 }
 
 /**
@@ -48,6 +51,7 @@ export function DateInput({
   disabled,
   max,
   min,
+  display = 'short',
   className,
   id,
 }: DateInputProps) {
@@ -74,7 +78,7 @@ export function DateInput({
             !value && !disabled && 'text-gray-400',
           )}
         >
-          {value ? formatDate(value) : 'DD / MM / YYYY'}
+          {value ? formatDate(value, display) : 'DD / MM / YYYY'}
         </span>
         <Calendar
           className={cn('size-[18px] shrink-0', disabled ? 'text-gray-300' : 'text-gray-500')}

@@ -11,6 +11,8 @@ type AppHeaderProps = {
   searchPlaceholder?: string
   searchValue?: string
   onSearchChange?: (value: string) => void
+  /** Focusing the field opens a dedicated search page instead of filtering in place. */
+  onSearchFocus?: () => void
   notificationCount?: number
   notificationsOpen?: boolean
   onNotificationsClick?: () => void
@@ -30,6 +32,7 @@ export function AppHeader({
   searchPlaceholder = 'Search',
   searchValue,
   onSearchChange,
+  onSearchFocus,
   notificationCount = 0,
   notificationsOpen,
   onNotificationsClick,
@@ -62,6 +65,7 @@ export function AppHeader({
           placeholder={searchPlaceholder}
           value={searchValue}
           onChange={(e) => onSearchChange?.(e.target.value)}
+          onFocus={onSearchFocus}
           className="w-[528px] min-w-0"
           fieldClassName="border-gray-300"
         />

@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useCallback, useState } from 'react'
-import { Outlet, useMatches } from 'react-router'
+import { Outlet, useMatches, useNavigate } from 'react-router'
 import { getCurrentUser, getNotifications, queryKeys } from '@/api'
 import { AppHeader, Sidebar, Toaster } from '@/components/ui'
 import { navigation } from '@/config/navigation'
@@ -23,6 +23,8 @@ export function AppShell({ role }: { role: Role }) {
   const [search, setSearch] = useState('')
   const online = useOnlineStatus()
   const matches = useMatches()
+  const navigate = useNavigate()
+  const { searchPath } = roles[role]
   const breadcrumb = [...matches]
     .reverse()
     .map((m) => (m.handle as RouteHandle | undefined)?.breadcrumb)
@@ -52,6 +54,7 @@ export function AppShell({ role }: { role: Role }) {
           searchPlaceholder={roles[role].searchPlaceholder}
           searchValue={search}
           onSearchChange={setSearch}
+          onSearchFocus={searchPath ? () => navigate(searchPath) : undefined}
           notificationCount={unread}
           notificationsOpen={open === 'notifications'}
           onNotificationsClick={() => toggle('notifications')}

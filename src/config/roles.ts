@@ -7,6 +7,8 @@ type RoleConfig = {
   label: string
   /** Header search placeholder (Figma App Header on each role's dashboard). */
   searchPlaceholder: string
+  /** Page the header search opens (Figma prototype: header field → full search page). */
+  searchPath?: string
 }
 
 /** Per-role shell settings, taken from the four Figma dashboards. */
@@ -15,6 +17,7 @@ export const roles: Record<Role, RoleConfig> = {
     basePath: '/reception',
     label: 'Receptionist',
     searchPlaceholder: 'Search patients',
+    searchPath: '/reception/patients/search',
   },
   radiology: {
     basePath: '/radiology',

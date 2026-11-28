@@ -6,16 +6,27 @@ type PageTitleProps = {
   subtitle?: string
   /** Buttons on the right, e.g. "Mark all as read". */
   actions?: ReactNode
+  /**
+   * Management and form pages (Patient Management, Edit patient): gray/800 title over a
+   * 14/regular subtitle instead of the dashboard's 16/regular.
+   */
+  compact?: boolean
   className?: string
 }
 
 /** Page heading block used at the top of every content area (Figma "Page title": 28/bold + 16/regular). */
-export function PageTitle({ title, subtitle, actions, className }: PageTitleProps) {
+export function PageTitle({ title, subtitle, actions, compact, className }: PageTitleProps) {
   return (
     <div className={cn('flex items-center justify-between gap-6', className)}>
       <div className="flex min-w-0 flex-col gap-1">
-        <h1 className="text-28-bold text-primary-800">{title}</h1>
-        {subtitle && <p className="text-16-regular text-gray-500">{subtitle}</p>}
+        <h1 className={cn('text-28-bold', compact ? 'text-gray-800' : 'text-primary-800')}>
+          {title}
+        </h1>
+        {subtitle && (
+          <p className={cn(compact ? 'text-14-regular' : 'text-16-regular', 'text-gray-500')}>
+            {subtitle}
+          </p>
+        )}
       </div>
       {actions && <div className="flex shrink-0 items-center gap-3">{actions}</div>}
     </div>
