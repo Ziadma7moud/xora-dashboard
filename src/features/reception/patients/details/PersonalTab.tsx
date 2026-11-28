@@ -1,0 +1,52 @@
+import type { PatientRecord } from '@/api'
+import { daysAgo, formatDate, formatDayTime, formatDayTimeInline } from '@/lib/dates'
+import type { Patient } from '@/types/models'
+import { DetailCard, Detail, DetailRow } from './DetailCard'
+
+/** "Today, 09:48" for today, otherwise "02 Oct 2026" (Figma Registered on). */
+const registeredLabel = (iso: string) => (daysAgo(iso) === 0 ? formatDayTime(iso) : formatDate(iso))
+
+/** Personal information tab (Figma 2524:22735). */
+export function PersonalTab({ patient, record }: { patient: Patient; record: PatientRecord }) {
+  const contact = patient.emergencyContact
+  const registrar = record.registeredBy
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="grid grid-cols-2 gap-4">
+        <DetailCard title="Identification and personal details">
+          <DetailRow>
+            <Detail label="National ID" value={patient.nationalId ?? '—'} />
+            <Detail label="Patient file" value={patient.id} />
+          </DetailRow>
+          <DetailRow>
+            <Detail label="Full name" value={patient.name} />
+            <Detail label="Date of birth" value={formatDate(`${patient.dateOfBirth}T00:00:00`)} />
+            <Detail label="Gender" value={patient.sex} />
+          </DetailRow>
+        </DetailCard>
+        <DetailCard title="Contact information">
+          <DetailRow>
+            <Detail label="Phone number" value={patient.phone || 'Not provided'} />
+            <Detail label="Registered on" value={registeredLabel(patient.registeredAt)} />
+          </DetailRow>
+          <DetailRow>
+            <Detail label="Emergency contact" value={contact?.name || 'Not provided'} />
+            <Detail label="Emergency phone" value={contact?.phone || 'Not provided'} />
+          </DetailRow>
+        </DetailCard>
+      </div>
+
+      <DetailCard title="Record activity" className="gap-2.5">
+        <p className="text-14-regular text-gray-700">
+          Registered {formatDayTimeInline(patient.registeredAt)}
+          {registrar && ` by ${registrar.name} (${registrar.title})`}.
+        </p>
+        {record.visits.length === 0 && (
+          <p className="text-14-regular text-gray-500">
+            No emergency visits yet. Use “Create ER visit” to start one for this patient.
+          </p>
+        )}
+      </DetailCard>
+    </div>
+  )
+}

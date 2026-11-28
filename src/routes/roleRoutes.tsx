@@ -3,6 +3,7 @@ import { Navigate, type RouteObject } from 'react-router'
 import { navigation } from '@/config/navigation'
 import { roles } from '@/config/roles'
 import { ReceptionDashboardPage } from '@/features/reception/dashboard/ReceptionDashboardPage'
+import { PatientDetailsPage } from '@/features/reception/patients/details/PatientDetailsPage'
 import { PatientListPage } from '@/features/reception/patients/list/PatientListPage'
 import { NotificationsPage } from '@/features/shared/notifications/NotificationsPage'
 import { PlaceholderPage } from '@/features/shared/PlaceholderPage'
@@ -32,7 +33,7 @@ const rolePages: Partial<Record<Role, RouteObject[]>> = {
       handle: { breadcrumb: ['Patient Management', 'Search'] } satisfies RouteHandle,
     },
     { path: 'patients/new', element: <PlaceholderPage title="Register patient" /> },
-    { path: 'patients/:patientId', element: <PlaceholderPage title="Patient details" /> },
+    { path: 'patients/:patientId', element: <PatientDetailsPage /> },
     { path: 'patients/:patientId/edit', element: <PlaceholderPage title="Edit patient" /> },
     { path: 'visits/new', element: <PlaceholderPage title="Create ER visit" /> },
     { path: 'visits/:visitId', element: <PlaceholderPage title="Visit details" /> },
