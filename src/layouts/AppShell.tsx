@@ -1,0 +1,58 @@
+import { useQuery } from '@tanstack/react-query'
+import { useCallback, useState } from 'react'
+import { Outlet, useMatches } from 'react-router'
+import { getCurrentUser, getNotifications, queryKeys } from '@/api'
+import { AppHeader, Sidebar, Toaster } from '@/components/ui'
+import { navigation } from '@/config/navigation'
+import { roles } from '@/config/roles'
+import { LogoutDialog } from '@/features/shared/LogoutDialog'
+import { useAuthStore } from '@/store/authStore'
+import type { Role } from '@/types/domain'
+import { HeaderOverlays, type OpenOverlay } from './HeaderOverlays'
+
+/** Optional route `handle`: detail and form pages show a breadcrumb instead of the search field. */
+export type RouteHandle = { breadcrumb?: string[] }
+
+/** Sidebar + App Header + scrolling content area (Figma 4039:15691). Same shell for every role. */
+export function AppShell({ role }: { role: Role }) {
+  const userId = useAuthStore((s) => s.session?.userId) ?? ''
+  const [open, setOpen] = useState<OpenOverlay>(null)
+  const [logoutOpen, setLogoutOpen] = useState(false)
+  const [search, setSearch] = useState('')
+  const matches = useMatches()
+  const breadcrumb = [...matches].reverse().map((m) => (m.handle as RouteHandle | undefined)?.breadcrumb).find(Boolean)
+
+  const user = useQuery({ queryKey: queryKeys.me(userId), queryFn: () => getCurrentUser(userId), enabled: !!userId })
+  const notifications = useQuery({ queryKey: queryKeys.notifications(role), queryFn: () => getNotifications(role) })
+  const unread = notifications.data?.filter((n) => !n.read).length ?? 0
+
+  const toggle = (overlay: Exclude<OpenOverlay, null>) => setOpen((o) => (o === overlay ? null : overlay))
+  const close = useCallback(() => setOpen(null), [])
+
+  return (
+    <div className="flex h-screen overflow-hidden bg-gray-25">
+      <Sidebar items={navigation[role]} />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <AppHeader
+          breadcrumb={breadcrumb}
+          searchPlaceholder={roles[role].searchPlaceholder}
+          searchValue={search}
+          onSearchChange={setSearch}
+          notificationCount={unread}
+          notificationsOpen={open === 'notifications'}
+          onNotificationsClick={() => toggle('notifications')}
+          user={{ name: user.data?.name ?? '', title: user.data?.title ?? '' }}
+          accountMenuOpen={open === 'account'}
+          onAccountMenuClick={() => toggle('account')}
+        >
+          <HeaderOverlays role={role} user={user.data} open={open} onClose={close} onLogout={() => setLogoutOpen(true)} />
+        </AppHeader>
+        <main className="min-h-0 flex-1 overflow-y-auto p-6">
+          <Outlet />
+        </main>
+      </div>
+      <LogoutDialog open={logoutOpen} onClose={() => setLogoutOpen(false)} />
+      <Toaster />
+    </div>
+  )
+}

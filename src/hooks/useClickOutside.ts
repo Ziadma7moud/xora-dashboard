@@ -1,11 +1,21 @@
 import { useEffect, type RefObject } from 'react'
 
-/** Calls `onOutside` on a pointer-down outside `ref` or on Escape, while `active`. */
-export function useClickOutside(ref: RefObject<HTMLElement | null>, onOutside: () => void, active = true) {
+/**
+ * Calls `onOutside` on a pointer-down outside `ref` or on Escape, while `active`.
+ * Clicks on elements matching `ignoreSelector` (e.g. the trigger button) are ignored so it can toggle.
+ */
+export function useClickOutside(
+  ref: RefObject<HTMLElement | null>,
+  onOutside: () => void,
+  active = true,
+  ignoreSelector?: string,
+) {
   useEffect(() => {
     if (!active) return
     const handlePointer = (event: PointerEvent) => {
-      if (ref.current && !ref.current.contains(event.target as Node)) onOutside()
+      const target = event.target as Element
+      if (ignoreSelector && target.closest?.(ignoreSelector)) return
+      if (ref.current && !ref.current.contains(target)) onOutside()
     }
     const handleKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onOutside()
@@ -16,5 +26,5 @@ export function useClickOutside(ref: RefObject<HTMLElement | null>, onOutside: (
       document.removeEventListener('pointerdown', handlePointer)
       document.removeEventListener('keydown', handleKey)
     }
-  }, [ref, onOutside, active])
+  }, [ref, onOutside, active, ignoreSelector])
 }

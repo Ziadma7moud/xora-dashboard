@@ -61,9 +61,20 @@ export function AppHeader({
       )}
       <div className="flex h-14 shrink-0 items-center gap-6">
         <div className="flex items-center border-r border-gray-100 pr-4">
-          <NotificationBell count={notificationCount} open={notificationsOpen} onClick={onNotificationsClick} />
+          <NotificationBell
+            data-overlay-trigger="notifications"
+            count={notificationCount}
+            open={notificationsOpen}
+            onClick={onNotificationsClick}
+          />
         </div>
-        <UserMenuTrigger name={user.name} title={user.title} open={accountMenuOpen} onClick={onAccountMenuClick} />
+        <UserMenuTrigger
+          data-overlay-trigger="account"
+          name={user.name}
+          title={user.title}
+          open={accountMenuOpen}
+          onClick={onAccountMenuClick}
+        />
       </div>
       {children}
     </header>

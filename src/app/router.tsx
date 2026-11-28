@@ -1,4 +1,7 @@
 import { createBrowserRouter, type RouteObject } from 'react-router'
+import { LoginPage } from '@/features/auth/LoginPage'
+import { GuestOnly, HomeRedirect } from '@/routes/guards'
+import { roleRoutes } from '@/routes/roleRoutes'
 
 // Dev-only component catalogue; tree-shaken out of production builds.
 const devRoutes: RouteObject[] = import.meta.env.DEV
@@ -10,11 +13,16 @@ const devRoutes: RouteObject[] = import.meta.env.DEV
     ]
   : []
 
-// Real routes (/login, /reception/*, /radiology/*, /doctor/*, /admin/*) are added in Phase 2.
 export const router = createBrowserRouter([
   ...devRoutes,
   {
-    path: '*',
-    element: null,
+    element: <GuestOnly />,
+    // /forgot-password and /reset-password are added with the auth pages in Phase 3.
+    children: [{ path: '/login', element: <LoginPage /> }],
   },
+  roleRoutes('receptionist'),
+  roleRoutes('radiology'),
+  roleRoutes('doctor'),
+  roleRoutes('admin'),
+  { path: '*', element: <HomeRedirect /> },
 ])

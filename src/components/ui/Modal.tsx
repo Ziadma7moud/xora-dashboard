@@ -1,9 +1,9 @@
-import { CircleAlert, CircleCheck, Info, LoaderCircle, TriangleAlert, X } from 'lucide-react'
+import { CircleAlert, CircleCheck, Info, LoaderCircle, LogOut, TriangleAlert, X } from 'lucide-react'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { cn } from '@/lib/cn'
 
-export type ModalTone = 'info' | 'loading' | 'destructive' | 'success' | 'failure' | 'warning'
+export type ModalTone = 'info' | 'loading' | 'destructive' | 'success' | 'failure' | 'warning' | 'logout'
 
 const tones: Record<ModalTone, { circle: string; icon: ReactNode }> = {
   info: { circle: 'bg-primary-50', icon: <Info className="size-8 text-primary-600" strokeWidth={1.25} /> },
@@ -15,7 +15,11 @@ const tones: Record<ModalTone, { circle: string; icon: ReactNode }> = {
   success: { circle: 'bg-green-50', icon: <CircleCheck className="size-8 text-green-600" strokeWidth={1.25} /> },
   failure: { circle: 'bg-error-50', icon: <CircleAlert className="size-8 text-error-500" strokeWidth={1.25} /> },
   warning: { circle: 'bg-warning-100', icon: <TriangleAlert className="size-8 text-warning-600" strokeWidth={1.25} /> },
+  logout: { circle: 'bg-primary-50', icon: <LogOut className="size-8 text-primary-600" strokeWidth={1.25} /> },
 }
+
+/** Tones whose Figma header is 100px tall (icon bottom-aligned); the rest use 80px. */
+const TALL: ModalTone[] = ['destructive', 'success', 'failure', 'logout']
 
 type ModalPanelProps = {
   tone?: ModalTone
@@ -37,7 +41,7 @@ export function ModalPanel({ tone = 'info', title, description, actions, onClose
       aria-labelledby="modal-title"
       className={cn('relative flex w-[440px] flex-col gap-4 rounded-xl border border-gray-50 bg-gray-25 p-6', className)}
     >
-      <div className="flex h-20 items-end">
+      <div className={cn('flex items-end', TALL.includes(tone) ? 'h-[100px]' : 'h-20')}>
         <div className={cn('flex size-14 items-center justify-center rounded-[20px]', t.circle)} aria-hidden>
           {t.icon}
         </div>
@@ -61,10 +65,14 @@ export function ModalPanel({ tone = 'info', title, description, actions, onClose
   )
 }
 
-type ModalProps = ModalPanelProps & { open: boolean }
+type ModalProps = ModalPanelProps & {
+  open: boolean
+  /** Scrim strength: 40% (Design System note) or 30% (Figma log-out overlay). */
+  scrim?: 'default' | 'light'
+}
 
-/** Dialog over a gray/800 40% scrim. Escape and the X button call `onClose`. */
-export function Modal({ open, onClose, ...panel }: ModalProps) {
+/** Dialog over a gray/800 scrim. Escape and the X button call `onClose`. */
+export function Modal({ open, onClose, scrim = 'default', ...panel }: ModalProps) {
   const rootRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -81,7 +89,13 @@ export function Modal({ open, onClose, ...panel }: ModalProps) {
 
   if (!open) return null
   return createPortal(
-    <div ref={rootRef} className="fixed inset-0 z-40 flex items-center justify-center bg-gray-800/40">
+    <div
+      ref={rootRef}
+      className={cn(
+        'fixed inset-0 z-40 flex items-center justify-center',
+        scrim === 'light' ? 'bg-gray-800/30' : 'bg-gray-800/40',
+      )}
+    >
       <ModalPanel onClose={onClose} {...panel} />
     </div>,
     document.body,
