@@ -1,5 +1,7 @@
 import { createBrowserRouter, type RouteObject } from 'react-router'
+import { ForgotPasswordPage } from '@/features/auth/ForgotPasswordPage'
 import { LoginPage } from '@/features/auth/LoginPage'
+import { ResetPasswordPage } from '@/features/auth/ResetPasswordPage'
 import { GuestOnly, HomeRedirect } from '@/routes/guards'
 import { roleRoutes } from '@/routes/roleRoutes'
 
@@ -17,8 +19,11 @@ export const router = createBrowserRouter([
   ...devRoutes,
   {
     element: <GuestOnly />,
-    // /forgot-password and /reset-password are added with the auth pages in Phase 3.
-    children: [{ path: '/login', element: <LoginPage /> }],
+    children: [
+      { path: '/login', element: <LoginPage /> },
+      { path: '/forgot-password', element: <ForgotPasswordPage /> },
+      { path: '/reset-password', element: <ResetPasswordPage /> },
+    ],
   },
   roleRoutes('receptionist'),
   roleRoutes('radiology'),

@@ -35,9 +35,26 @@ export function FieldMessage({ id, error, valid, helper, disabled }: FieldMessag
   )
 }
 
-export function FieldLabel({ htmlFor, children, disabled }: { htmlFor?: string; children: string; disabled?: boolean }) {
+export function FieldLabel({
+  htmlFor,
+  children,
+  disabled,
+  size = 14,
+}: {
+  htmlFor?: string
+  children: string
+  disabled?: boolean
+  /** 14/medium in app forms, 16/medium on the auth screens. */
+  size?: 14 | 16
+}) {
   return (
-    <label htmlFor={htmlFor} className={cn('text-14-medium', disabled ? 'text-gray-300' : 'text-gray-700')}>
+    <label
+      htmlFor={htmlFor}
+      className={cn(
+        size === 16 ? 'text-16-medium' : 'text-14-medium',
+        disabled ? 'text-gray-300' : 'text-gray-700',
+      )}
+    >
       {children}
     </label>
   )

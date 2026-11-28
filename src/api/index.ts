@@ -1,5 +1,5 @@
 export * from './auth'
-export { ApiError } from './client'
+export { ApiError, isNetworkError } from './client'
 export * from './notifications'
 export * from './patients'
 export * from './staff'

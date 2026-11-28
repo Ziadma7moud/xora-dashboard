@@ -11,6 +11,8 @@ type DbData = {
   patients: Patient[]
   visits: Visit[]
   notifications: AppNotification[]
+  /** Password-reset links that were sent: token -> account email. */
+  resetTokens: Record<string, string>
 }
 
 type DbState = DbData & {
@@ -25,6 +27,7 @@ const initialData = (): DbData => ({
   patients: seedPatients,
   visits: seedVisits,
   notifications: seedNotifications,
+  resetTokens: {},
 })
 
 /** Shared in-memory mock database, persisted to localStorage so every role sees the same data. */

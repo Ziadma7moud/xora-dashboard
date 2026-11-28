@@ -15,6 +15,8 @@ type TextInputProps = Omit<ComponentProps<'input'>, 'type'> & {
   valid?: string
   /** Extra classes for the 56px field box (e.g. the header search uses the hover border). */
   fieldClassName?: string
+  /** Label text size: 14 (default) or 16 (auth screens). */
+  labelSize?: 14 | 16
 }
 
 /** Single-line input (Figma "Text Input"). Works with React Hook Form via spread `register()`. */
@@ -28,6 +30,7 @@ export function TextInput({
   readOnly,
   className,
   fieldClassName,
+  labelSize,
   id,
   ...props
 }: TextInputProps) {
@@ -42,7 +45,7 @@ export function TextInput({
   return (
     <div className={cn('flex flex-col gap-2', className)}>
       {label && (
-        <FieldLabel htmlFor={inputId} disabled={disabled}>
+        <FieldLabel htmlFor={inputId} disabled={disabled} size={labelSize}>
           {label}
         </FieldLabel>
       )}
@@ -53,7 +56,9 @@ export function TextInput({
           fieldClassName,
         )}
       >
-        {isSearch && <Search className={cn('size-6 shrink-0', iconColor)} strokeWidth={1.5} aria-hidden />}
+        {isSearch && (
+          <Search className={cn('size-6 shrink-0', iconColor)} strokeWidth={1.5} aria-hidden />
+        )}
         <input
           id={inputId}
           type={isPassword && showPassword ? 'text' : type}
@@ -80,7 +85,13 @@ export function TextInput({
           </button>
         )}
       </div>
-      <FieldMessage id={messageId} error={error} valid={valid} helper={helper} disabled={disabled} />
+      <FieldMessage
+        id={messageId}
+        error={error}
+        valid={valid}
+        helper={helper}
+        disabled={disabled}
+      />
     </div>
   )
 }

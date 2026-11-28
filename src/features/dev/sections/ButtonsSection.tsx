@@ -23,9 +23,22 @@ export function ButtonsSection() {
                 <Button feedback="error">Button</Button>
               </>
             )}
-            <span className="text-12-regular text-gray-400">{variant} — hover, focus (Tab) and press live</span>
+            <span className="text-12-regular text-gray-400">
+              {variant} — hover, focus (Tab) and press live
+            </span>
           </div>
         ))}
+        <div className="flex flex-wrap items-center gap-6">
+          <Button size="lg" className="w-[528px]">
+            Log in
+          </Button>
+          <Button size="lg" className="w-[528px]" disabled>
+            Log in
+          </Button>
+          <span className="text-12-regular text-gray-400">
+            size=&quot;lg&quot; — 56px auth form button
+          </span>
+        </div>
       </DevItem>
       <DevItem name="Icon Button" node="2008:631">
         <IconButton icon={<Plus />} label="Add" />
