@@ -1,0 +1,15 @@
+@import 'tailwindcss';
+@import './theme.css';
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+
+  body {
+    @apply font-sans text-14-regular antialiased;
+    min-width: 1280px;
+  }
+}

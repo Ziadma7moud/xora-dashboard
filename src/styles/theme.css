@@ -1,0 +1,326 @@
+/*
+ * Xora design tokens — mirrored 1:1 from the Figma variables
+ * (file 0Z5wjAXkuV6RhciIPXdJt6, Design System page: "color" 11:110, "Typography" 11:9).
+ * Figma name  ->  CSS variable  ->  Tailwind class
+ *   primary/400 ->  --color-primary-400 ->  bg-primary-400 / text-primary-400 / border-primary-400
+ *   16/semibold ->  --text-16 + weight  ->  text-16-semibold
+ *   cardshadow  ->  --shadow-cardshadow ->  shadow-cardshadow
+ * Tailwind default palettes, font sizes and shadows are reset so only these tokens exist.
+ */
+
+@theme {
+  /* ---------- Reset Tailwind defaults ---------- */
+  --color-*: initial;
+  --text-*: initial;
+  --shadow-*: initial;
+
+  /* ---------- Base ---------- */
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  /* ---------- Font ---------- */
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+  /* ---------- primary ---------- */
+  --color-primary-25: #e9f4fc;
+  --color-primary-50: #bddff5;
+  --color-primary-100: #91c9ee;
+  --color-primary-200: #64b4e7;
+  --color-primary-300: #389ee0;
+  --color-primary-400: #1f84c7;
+  --color-primary-500: #18679b;
+  --color-primary-600: #114a6e;
+  --color-primary-700: #0a2c42;
+  --color-primary-800: #030f16;
+
+  /* ---------- gray ---------- */
+  --color-gray-25: #f2f2f2;
+  --color-gray-50: #d9d9d9;
+  --color-gray-100: #bfbfbf;
+  --color-gray-200: #a6a6a6;
+  --color-gray-300: #8c8c8c;
+  --color-gray-400: #737373;
+  --color-gray-500: #595959;
+  --color-gray-600: #404040;
+  --color-gray-700: #262626;
+  --color-gray-800: #0d0d0d;
+
+  /* ---------- error ---------- */
+  --color-error-25: #ffe8e6;
+  --color-error-50: #ffbab3;
+  --color-error-100: #fe8b80;
+  --color-error-200: #fe5d4d;
+  --color-error-300: #fe2f1a;
+  --color-error-400: #e51501;
+  --color-error-500: #b21101;
+  --color-error-600: #7f0c01;
+  --color-error-700: #4c0700;
+  --color-error-800: #190200;
+
+  /* ---------- warning ---------- */
+  --color-warning-25: #fff5e5;
+  --color-warning-50: #ffe1b3;
+  --color-warning-100: #ffcd80;
+  --color-warning-200: #ffb84d;
+  --color-warning-300: #ffa41a;
+  --color-warning-400: #e68b00;
+  --color-warning-500: #b36c00;
+  --color-warning-600: #804d00;
+  --color-warning-700: #4d2e00;
+  --color-warning-800: #1a0f00;
+
+  /* ---------- green ---------- */
+  --color-green-25: #f1fbea;
+  --color-green-50: #d4f2bf;
+  --color-green-100: #b8ea95;
+  --color-green-200: #9be16b;
+  --color-green-300: #7fd840;
+  --color-green-400: #66bf27;
+  --color-green-500: #4f941e;
+  --color-green-600: #386a15;
+  --color-green-700: #22400d;
+  --color-green-800: #0b1504;
+
+  /* ---------- Type scale (size / line-height) ---------- */
+  --text-10: 0.625rem; /* 10px */
+  --text-10--line-height: 1rem; /* 16px */
+  --text-12: 0.75rem; /* 12px */
+  --text-12--line-height: 1rem; /* 16px */
+  --text-14: 0.875rem; /* 14px */
+  --text-14--line-height: 1rem; /* 16px */
+  --text-16: 1rem; /* 16px */
+  --text-16--line-height: 1.5rem; /* 24px */
+  --text-18: 1.125rem; /* 18px */
+  --text-18--line-height: 1.5rem; /* 24px */
+  --text-20: 1.25rem; /* 20px */
+  --text-20--line-height: 1.5rem; /* 24px */
+  --text-24: 1.5rem; /* 24px */
+  --text-24--line-height: 2rem; /* 32px */
+  --text-28: 1.75rem; /* 28px */
+  --text-28--line-height: 2.5rem; /* 40px */
+  --text-32: 2rem; /* 32px */
+  --text-32--line-height: 2.5rem; /* 40px */
+
+  /* ---------- Effects ---------- */
+  --shadow-cardshadow: 1px 1px 4px 0 #0000001f;
+}
+
+/* ---------- Figma text styles: "<size>/<weight>" -> text-<size>-<weight> ---------- */
+@utility text-10-regular {
+  font-size: var(--text-10);
+  line-height: var(--text-10--line-height);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+@utility text-10-medium {
+  font-size: var(--text-10);
+  line-height: var(--text-10--line-height);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+@utility text-10-semibold {
+  font-size: var(--text-10);
+  line-height: var(--text-10--line-height);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+@utility text-10-bold {
+  font-size: var(--text-10);
+  line-height: var(--text-10--line-height);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+@utility text-12-regular {
+  font-size: var(--text-12);
+  line-height: var(--text-12--line-height);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+@utility text-12-medium {
+  font-size: var(--text-12);
+  line-height: var(--text-12--line-height);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+@utility text-12-semibold {
+  font-size: var(--text-12);
+  line-height: var(--text-12--line-height);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+@utility text-12-bold {
+  font-size: var(--text-12);
+  line-height: var(--text-12--line-height);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+@utility text-14-regular {
+  font-size: var(--text-14);
+  line-height: var(--text-14--line-height);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+@utility text-14-medium {
+  font-size: var(--text-14);
+  line-height: var(--text-14--line-height);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+@utility text-14-semibold {
+  font-size: var(--text-14);
+  line-height: var(--text-14--line-height);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+@utility text-14-bold {
+  font-size: var(--text-14);
+  line-height: var(--text-14--line-height);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+@utility text-16-regular {
+  font-size: var(--text-16);
+  line-height: var(--text-16--line-height);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+@utility text-16-medium {
+  font-size: var(--text-16);
+  line-height: var(--text-16--line-height);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+@utility text-16-semibold {
+  font-size: var(--text-16);
+  line-height: var(--text-16--line-height);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+@utility text-16-bold {
+  font-size: var(--text-16);
+  line-height: var(--text-16--line-height);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+@utility text-18-regular {
+  font-size: var(--text-18);
+  line-height: var(--text-18--line-height);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+@utility text-18-medium {
+  font-size: var(--text-18);
+  line-height: var(--text-18--line-height);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+@utility text-18-semibold {
+  font-size: var(--text-18);
+  line-height: var(--text-18--line-height);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+@utility text-18-bold {
+  font-size: var(--text-18);
+  line-height: var(--text-18--line-height);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+@utility text-20-regular {
+  font-size: var(--text-20);
+  line-height: var(--text-20--line-height);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+@utility text-20-medium {
+  font-size: var(--text-20);
+  line-height: var(--text-20--line-height);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+@utility text-20-semibold {
+  font-size: var(--text-20);
+  line-height: var(--text-20--line-height);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+@utility text-20-bold {
+  font-size: var(--text-20);
+  line-height: var(--text-20--line-height);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+@utility text-24-regular {
+  font-size: var(--text-24);
+  line-height: var(--text-24--line-height);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+@utility text-24-medium {
+  font-size: var(--text-24);
+  line-height: var(--text-24--line-height);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+@utility text-24-semibold {
+  font-size: var(--text-24);
+  line-height: var(--text-24--line-height);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+@utility text-24-bold {
+  font-size: var(--text-24);
+  line-height: var(--text-24--line-height);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+@utility text-28-regular {
+  font-size: var(--text-28);
+  line-height: var(--text-28--line-height);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+@utility text-28-medium {
+  font-size: var(--text-28);
+  line-height: var(--text-28--line-height);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+@utility text-28-semibold {
+  font-size: var(--text-28);
+  line-height: var(--text-28--line-height);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+@utility text-28-bold {
+  font-size: var(--text-28);
+  line-height: var(--text-28--line-height);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+@utility text-32-regular {
+  font-size: var(--text-32);
+  line-height: var(--text-32--line-height);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+@utility text-32-medium {
+  font-size: var(--text-32);
+  line-height: var(--text-32--line-height);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+@utility text-32-semibold {
+  font-size: var(--text-32);
+  line-height: var(--text-32--line-height);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+@utility text-32-bold {
+  font-size: var(--text-32);
+  line-height: var(--text-32--line-height);
+  font-weight: 700;
+  letter-spacing: 0;
+}
