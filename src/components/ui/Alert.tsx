@@ -44,6 +44,8 @@ type AlertProps = {
   onDismiss?: () => void
   /** Form-level banner (auth screens): keeps the 24px icon and 12px padding even with an action. */
   prominent?: boolean
+  /** Full-width page banner (Priority Queue 2554:46854): 24px icon, 24px × 16px padding. */
+  banner?: boolean
   className?: string
 }
 
@@ -56,17 +58,18 @@ export function Alert({
   onAction,
   onDismiss,
   prominent,
+  banner,
   className,
 }: AlertProps) {
   const s = styles[type]
   const hasAction = !!actionLabel
-  const compact = hasAction && !prominent
+  const compact = hasAction && !prominent && !banner
   return (
     <div
       role={type === 'error' || type === 'warning' ? 'alert' : 'status'}
       className={cn(
-        'flex items-start gap-3 rounded-lg border px-4',
-        compact ? 'py-3.5' : 'py-3',
+        'flex items-start gap-3 rounded-lg border',
+        banner ? 'px-6 py-4' : compact ? 'px-4 py-3.5' : 'px-4 py-3',
         s.box,
         className,
       )}

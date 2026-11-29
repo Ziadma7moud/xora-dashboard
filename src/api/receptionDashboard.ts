@@ -1,3 +1,4 @@
+import { useDemoStore } from '@/demo/demoStore'
 import { db } from '@/store/db'
 import type { Patient } from '@/types/models'
 import { mock } from './client'
@@ -48,7 +49,7 @@ export function getQueueSummary(): Promise<QueueSummary> {
   return mock(() => {
     const { visits } = db()
     return {
-      ready: readyVisits(visits).map(withPatient),
+      ready: readyVisits(visits, useDemoStore.getState().forceFairness).map(withPatient),
       awaiting: awaitingVisits(visits).map(withPatient),
     }
   })

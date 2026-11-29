@@ -7,8 +7,11 @@ type DemoState = {
   failNext: boolean
   /** The next "Create visit" saves the visit but fails to add it to the queue. */
   failQueueNext: boolean
+  /** Key R: the queue acts as if the doctor just saw several critical cases in a row (fairness rule). */
+  forceFairness: boolean
   toggleOffline: () => void
   armFailure: () => void
+  toggleFairness: () => void
   armQueueFailure: () => void
   /** Called by the mock API: returns true once after `armFailure`. */
   consumeFailure: () => boolean
@@ -21,7 +24,9 @@ export const useDemoStore = create<DemoState>()((set, get) => ({
   offline: false,
   failNext: false,
   failQueueNext: false,
+  forceFairness: false,
   toggleOffline: () => set((s) => ({ offline: !s.offline })),
+  toggleFairness: () => set((s) => ({ forceFairness: !s.forceFairness })),
   armFailure: () => set({ failNext: true }),
   armQueueFailure: () => set({ failQueueNext: true }),
   consumeFailure: () => {

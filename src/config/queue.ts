@@ -28,3 +28,13 @@ export const ACTIVE_VISIT: CaseStatus[] = [
 ]
 
 export const PRIORITY_RANK: Record<Priority, number> = { critical: 0, urgent: 1, normal: 2 }
+
+/**
+ * Fairness rule (Figma "Priority queue / Fairness rule applied" 2558:49226): after this many
+ * critical cases in a row were seen by the doctor, the longest-waiting patient is called next.
+ * The Queue Item note says the number is "not defined yet"; the Fairness banner says 3.
+ */
+export const FAIRNESS_CRITICAL_STREAK = 3
+
+/** How often the Priority Queue page asks for the latest order and waiting times. */
+export const QUEUE_REFRESH_MS = 15_000

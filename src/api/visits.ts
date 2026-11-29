@@ -1,11 +1,10 @@
-import { PRIORITY_RANK } from '@/config/queue'
 import { useDemoStore } from '@/demo/demoStore'
 import { useAuthStore } from '@/store/authStore'
 import { db, useDb } from '@/store/db'
 import type { CaseStatus } from '@/types/domain'
 import type { Patient, Visit } from '@/types/models'
 import { ApiError, mock } from './client'
-import { isOpen, isQueued } from './visitFilters'
+import { isOpen } from './visitFilters'
 
 /** A visit joined with its patient — what lists and the queue display. */
 export type VisitWithPatient = Visit & { patient: Patient }
@@ -62,23 +61,6 @@ export function getVisit(id: string): Promise<VisitDetails> {
       creator: creator ? { name: creator.name, title: creator.title } : null,
     }
   })
-}
-
-/**
- * GET /queue — queued visits with a priority, ordered by priority then longest wait.
- * (The fairness rule is applied when the Priority Queue page is built.)
- */
-export function getQueue(): Promise<VisitWithPatient[]> {
-  return mock(() =>
-    db()
-      .visits.filter((v) => v.priority && isOpen(v) && isQueued(v))
-      .sort(
-        (a, b) =>
-          PRIORITY_RANK[a.priority!] - PRIORITY_RANK[b.priority!] ||
-          a.arrivedAt.localeCompare(b.arrivedAt),
-      )
-      .map(withPatient),
-  )
 }
 
 const setQueued = (id: string, queued: boolean) =>

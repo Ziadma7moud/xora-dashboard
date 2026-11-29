@@ -7,6 +7,7 @@ import { PatientDetailsPage } from '@/features/reception/patients/details/Patien
 import { EditPatientPage } from '@/features/reception/patients/edit/EditPatientPage'
 import { PatientListPage } from '@/features/reception/patients/list/PatientListPage'
 import { RegisterPatientPage } from '@/features/reception/patients/register/RegisterPatientPage'
+import { PriorityQueuePage } from '@/features/reception/queue/PriorityQueuePage'
 import { CreateVisitPage } from '@/features/reception/visits/create/CreateVisitPage'
 import { VisitDetailsPage } from '@/features/reception/visits/details/VisitDetailsPage'
 import { EmergencyVisitsPage } from '@/features/reception/visits/list/EmergencyVisitsPage'
@@ -37,6 +38,7 @@ const rolePages: Partial<Record<Role, RouteObject[]>> = {
     { path: 'patients/:patientId', element: <PatientDetailsPage /> },
     { path: 'patients/:patientId/edit', element: <EditPatientPage /> },
     { path: 'visits', element: <EmergencyVisitsPage /> },
+    { path: 'queue', element: <PriorityQueuePage /> },
     {
       path: 'visits/new',
       element: <CreateVisitPage />,

@@ -162,9 +162,42 @@ export function MedicalSection() {
           status="waiting"
         />
       </DevItem>
+      <DevItem
+        name="Queue Item — Priority Queue page (plain, selected)"
+        node="2554:47241"
+        className="flex-col"
+      >
+        <QueueItem
+          plain
+          selected
+          onClick={() => {}}
+          className="w-[760px]"
+          position={1}
+          name="Mona Said"
+          subtitle="ER-2026-00418 · 35 years"
+          priority="critical"
+          timer={{ state: 'overdue', label: 'Overdue +04:12' }}
+          status="waiting"
+        />
+        <QueueItem
+          plain
+          onClick={() => {}}
+          className="w-[760px]"
+          position={2}
+          name="Nour Hassan"
+          subtitle="ER-2026-00419 · 19 years"
+          priority="critical"
+          timer={{ state: 'stopped', label: 'Seen after 01:40' }}
+          status="being-reviewed"
+        />
+      </DevItem>
       <DevItem name="Pending Tag" node="2179:2015">
         <PendingTag />
         <PendingTag type="timer" />
+        <PendingTag size="regular" />
+        <PendingTag size="regular" square />
+        <PendingTag size="regular" type="timer" />
+        <PendingTag size="regular" type="timer" label="Imaging Pending" />
       </DevItem>
     </DevSection>
   )

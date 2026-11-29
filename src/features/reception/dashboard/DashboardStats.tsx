@@ -29,7 +29,7 @@ const cards: {
     tone: 'critical',
     label: 'Critical cases',
     chip: 'Need a doctor now',
-    to: '/reception/queue',
+    to: '/reception/queue?filter=critical',
   },
   {
     key: 'completedToday',

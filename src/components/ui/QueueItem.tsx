@@ -17,11 +17,18 @@ type QueueItemProps = {
   missingInfo?: string
   /** This entry was moved up by the fairness rule. */
   fairness?: boolean
+  /**
+   * Gray/25 fill whatever the state, keeping only the coloured border — how the Priority Queue
+   * page draws its items (Figma 2554:46854). The component variants use tinted fills.
+   */
+  plain?: boolean
+  /** Selected in a list with a details panel: 2px primary/500 border (Figma 2554:47241). */
+  selected?: boolean
   onClick?: () => void
   className?: string
 }
 
-function containerTone({ status, priority, timer, missingInfo, fairness }: QueueItemProps) {
+function border({ status, priority, timer, missingInfo, fairness }: QueueItemProps) {
   if (missingInfo || status === 'missing-information') return 'border-warning-400 bg-warning-25'
   if (status === 'being-reviewed') return 'border-primary-300 bg-primary-50'
   if (status === 'called' || fairness) return 'border-primary-300 bg-primary-25'
@@ -30,26 +37,26 @@ function containerTone({ status, priority, timer, missingInfo, fairness }: Queue
   return 'border-gray-50 bg-gray-25'
 }
 
-/** Single waiting-queue entry (Figma "Queue Item"). */
+function containerTone(props: QueueItemProps) {
+  if (props.selected) return 'border-2 border-primary-500 bg-gray-25 px-[15px] py-[11px]'
+  const [borderColor, fill] = border(props).split(' ')
+  return cn('border', borderColor, props.plain ? 'bg-gray-25' : fill)
+}
+
+/** Single waiting-queue entry (Figma "Queue Item"). Renders as a button when `onClick` is set. */
 export function QueueItem(props: QueueItemProps) {
-  const {
-    position,
-    name,
-    subtitle,
-    priority,
-    timer,
-    status,
-    missingInfo,
-    fairness,
-    onClick,
-    className,
-  } = props
+  const { position, name, subtitle, priority, timer, status, missingInfo, fairness, selected } =
+    props
+  const { onClick, className } = props
+  const Root = onClick ? 'button' : 'div'
   return (
-    <div
-      onClick={onClick}
+    <Root
+      {...(onClick && { type: 'button' as const, onClick, 'aria-pressed': !!selected })}
       className={cn(
-        'flex items-center gap-4 rounded-[10px] border px-4 py-3',
-        onClick && 'cursor-pointer',
+        // Narrow lists: the badges wrap under the name instead of squeezing it.
+        'flex w-full flex-wrap items-center gap-x-4 gap-y-2 rounded-[10px] px-4 py-3 text-left',
+        onClick &&
+          'cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-primary-200',
         containerTone(props),
         className,
       )}
@@ -57,27 +64,29 @@ export function QueueItem(props: QueueItemProps) {
       <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-gray-50 text-14-semibold text-gray-700">
         {position}
       </span>
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <p className="truncate text-14-semibold text-gray-800">{name}</p>
+      <span className="flex min-w-[140px] flex-1 flex-col gap-0.5">
+        <span className="truncate text-14-semibold text-gray-800">{name}</span>
         {fairness ? (
-          <p className="flex items-center gap-1 text-12-medium text-primary-700">
+          <span className="flex min-w-0 items-center gap-1 text-12-medium text-primary-700">
             <Scale className="size-3.5 shrink-0" aria-hidden />
-            Fairness rule applied: longest-waiting patient is next
-          </p>
+            <span className="truncate">Fairness rule applied: longest-waiting patient is next</span>
+          </span>
         ) : (
-          <p
+          <span
             className={cn(
               'truncate text-12-regular',
               missingInfo ? 'text-warning-800' : 'text-gray-500',
             )}
           >
             {missingInfo ?? subtitle}
-          </p>
+          </span>
         )}
-      </div>
-      <PriorityBadge level={priority} />
-      <WaitingTimer state={timer.state} label={timer.label} size="compact" />
-      <StatusBadge status={status} />
-    </div>
+      </span>
+      <span className="ml-auto flex shrink-0 items-center gap-4">
+        <PriorityBadge level={priority} />
+        <WaitingTimer state={timer.state} label={timer.label} size="compact" />
+        <StatusBadge status={status} />
+      </span>
+    </Root>
   )
 }
