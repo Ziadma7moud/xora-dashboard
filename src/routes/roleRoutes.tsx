@@ -7,6 +7,9 @@ import { PatientDetailsPage } from '@/features/reception/patients/details/Patien
 import { EditPatientPage } from '@/features/reception/patients/edit/EditPatientPage'
 import { PatientListPage } from '@/features/reception/patients/list/PatientListPage'
 import { RegisterPatientPage } from '@/features/reception/patients/register/RegisterPatientPage'
+import { CreateVisitPage } from '@/features/reception/visits/create/CreateVisitPage'
+import { VisitDetailsPage } from '@/features/reception/visits/details/VisitDetailsPage'
+import { EmergencyVisitsPage } from '@/features/reception/visits/list/EmergencyVisitsPage'
 import { NotificationsPage } from '@/features/shared/notifications/NotificationsPage'
 import { PlaceholderPage } from '@/features/shared/PlaceholderPage'
 import { ChangePasswordPage } from '@/features/shared/profile/ChangePasswordPage'
@@ -21,11 +24,7 @@ const dashboards: Partial<Record<Role, ReactNode>> = {
   receptionist: <ReceptionDashboardPage />,
 }
 
-/**
- * Built pages per role. They replace the nav placeholder with the same path; pages not built yet
- * (Create ER visit, Visit details) keep a placeholder so links do not bounce to
- * the dashboard.
- */
+/** Built pages per role. They replace the nav placeholder with the same path. */
 const rolePages: Partial<Record<Role, RouteObject[]>> = {
   receptionist: [
     { path: 'patients', element: <PatientListPage /> },
@@ -37,8 +36,17 @@ const rolePages: Partial<Record<Role, RouteObject[]>> = {
     { path: 'patients/new', element: <RegisterPatientPage /> },
     { path: 'patients/:patientId', element: <PatientDetailsPage /> },
     { path: 'patients/:patientId/edit', element: <EditPatientPage /> },
-    { path: 'visits/new', element: <PlaceholderPage title="Create ER visit" /> },
-    { path: 'visits/:visitId', element: <PlaceholderPage title="Visit details" /> },
+    { path: 'visits', element: <EmergencyVisitsPage /> },
+    {
+      path: 'visits/new',
+      element: <CreateVisitPage />,
+      handle: { breadcrumb: ['Emergency Visits', 'Create ER visit'] } satisfies RouteHandle,
+    },
+    {
+      path: 'visits/:visitId',
+      element: <VisitDetailsPage />,
+      handle: { breadcrumb: ['Emergency Visits', 'Visit details'] } satisfies RouteHandle,
+    },
   ],
 }
 

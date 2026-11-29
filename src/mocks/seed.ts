@@ -169,7 +169,7 @@ const past = (
  * Active visits give the dashboard's "Active Visits 6 / Critical cases 2" and the queue timers Figma shows at load:
  * "Overdue +04:12", "Seen after 01:40", "09:30 waiting", "12:45 waiting". The 9 completed visits are assumed.
  */
-export const seedVisits: Visit[] = [
+const visits: Visit[] = [
   completed('ER-2026-00409', 'PT-004104', 'Ankle sprain', 'normal', 128, 96),
   completed('ER-2026-00410', 'PT-004103', 'Finger injury', 'normal', 124, 98),
   completed('ER-2026-00411', 'PT-004196', 'Hip pain after a fall', 'critical', 120, 100),
@@ -299,5 +299,8 @@ export const seedVisits: Visit[] = [
     arrivedAt: minutesAgo(2),
   },
 ]
+
+/** Every seeded visit was created at the reception desk by Mona Fathy (Figma "Created by"). */
+export const seedVisits: Visit[] = visits.map((v) => ({ createdBy: 'st-mona', ...v }))
 
 export { seedNotifications } from './seedNotifications'

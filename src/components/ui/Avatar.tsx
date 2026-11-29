@@ -5,6 +5,8 @@ const sizes = {
   sm: 'size-8 text-12-semibold',
   md: 'size-9 text-12-semibold',
   lg: 'size-10 text-14-semibold',
+  /** Patient summary cards on Create ER visit / Visit details (44px, 14/semibold). */
+  card: 'size-11 text-14-semibold',
   /** Patient details header (56px, 20/semibold). */
   hero: 'size-14 text-20-semibold',
   /** My Profile header (64px, 24/semibold primary/700). */

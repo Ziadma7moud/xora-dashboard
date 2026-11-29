@@ -1,8 +1,7 @@
-import { PRIORITY_RANK, READY_FOR_DOCTOR } from '@/config/queue'
-import { daysAgo } from '@/lib/dates'
 import { db } from '@/store/db'
-import type { Patient, Visit } from '@/types/models'
+import type { Patient } from '@/types/models'
 import { mock } from './client'
+import { awaitingVisits, isCompletedToday, isToday, readyVisits } from './visitFilters'
 import { withPatient, type VisitWithPatient } from './visits'
 
 /** KPI figures on the Receptionist dashboard (Figma 2295:20700). */
@@ -23,24 +22,6 @@ export type QueueSummary = {
 /** A patient record with missing details ("Pending tasks" card). */
 export type PendingTask = { patient: Patient; missing: string }
 
-const isToday = (iso?: string) => !!iso && daysAgo(iso) === 0
-
-function readyVisits(visits: Visit[]): Visit[] {
-  return visits
-    .filter((v) => v.priority && READY_FOR_DOCTOR.includes(v.status))
-    .sort(
-      (a, b) =>
-        PRIORITY_RANK[a.priority!] - PRIORITY_RANK[b.priority!] ||
-        a.arrivedAt.localeCompare(b.arrivedAt),
-    )
-}
-
-function awaitingVisits(visits: Visit[]): Visit[] {
-  return visits
-    .filter((v) => !v.priority && v.status !== 'completed')
-    .sort((a, b) => b.arrivedAt.localeCompare(a.arrivedAt))
-}
-
 /** GET /dashboard/reception/stats */
 export function getReceptionStats(): Promise<ReceptionStats> {
   return mock(() => {
@@ -50,8 +31,7 @@ export function getReceptionStats(): Promise<ReceptionStats> {
       registeredToday: patients.filter((p) => isToday(p.registeredAt)).length,
       activeVisits: ready.length + awaitingVisits(visits).length,
       criticalCases: ready.filter((v) => v.priority === 'critical').length,
-      completedToday: visits.filter((v) => v.status === 'completed' && isToday(v.completedAt))
-        .length,
+      completedToday: visits.filter(isCompletedToday).length,
     }
   })
 }

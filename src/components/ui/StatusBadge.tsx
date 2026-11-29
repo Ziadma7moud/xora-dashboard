@@ -1,26 +1,19 @@
 import { Clock, LoaderCircle } from 'lucide-react'
+import { STATUS_LABEL } from '@/config/statuses'
 import { cn } from '@/lib/cn'
 import type { CaseStatus } from '@/types/domain'
 
-const statuses: Record<CaseStatus, { label: string; box: string; dot: string }> = {
-  waiting: { label: 'Waiting', box: 'bg-gray-50 text-gray-700', dot: 'bg-gray-700' },
-  called: { label: 'Called', box: 'bg-primary-50 text-primary-700', dot: 'bg-primary-700' },
-  'being-reviewed': {
-    label: 'Being Reviewed',
-    box: 'bg-primary-100 text-primary-800',
-    dot: 'bg-primary-800',
-  },
-  completed: { label: 'Completed', box: 'bg-green-50 text-green-700', dot: 'bg-green-700' },
-  'missing-information': {
-    label: 'Missing Information',
-    box: 'bg-warning-100 text-warning-800',
-    dot: 'bg-warning-800',
-  },
-  'imaging-pending': { label: 'Imaging Pending', box: 'bg-gray-50 text-gray-700', dot: '' },
-  'ai-processing': { label: 'AI Processing', box: 'bg-primary-50 text-primary-700', dot: '' },
-  'ai-completed': { label: 'AI Completed', box: 'bg-green-50 text-green-700', dot: 'bg-green-700' },
-  'ai-failed': { label: 'AI Failed', box: 'bg-error-50 text-error-600', dot: 'bg-error-600' },
-  overdue: { label: 'Overdue', box: 'bg-error-500 text-error-25', dot: 'bg-error-25' },
+const statuses: Record<CaseStatus, { box: string; dot: string }> = {
+  waiting: { box: 'bg-gray-50 text-gray-700', dot: 'bg-gray-700' },
+  called: { box: 'bg-primary-50 text-primary-700', dot: 'bg-primary-700' },
+  'being-reviewed': { box: 'bg-primary-100 text-primary-800', dot: 'bg-primary-800' },
+  completed: { box: 'bg-green-50 text-green-700', dot: 'bg-green-700' },
+  'missing-information': { box: 'bg-warning-100 text-warning-800', dot: 'bg-warning-800' },
+  'imaging-pending': { box: 'bg-gray-50 text-gray-700', dot: '' },
+  'ai-processing': { box: 'bg-primary-50 text-primary-700', dot: '' },
+  'ai-completed': { box: 'bg-green-50 text-green-700', dot: 'bg-green-700' },
+  'ai-failed': { box: 'bg-error-50 text-error-600', dot: 'bg-error-600' },
+  overdue: { box: 'bg-error-500 text-error-25', dot: 'bg-error-25' },
 }
 
 /** Case, queue and AI-analysis status pill (Figma "Status Badge"). */
@@ -41,7 +34,7 @@ export function StatusBadge({ status, className }: { status: CaseStatus; classNa
       ) : (
         <span className={cn('size-1.5 rounded-full', s.dot)} aria-hidden />
       )}
-      {s.label}
+      {STATUS_LABEL[status]}
     </span>
   )
 }

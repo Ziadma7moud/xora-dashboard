@@ -81,6 +81,15 @@ export type Visit = {
   priority: Priority | null
   status: CaseStatus
   arrivedAt: string
+  /** Staff member who created the visit ("Created by Mona Fathy (Receptionist)"). */
+  createdBy?: string
+  /** When the system assigned the priority ("Priority assigned 09:52 · By the system"). */
+  priorityAssignedAt?: string
+  /**
+   * `false` = the visit was saved but adding it to the priority queue failed
+   * (Figma "Visit created queue not updated" 2549:48506). Missing = in the queue.
+   */
+  queued?: boolean
   /** Imaging exam, e.g. "Wrist X-ray". */
   exam?: string
   /** Views requested, e.g. "AP + Lateral · Left". */

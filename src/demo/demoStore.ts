@@ -5,21 +5,33 @@ type DemoState = {
   offline: boolean
   /** The next API request fails as if the server were unreachable (key F). */
   failNext: boolean
+  /** The next "Create visit" saves the visit but fails to add it to the queue. */
+  failQueueNext: boolean
   toggleOffline: () => void
   armFailure: () => void
+  armQueueFailure: () => void
   /** Called by the mock API: returns true once after `armFailure`. */
   consumeFailure: () => boolean
+  /** Called by `createVisit`: returns true once after `armQueueFailure`. */
+  consumeQueueFailure: () => boolean
 }
 
 /** Demo-only switches that let the presenter force states the real data would not produce. */
 export const useDemoStore = create<DemoState>()((set, get) => ({
   offline: false,
   failNext: false,
+  failQueueNext: false,
   toggleOffline: () => set((s) => ({ offline: !s.offline })),
   armFailure: () => set({ failNext: true }),
+  armQueueFailure: () => set({ failQueueNext: true }),
   consumeFailure: () => {
     if (!get().failNext) return false
     set({ failNext: false })
+    return true
+  },
+  consumeQueueFailure: () => {
+    if (!get().failQueueNext) return false
+    set({ failQueueNext: false })
     return true
   },
 }))

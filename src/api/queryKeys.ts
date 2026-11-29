@@ -1,5 +1,6 @@
 import type { Role } from '@/types/domain'
 import type { PatientListParams } from './patients'
+import type { VisitListParams } from './visitList'
 
 /** TanStack Query keys — one place so invalidation stays consistent. */
 export const queryKeys = {
@@ -14,8 +15,13 @@ export const queryKeys = {
     record: (id: string) => ['patients', 'record', id] as const,
     medical: (id: string) => ['patients', 'medical', id] as const,
   },
-  visits: () => ['visits'] as const,
-  visit: (id: string) => ['visit', id] as const,
+  /** Everything visit-related shares the `visits` prefix, so creating a visit can invalidate it all. */
+  visits: {
+    all: ['visits'] as const,
+    list: (params: VisitListParams) => ['visits', 'list', params] as const,
+    stats: () => ['visits', 'stats'] as const,
+    detail: (id: string) => ['visits', 'detail', id] as const,
+  },
   queue: () => ['queue'] as const,
   receptionDashboard: {
     all: ['reception-dashboard'] as const,
