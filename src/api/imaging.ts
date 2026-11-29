@@ -56,7 +56,7 @@ const byPriorityThenWait = (a: Visit, b: Visit) =>
   (a.priority ? PRIORITY_RANK[a.priority] : 3) - (b.priority ? PRIORITY_RANK[b.priority] : 3) ||
   a.arrivedAt.localeCompare(b.arrivedAt)
 
-function toRequest(visit: Visit): ImagingRequest {
+export function toRequest(visit: Visit): ImagingRequest {
   const { staff } = db()
   const requester = staff.find((s) => s.id === (visit.assignedDoctorId ?? visit.createdBy))
   return { ...withPatient(visit), requestedBy: requester?.name ?? null }

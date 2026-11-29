@@ -94,6 +94,19 @@ export type Visit = {
   exam?: string
   /** Views requested, e.g. "AP + Lateral · Left". */
   views?: string
+  /** Body part, e.g. "Distal radius / wrist" (Imaging Request Details). */
+  bodyPart?: string
+  /** "Clinical note from doctor" on the imaging request. */
+  clinicalNote?: string
+  /** "Positioning instructions" for the radiology technician. */
+  positioning?: string
+  /** Radiology confirmed the patient's identity before imaging ("Verified by Omar Nabil at 10:31"). */
+  verification?: { at: string; by: string }
+  /**
+   * Radiology reported that the wristband did not match the request. The request is paused
+   * (status "Missing information") until reception and the doctor fix the patient record.
+   */
+  identityMismatch?: { scannedId: string; at: string; by: string }
   /** Doctor who requested the imaging and receives the case ("Requested by Dr. Karim Adel"). */
   assignedDoctorId?: string
   /** When the X-rays were uploaded (Radiology "uploaded 10:38"); AI analysis starts then. */

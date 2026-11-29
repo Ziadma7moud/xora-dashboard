@@ -21,7 +21,7 @@ into three batches of 2 pages each, in the order a request moves through the dep
 Batch 2 has fewer frames, but Patient Verification adds a confirm dialog and the mismatch
 report flow, so the work is close to batches 1 and 4.
 
-## Batch 1 — Dashboard · Imaging Requests
+## Batch 1 — Dashboard · Imaging Requests (done)
 
 **Dashboard** (`/radiology`)
 - Default — `4030:9322`
@@ -43,7 +43,7 @@ report flow, so the work is close to batches 1 and 4.
 Data: an imaging request is a visit with status `imaging-pending` (created by Reception) or one
 already in imaging / AI. Opening a request goes to Imaging Request Details (batch 2).
 
-## Batch 2 — Imaging Request Details · Patient Verification
+## Batch 2 — Imaging Request Details · Patient Verification (done)
 
 **Imaging Request Details** (`/radiology/requests/:visitId`)
 - Default — `4033:11088`
@@ -54,6 +54,11 @@ already in imaging / AI. Opening a request goes to Imaging Request Details (batc
 - Mismatch (failure) — `4033:11594`
 - Report mismatch (confirm) — `4033:11758`
 - Mismatch reported (success) — `4413:47645`
+
+Data: verifying stores `verification` on the visit. Reporting a mismatch stores
+`identityMismatch`, sets the status to Missing information (the request is paused, row action
+"Review") and notifies Reception and the Doctor. Demo key **E** on Patient Verification scans
+another patient's wristband.
 
 ## Batch 3 — X-ray Upload
 

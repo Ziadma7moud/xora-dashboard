@@ -30,6 +30,7 @@ export const queryKeys = {
     stats: () => ['visits', 'imaging', 'stats'] as const,
     pending: () => ['visits', 'imaging', 'pending'] as const,
     uploads: () => ['visits', 'imaging', 'uploads'] as const,
+    detail: (id: string) => ['visits', 'imaging', 'detail', id] as const,
   },
   queue: () => ['queue'] as const,
   receptionDashboard: {

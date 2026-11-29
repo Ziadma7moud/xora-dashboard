@@ -3,6 +3,8 @@ import { Navigate, type RouteObject } from 'react-router'
 import { navigation } from '@/config/navigation'
 import { roles } from '@/config/roles'
 import { RadiologyDashboardPage } from '@/features/radiology/dashboard/RadiologyDashboardPage'
+import { ImagingRequestDetailsPage } from '@/features/radiology/request/ImagingRequestDetailsPage'
+import { PatientVerificationPage } from '@/features/radiology/request/PatientVerificationPage'
 import { ImagingRequestsPage } from '@/features/radiology/requests/ImagingRequestsPage'
 import { ReceptionDashboardPage } from '@/features/reception/dashboard/ReceptionDashboardPage'
 import { PatientDetailsPage } from '@/features/reception/patients/details/PatientDetailsPage'
@@ -55,12 +57,19 @@ const rolePages: Partial<Record<Role, RouteObject[]>> = {
   ],
   radiology: [
     { path: 'requests', element: <ImagingRequestsPage /> },
-    // Batches 2–4 (docs/radiology-plan.md): placeholders so links from the list and dashboard resolve.
     {
       path: 'requests/:visitId',
-      element: <PlaceholderPage title="Imaging Request Details" />,
-      handle: { breadcrumb: ['Imaging Requests', 'Request details'] } satisfies RouteHandle,
+      element: <ImagingRequestDetailsPage />,
+      handle: { breadcrumb: (p) => ['Imaging Requests', p.visitId ?? ''] } satisfies RouteHandle,
     },
+    {
+      path: 'requests/:visitId/verify',
+      element: <PatientVerificationPage />,
+      handle: {
+        breadcrumb: (p) => ['Imaging Requests', p.visitId ?? '', 'Verify patient'],
+      } satisfies RouteHandle,
+    },
+    // Batches 3–4 (docs/radiology-plan.md): placeholders so links from the list and dashboard resolve.
     {
       path: 'requests/:visitId/upload',
       element: <PlaceholderPage title="X-ray Upload" />,

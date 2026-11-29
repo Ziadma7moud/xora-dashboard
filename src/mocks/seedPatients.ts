@@ -14,6 +14,14 @@ const daysAgo = (d: number) => minutesAgo(d * 24 * 60)
 const phone = '01X XXXX XXXX'
 
 /** Date of birth `age` years ago (assumed day: 3 months before today), for seeds where Figma shows only the age. */
+/** A fixed birthday (month 0-11, day) for someone who is `age` today. */
+function birthdayYearsAgo(age: number, month: number, day: number): string {
+  const now = new Date()
+  const hadBirthday = now.getMonth() > month || (now.getMonth() === month && now.getDate() >= day)
+  const year = now.getFullYear() - age - (hadBirthday ? 0 : 1)
+  return `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`
+}
+
 function bornYearsAgo(age: number): string {
   const d = new Date()
   d.setFullYear(d.getFullYear() - age, d.getMonth() - 3)
@@ -54,7 +62,8 @@ const today: Patient[] = [
   patient({
     id: 'PT-004182',
     name: 'Mona Said',
-    dateOfBirth: bornYearsAgo(35),
+    // Radiology › Patient Verification shows "21 Aug 1991" (35 years); kept relative to today.
+    dateOfBirth: birthdayYearsAgo(35, 7, 21),
     sex: 'Female',
     phone,
     emergencyContact: contact('Said Mahmoud'), // assumed

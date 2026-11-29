@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useCallback, useState } from 'react'
-import { Outlet, useMatches, useNavigate } from 'react-router'
+import { Outlet, useMatches, useNavigate, type Params } from 'react-router'
 import { getCurrentUser, getNotifications, queryKeys } from '@/api'
 import { AppHeader, Sidebar, Toaster } from '@/components/ui'
 import { navigation } from '@/config/navigation'
@@ -12,8 +12,11 @@ import type { Role } from '@/types/domain'
 import { HeaderOverlays, type OpenOverlay } from './HeaderOverlays'
 import type { ShellContext } from './shellContext'
 
-/** Optional route `handle`: detail and form pages show a breadcrumb instead of the search field. */
-export type RouteHandle = { breadcrumb?: string[] }
+/**
+ * Optional route `handle`: detail and form pages show a breadcrumb instead of the search field.
+ * A function builds it from the URL, e.g. "Imaging Requests / ER-2026-00418".
+ */
+export type RouteHandle = { breadcrumb?: string[] | ((params: Params) => string[]) }
 
 /** Sidebar + App Header + scrolling content area (Figma 4039:15691). Same shell for every role. */
 export function AppShell({ role }: { role: Role }) {
@@ -27,7 +30,10 @@ export function AppShell({ role }: { role: Role }) {
   const { searchPath } = roles[role]
   const breadcrumb = [...matches]
     .reverse()
-    .map((m) => (m.handle as RouteHandle | undefined)?.breadcrumb)
+    .map((m) => {
+      const crumb = (m.handle as RouteHandle | undefined)?.breadcrumb
+      return typeof crumb === 'function' ? crumb(m.params) : crumb
+    })
     .find(Boolean)
 
   const user = useQuery({

@@ -19,6 +19,10 @@ until the design is updated. Frame IDs are in `docs/figma-index.md`.
 | 9 | Radiology › Imaging Requests | Every request row has a priority and "Requested by Dr. …". Visits created at Reception have no priority ("Awaiting priority"), no requesting doctor and no exam yet. | The Priority column shows the Pending Tag "Priority pending". To fit it, Priority is 130px wide and Exam is 180px (Figma: 110 / 200). "Requested by" shows the staff member who created the visit. A missing exam shows "—". |
 | 10 | Radiology › Dashboard › Upload alerts | The alert says "chest_pa.jpg for Nour Hassan was not saved", but her visit is already with the doctor. | The seeded alert is for a request that is still pending: "knee_ap.jpg for Laila Mostafa". The text pattern is unchanged. |
 | 11 | Radiology › Dashboard › AI processing card | The chip "Avg. 2 min" needs an average analysis time that the system does not record yet. | The chip shows the fixed Figma text "Avg. 2 min". |
+| 12 | Radiology › Imaging Request Details (`4033:11088`) and Patient Verification (`4033:11267` …) | Both pages show Mona Said `ER-2026-00418` as a pending request. In the shared data her X-ray is already uploaded and she is with the doctor (see #8). Requests created at Reception have no body part, clinical note or positioning instructions. | Mona Said's request keeps the Figma exam, body part and notes, and opens from its URL. Pending requests show their own data; missing details show "—". |
+| 13 | Radiology › request header › Waiting Timer | "Waiting 18 min" uses the Almost due style for a **Critical** request. Critical has no maximum wait in Figma; the app assumes 5 min (Open questions). | The timer reads "Waiting N min" while within the allowed wait. Past it, the timer uses the Overdue style and text ("Overdue +04:12"), as the Waiting Timer note says. |
+| 14 | Radiology › Patient Verification › Mismatch (`4033:11594`) | The scanned ID "PT-004128" in the invalid field is drawn in placeholder gray. | The scanned ID is typed text, so it shows in the normal text color. |
+| 15 | Radiology › Patient Verification › Report mismatch (`4033:11758`) | The dialog names Dr. Karim Adel. Requests created at Reception have no requesting doctor yet. | The requesting doctor's name is used when there is one; otherwise "The reception desk and the doctor will be notified…". |
 
 ## States missing from Figma
 
@@ -30,6 +34,9 @@ until the design is updated. Frame IDs are in `docs/figma-index.md`.
 | 4 | Receptionist › Priority queue | **First load failed** (no earlier data to show). "Queue update failed" (`2558:49466`) only covers a failed refresh with a list already on screen. | Empty State (Error) inside the list card, copy reused from the dashboard queue card: "Unable to load priority queue" + Retry. |
 | 5 | Radiology › Imaging Requests | **A filter chip with 0 requests** (for example Critical (0)) while other requests exist. | Empty State (No results): "No requests match this filter" + "Show all requests". |
 | 6 | Radiology › Dashboard | **Upload & AI status card could not load.** "Load error" (`4030:10147`) only shows the Pending requests card failing. | Empty State (Error): "Could not load upload status" + Retry, same pattern as the Pending requests card. |
+| 7 | Radiology › Imaging Request Details, Patient Verification | **Loading** and **could not load** states. | Card skeletons; Empty State (Error) "Could not load this request" + Retry, as on Receptionist › Visit details. |
+| 8 | Radiology › Patient Verification | **Confirm identity or Report mismatch could not be saved.** | Error Alert "Could not save" / "Check your connection and try again." (in the dialog for Report mismatch). |
+| 9 | Receptionist, Doctor › Notifications | **The notification sent after a mismatch report** ("The reception desk and Dr. Karim Adel will be notified"). | Needs-attention notification "Identity mismatch reported": "{patient} · {visit}: the wristband does not match the imaging request. Radiology paused the request." |
 
 ## Open questions
 

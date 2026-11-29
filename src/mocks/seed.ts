@@ -206,6 +206,12 @@ const visits: Visit[] = [
     uploadedAt: secondsAgo(400),
     exam: 'Wrist X-ray',
     views: 'AP + Lateral · Left',
+    bodyPart: 'Distal radius / wrist',
+    clinicalNote:
+      'Fall on outstretched hand about 1 hour ago. Swelling and pain over the left wrist. Rule out distal radius fracture.',
+    positioning:
+      'Patient is in a wheelchair. Assist with positioning; avoid forcing wrist extension.',
+    verification: { at: secondsAgo(470), by: 'st-omar' },
     assignedDoctorId: 'st-karim',
   },
   {
