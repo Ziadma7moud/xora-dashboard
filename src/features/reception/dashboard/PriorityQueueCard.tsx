@@ -13,8 +13,8 @@ import { useNow } from '@/hooks/useNow'
 import { cn } from '@/lib/cn'
 import { getTimer } from '@/lib/timer'
 import type { CaseStatus, Priority } from '@/types/domain'
-import { CardHeader, DashboardCard, SectionLabel } from './DashboardCard'
-import type { CardView } from './useReceptionDashboard'
+import { CardHeader, DashboardCard, SectionLabel } from '@/features/shared/dashboard/DashboardCard'
+import type { CardView } from '@/features/shared/dashboard/cardView'
 
 const statusLabel: Partial<Record<CaseStatus, string>> = {
   waiting: 'Waiting',

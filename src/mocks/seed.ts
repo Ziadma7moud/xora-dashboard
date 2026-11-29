@@ -1,5 +1,5 @@
 import type { Priority } from '@/types/domain'
-import type { Staff, StaffProfile, Visit } from '@/types/models'
+import type { Staff, StaffProfile, UploadAlert, Visit } from '@/types/models'
 
 /**
  * Seed data for the mock DB. Names, IDs, exams and statuses come from the Figma screens
@@ -143,6 +143,7 @@ const completed = (
   priority,
   status: 'completed',
   arrivedAt: minutesAgo(arrived),
+  uploadedAt: minutesAgo(arrived - 8),
   completedAt: minutesAgo(closed),
   assignedDoctorId: 'st-karim',
 })
@@ -161,6 +162,7 @@ const past = (
   priority,
   status: 'completed',
   arrivedAt: new Date(arrived).toISOString(),
+  uploadedAt: new Date(new Date(arrived).getTime() + 10 * 60_000).toISOString(),
   completedAt: new Date(new Date(arrived).getTime() + 40 * 60_000).toISOString(),
   assignedDoctorId: 'st-karim',
 })
@@ -201,6 +203,7 @@ const visits: Visit[] = [
     priority: 'critical',
     status: 'waiting',
     arrivedAt: secondsAgo(552),
+    uploadedAt: secondsAgo(400),
     exam: 'Wrist X-ray',
     views: 'AP + Lateral · Left',
     assignedDoctorId: 'st-karim',
@@ -212,9 +215,10 @@ const visits: Visit[] = [
     priority: 'critical',
     status: 'being-reviewed',
     arrivedAt: secondsAgo(480),
+    uploadedAt: secondsAgo(430),
     reviewStartedAt: secondsAgo(380),
     exam: 'Chest X-ray',
-    views: 'PA',
+    views: 'PA view',
     assignedDoctorId: 'st-karim',
   },
   {
@@ -224,6 +228,7 @@ const visits: Visit[] = [
     priority: 'normal',
     status: 'ai-completed',
     arrivedAt: minutesAgo(70),
+    uploadedAt: minutesAgo(20),
     exam: 'Wrist X-ray',
     views: 'AP + Lateral',
     assignedDoctorId: 'st-karim',
@@ -235,8 +240,9 @@ const visits: Visit[] = [
     priority: 'urgent',
     status: 'called',
     arrivedAt: secondsAgo(570),
+    uploadedAt: secondsAgo(450),
     exam: 'Ankle X-ray',
-    views: '2 views',
+    views: 'AP + Lateral · Right',
     assignedDoctorId: 'st-karim',
   },
   {
@@ -246,8 +252,9 @@ const visits: Visit[] = [
     priority: 'urgent',
     status: 'ai-processing',
     arrivedAt: minutesAgo(45),
+    uploadedAt: minutesAgo(2),
     exam: 'Chest X-ray',
-    views: 'PA',
+    views: 'PA view',
     assignedDoctorId: 'st-karim',
   },
   {
@@ -257,8 +264,9 @@ const visits: Visit[] = [
     priority: 'urgent',
     status: 'ai-failed',
     arrivedAt: minutesAgo(65),
+    uploadedAt: minutesAgo(35),
     exam: 'Forearm X-ray',
-    views: 'AP + Lateral',
+    views: 'AP + Lateral · Left',
     assignedDoctorId: 'st-karim',
   },
   {
@@ -268,8 +276,9 @@ const visits: Visit[] = [
     priority: 'normal',
     status: 'waiting',
     arrivedAt: secondsAgo(765),
+    uploadedAt: secondsAgo(600),
     exam: 'Hand X-ray',
-    views: 'PA',
+    views: 'PA view · Right',
     assignedDoctorId: 'st-karim',
   },
   {
@@ -280,7 +289,8 @@ const visits: Visit[] = [
     status: 'imaging-pending',
     arrivedAt: minutesAgo(3),
     exam: 'Knee X-ray',
-    views: 'AP',
+    views: 'AP view · Left',
+    assignedDoctorId: 'st-karim',
   },
   {
     id: 'ER-2026-00430',
@@ -289,6 +299,8 @@ const visits: Visit[] = [
     priority: null,
     status: 'imaging-pending',
     arrivedAt: minutesAgo(4),
+    exam: 'Shoulder X-ray',
+    views: 'AP + Lateral',
   },
   {
     id: 'ER-2026-00432',
@@ -297,6 +309,8 @@ const visits: Visit[] = [
     priority: null,
     status: 'imaging-pending',
     arrivedAt: minutesAgo(2),
+    exam: 'Ankle X-ray',
+    views: 'AP + Lateral',
   },
 ]
 
@@ -304,3 +318,16 @@ const visits: Visit[] = [
 export const seedVisits: Visit[] = visits.map((v) => ({ createdBy: 'st-mona', ...v }))
 
 export { seedNotifications } from './seedNotifications'
+
+/**
+ * Radiology dashboard "Upload alerts" (4030:9322). Figma names Nour Hassan, whose visit is already
+ * with the doctor in the shared data, so the alert belongs to a request that is still pending.
+ */
+export const seedUploadAlerts: UploadAlert[] = [
+  {
+    id: 'ua-1',
+    visitId: 'ER-2026-00428',
+    fileName: 'knee_ap.jpg',
+    createdAt: minutesAgo(1),
+  },
+]

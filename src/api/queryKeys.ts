@@ -1,4 +1,5 @@
 import type { Role } from '@/types/domain'
+import type { ImagingListParams } from './imaging'
 import type { PatientListParams } from './patients'
 import type { VisitListParams } from './visitList'
 
@@ -21,6 +22,14 @@ export const queryKeys = {
     list: (params: VisitListParams) => ['visits', 'list', params] as const,
     stats: () => ['visits', 'stats'] as const,
     detail: (id: string) => ['visits', 'detail', id] as const,
+  },
+  /** Radiology reads are visit reads too: invalidating `visits` refreshes them. */
+  imaging: {
+    all: ['visits', 'imaging'] as const,
+    list: (params: ImagingListParams) => ['visits', 'imaging', 'list', params] as const,
+    stats: () => ['visits', 'imaging', 'stats'] as const,
+    pending: () => ['visits', 'imaging', 'pending'] as const,
+    uploads: () => ['visits', 'imaging', 'uploads'] as const,
   },
   queue: () => ['queue'] as const,
   receptionDashboard: {

@@ -1,4 +1,4 @@
-import { useQuery, type UseQueryResult } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import {
   getPendingTasks,
   getQueueSummary,
@@ -9,31 +9,16 @@ import {
   type QueueSummary,
   type ReceptionStats,
 } from '@/api'
+import { toView, type ForcedView } from '@/features/shared/dashboard/cardView'
 import type { Patient } from '@/types/models'
 
-/** What a dashboard card renders: skeleton, error state, or data (an empty list = empty state). */
-export type CardView<T> = { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; data: T }
-
-/** Demo override (keys L / E / 0) applied on top of the real query state. */
-export type ForcedView = 'loading' | 'error' | 'empty' | null
+export type { ForcedView }
 
 const EMPTY_STATS: ReceptionStats = {
   registeredToday: 0,
   activeVisits: 0,
   criticalCases: 0,
   completedToday: 0,
-}
-
-/**
- * Last known data wins: when a refetch fails (e.g. offline) the card keeps showing what it had,
- * as in Figma "Dashboard / Offline".
- */
-function toView<T>(query: UseQueryResult<T>, forced: ForcedView, empty: T): CardView<T> {
-  if (forced === 'loading') return { kind: 'loading' }
-  if (forced === 'error') return { kind: 'error' }
-  if (forced === 'empty') return { kind: 'ready', data: empty }
-  if (query.data !== undefined) return { kind: 'ready', data: query.data }
-  return query.isError ? { kind: 'error' } : { kind: 'loading' }
 }
 
 /** The four independent reads behind the Receptionist dashboard. */

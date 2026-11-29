@@ -76,7 +76,7 @@ Keep a dev-only page `/dev/components` that renders every component and variant.
 ## Demo mode (for the graduation presentation)
 Enabled when `?demo=1` is in the URL or in dev mode. Implements the Figma prototype guide:
 - Loading, saving, uploading, AI processing and exporting advance automatically after 1.5–3 s.
-- Keyboard state keys on the main screen of each page: **L** Loading · **E** Error/validation · **O** Offline · **0** Empty · **F** Failure during save/upload/export · **D** Duplicate · **T** File too large · **A** Overdue alert · **Q** Patient already in queue · **N / U / M** notifications panel / account menu / log-out confirmation.
+- Keyboard state keys on the main screen of each page: **L** Loading · **E** Error/validation · **O** Offline · **0** Empty · **F** Failure during save/upload/export · **D** Duplicate · **T** File too large · **A** Overdue alert · **Q** Patient already in queue · **R** Fairness rule applied (priority queue) · **N / U / M** notifications panel / account menu / log-out confirmation.
 - A small floating "Demo" panel (bottom-right, dev/demo only) to switch role and force a state with the mouse.
 - Never active in a normal production build.
 

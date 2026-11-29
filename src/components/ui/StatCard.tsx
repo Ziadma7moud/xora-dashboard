@@ -18,8 +18,9 @@ const tones: Record<
   critical: {
     border: 'border-error-200',
     circle: 'bg-error-50 text-error-400',
-    value: 'text-error-400',
-    chip: 'bg-error-50 text-error-400',
+    // Figma "Stat Card v4" Tone=Critical (2231:2392): value and chip text are error/500.
+    value: 'text-error-500',
+    chip: 'bg-error-50 text-error-500',
     icon: <TriangleAlert />,
   },
   attention: {

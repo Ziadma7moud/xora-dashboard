@@ -18,9 +18,25 @@ export function RowShell({ className, onClick, ...props }: ComponentProps<'div'>
 }
 
 /** Fixed-width cell; pass a Tailwind width such as `w-[230px]`. `flex-1` for the action cell. */
-export function Cell({ className, children }: { className?: string; children: ReactNode }) {
+export function Cell({
+  className,
+  shrink,
+  children,
+}: {
+  className?: string
+  /** Lets the column narrow below its Figma width on screens under 1440 (text truncates). */
+  shrink?: boolean
+  children: ReactNode
+}) {
   return (
-    <div role="cell" className={cn('flex min-w-0 shrink-0 items-start overflow-hidden', className)}>
+    <div
+      role="cell"
+      className={cn(
+        'flex min-w-0 items-start overflow-hidden',
+        shrink ? 'shrink' : 'shrink-0',
+        className,
+      )}
+    >
       {children}
     </div>
   )
@@ -59,11 +75,11 @@ export function CellText({
 }
 
 /** Stops row clicks when an inner action button is pressed. */
-export function ActionCell({ children }: { children: ReactNode }) {
+export function ActionCell({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <div
       role="cell"
-      className="flex min-w-0 flex-1 justify-end"
+      className={cn('flex min-w-0 flex-1 justify-end', className)}
       onClick={(e) => e.stopPropagation()}
     >
       {children}

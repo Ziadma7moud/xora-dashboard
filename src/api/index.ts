@@ -1,4 +1,5 @@
 export * from './auth'
+export * from './imaging'
 export { ApiError, isNetworkError } from './client'
 export * from './notifications'
 export * from './patients'

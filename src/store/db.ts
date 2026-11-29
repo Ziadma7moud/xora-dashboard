@@ -1,7 +1,14 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { seedAccounts, seedNotifications, seedPatients, seedStaff, seedVisits } from '@/mocks/seed'
-import type { AppNotification, Patient, Staff, Visit } from '@/types/models'
+import {
+  seedAccounts,
+  seedNotifications,
+  seedPatients,
+  seedStaff,
+  seedUploadAlerts,
+  seedVisits,
+} from '@/mocks/seed'
+import type { AppNotification, Patient, Staff, UploadAlert, Visit } from '@/types/models'
 
 type Account = (typeof seedAccounts)[number]
 
@@ -11,6 +18,8 @@ type DbData = {
   patients: Patient[]
   visits: Visit[]
   notifications: AppNotification[]
+  /** Radiology uploads that did not finish. */
+  uploadAlerts: UploadAlert[]
   /** Password-reset links that were sent: token -> account email. */
   resetTokens: Record<string, string>
 }
@@ -27,6 +36,7 @@ const initialData = (): DbData => ({
   patients: seedPatients,
   visits: seedVisits,
   notifications: seedNotifications,
+  uploadAlerts: seedUploadAlerts,
   resetTokens: {},
 })
 
@@ -39,7 +49,7 @@ export const useDb = create<DbState>()(
       reset: () => set(initialData()),
     }),
     // Bump `version` whenever the seed shape changes: older saved data is replaced by the new seed.
-    { name: 'xora-db', version: 5, migrate: () => initialData() as DbState },
+    { name: 'xora-db', version: 6, migrate: () => initialData() as DbState },
   ),
 )
 

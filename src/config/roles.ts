@@ -23,6 +23,7 @@ export const roles: Record<Role, RoleConfig> = {
     basePath: '/radiology',
     label: 'Radiology Technician',
     searchPlaceholder: 'Search requests, patients or visit ID',
+    searchPath: '/radiology/requests',
   },
   doctor: { basePath: '/doctor', label: 'Doctor', searchPlaceholder: 'Search cases or patients' },
   admin: {

@@ -94,11 +94,25 @@ export type Visit = {
   exam?: string
   /** Views requested, e.g. "AP + Lateral · Left". */
   views?: string
+  /** Doctor who requested the imaging and receives the case ("Requested by Dr. Karim Adel"). */
   assignedDoctorId?: string
+  /** When the X-rays were uploaded (Radiology "uploaded 10:38"); AI analysis starts then. */
+  uploadedAt?: string
   /** When the doctor opened the case — stops the waiting timer ("Seen after 01:40"). */
   reviewStartedAt?: string
   /** When the doctor completed the case. */
   completedAt?: string
+}
+
+/**
+ * An X-ray upload that did not finish (Radiology dashboard "Upload alerts":
+ * "chest_pa.jpg for Nour Hassan was not saved."). Removed when retried or dismissed.
+ */
+export type UploadAlert = {
+  id: string
+  visitId: string
+  fileName: string
+  createdAt: string
 }
 
 /** Right-hand "Notification details" card on the Notifications page. */

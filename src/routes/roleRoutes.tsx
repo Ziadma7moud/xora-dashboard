@@ -2,6 +2,8 @@ import type { ReactNode } from 'react'
 import { Navigate, type RouteObject } from 'react-router'
 import { navigation } from '@/config/navigation'
 import { roles } from '@/config/roles'
+import { RadiologyDashboardPage } from '@/features/radiology/dashboard/RadiologyDashboardPage'
+import { ImagingRequestsPage } from '@/features/radiology/requests/ImagingRequestsPage'
 import { ReceptionDashboardPage } from '@/features/reception/dashboard/ReceptionDashboardPage'
 import { PatientDetailsPage } from '@/features/reception/patients/details/PatientDetailsPage'
 import { EditPatientPage } from '@/features/reception/patients/edit/EditPatientPage'
@@ -23,6 +25,7 @@ import { RequireRole } from './guards'
 /** Built role dashboards; the others keep a placeholder until their Figma page is built. */
 const dashboards: Partial<Record<Role, ReactNode>> = {
   receptionist: <ReceptionDashboardPage />,
+  radiology: <RadiologyDashboardPage />,
 }
 
 /** Built pages per role. They replace the nav placeholder with the same path. */
@@ -48,6 +51,25 @@ const rolePages: Partial<Record<Role, RouteObject[]>> = {
       path: 'visits/:visitId',
       element: <VisitDetailsPage />,
       handle: { breadcrumb: ['Emergency Visits', 'Visit details'] } satisfies RouteHandle,
+    },
+  ],
+  radiology: [
+    { path: 'requests', element: <ImagingRequestsPage /> },
+    // Batches 2–4 (docs/radiology-plan.md): placeholders so links from the list and dashboard resolve.
+    {
+      path: 'requests/:visitId',
+      element: <PlaceholderPage title="Imaging Request Details" />,
+      handle: { breadcrumb: ['Imaging Requests', 'Request details'] } satisfies RouteHandle,
+    },
+    {
+      path: 'requests/:visitId/upload',
+      element: <PlaceholderPage title="X-ray Upload" />,
+      handle: { breadcrumb: ['Imaging Requests', 'X-ray upload'] } satisfies RouteHandle,
+    },
+    {
+      path: 'requests/:visitId/ai',
+      element: <PlaceholderPage title="AI Analysis Status" />,
+      handle: { breadcrumb: ['Imaging Requests', 'AI analysis status'] } satisfies RouteHandle,
     },
   ],
 }

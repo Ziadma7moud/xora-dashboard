@@ -3,8 +3,8 @@ import { Link } from 'react-router'
 import { Button, EmptyState, SkeletonRow } from '@/components/ui'
 import { formatTime } from '@/lib/dates'
 import type { Patient } from '@/types/models'
-import { DashboardCard } from './DashboardCard'
-import type { CardView } from './useReceptionDashboard'
+import { DashboardCard } from '@/features/shared/dashboard/DashboardCard'
+import type { CardView } from '@/features/shared/dashboard/cardView'
 
 /** Same columns for header and rows: ID · name (grows) · time · record · action. */
 const columns =

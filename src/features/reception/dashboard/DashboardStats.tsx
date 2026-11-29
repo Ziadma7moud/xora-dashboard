@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import { StatCard, StatCardSkeleton, type StatTone } from '@/components/ui'
 import type { ReceptionStats } from '@/api'
-import type { CardView } from './useReceptionDashboard'
+import type { CardView } from '@/features/shared/dashboard/cardView'
 
 const cards: {
   key: keyof ReceptionStats

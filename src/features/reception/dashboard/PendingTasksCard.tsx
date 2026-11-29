@@ -2,8 +2,8 @@ import { CircleAlert } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import { Button, SkeletonRow } from '@/components/ui'
 import type { PendingTask } from '@/api'
-import { DashboardCard } from './DashboardCard'
-import type { CardView } from './useReceptionDashboard'
+import { DashboardCard } from '@/features/shared/dashboard/DashboardCard'
+import type { CardView } from '@/features/shared/dashboard/cardView'
 
 /** "Pending tasks" — patient records with missing details (Figma 2425:22693). */
 export function PendingTasksCard({ view }: { view: CardView<PendingTask[]> }) {
