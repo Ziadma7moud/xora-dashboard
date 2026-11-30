@@ -42,6 +42,13 @@ function ownCase(visitId: string, doctor: User): VisitRow {
 const ofVisit = <T extends { visitId: string }>(rows: T[], visitId: string) =>
   rows.find((r) => r.visitId === visitId) ?? null
 
+/** True once the AI has answered for any of the visit's imaging requests. */
+function hasAiResult(visitId: string): boolean {
+  const d = db()
+  const ids = d.imagingRequests.filter((r) => r.visitId === visitId).map((r) => r.id)
+  return d.analyses.some((a) => ids.includes(a.imagingRequestId) && a.status === 'completed')
+}
+
 /** One diagnosis, report and prescription per visit: saving again replaces it. */
 function upsert<T extends { visitId: string }>(rows: T[], next: T): T[] {
   return [...rows.filter((r) => r.visitId !== next.visitId), next]
@@ -96,7 +103,9 @@ export const clinicalRoutes = [
   route('PUT', '/visits/{id}/diagnosis', ['doctor'], ({ params, body, user }) => {
     const input = body as DiagnosisInput
     if (!input.isDraft) {
-      requireFields(input, ['primaryDiagnosis', 'clinicalFindings', 'disposition', 'aiComparison'])
+      const required = ['primaryDiagnosis', 'clinicalFindings', 'disposition']
+      if (hasAiResult(params.id!)) required.push('aiComparison')
+      requireFields(input, required)
     }
     const visit = ownCase(params.id!, user!)
     const diagnosis: DiagnosisRow = {

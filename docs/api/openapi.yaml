@@ -2197,10 +2197,15 @@ components:
           nullable: true
           allOf:
             - $ref: '#/components/schemas/Priority'
-        status: { $ref: '#/components/schemas/VisitStatus' }
+          description: null until the AI result arrives
+          example: null
+        status:
+          allOf:
+            - $ref: '#/components/schemas/VisitStatus'
+          example: registered
         arrivalTime: { type: string, format: date-time }
-        dueAt: { type: string, format: date-time, nullable: true }
-        fairnessApplied: { type: boolean }
+        dueAt: { type: string, format: date-time, nullable: true, example: null }
+        fairnessApplied: { type: boolean, example: false }
         assignedDoctor: { type: string, nullable: true, example: null }
         position: { type: integer, example: 2 }
     QueueCounts:
@@ -2304,13 +2309,16 @@ components:
     DiagnosisInput:
       type: object
       required: [isDraft]
-      description: When isDraft is false, primaryDiagnosis, clinicalFindings, disposition and aiComparison are required.
+      description: When isDraft is false, primaryDiagnosis, clinicalFindings and disposition are required. aiComparison is required only if the visit went through imaging and has an AI result (visits.analysis is not null); a visit completed with no X-ray never requires it.
       properties:
         primaryDiagnosis: { $ref: '#/components/schemas/DiagnosisCode' }
         clinicalFindings: { type: string }
         severity: { $ref: '#/components/schemas/Severity' }
         disposition: { $ref: '#/components/schemas/Disposition' }
-        aiComparison: { $ref: '#/components/schemas/AiComparison' }
+        aiComparison:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/AiComparison'
         isDraft: { type: boolean }
     Diagnosis:
       allOf:

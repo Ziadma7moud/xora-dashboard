@@ -57,12 +57,12 @@ contract changes or does not have. The designer or the back-end team has to clos
 
 | # | Where | Needed by Figma | What the app does now |
 |---|-------|-----------------|-----------------------|
-| C6 | Patient Verification › Report mismatch (`4033:11758`, `4413:47645`), "Missing information" request | An endpoint to report a mismatch and pause the request. | Mock mode notifies Reception and the doctor; nothing is paused or stored. In `http` mode the dialog says it is not part of the API yet. |
+| C6 | Patient Verification › Report mismatch (`4033:11758`, `4413:47645`), "Missing information" request | An endpoint to report a mismatch and pause the request. | Mock mode notifies Reception and the doctor; nothing is paused or stored. In `http` mode the dialog says it is not part of the API yet. **Resolved:** the "Report mismatch" endpoint is out of scope. Mock-only is fine; no real endpoint is needed. |
 | C7 | Patient Verification | A wristband patient ID. `verify` takes date of birth, visit code and body part only; no "verified by". | The wristband is checked in the browser; the footer reads "Verified at 10:31". |
-| C8 | My Profile, Edit profile | Staff ID, shift, preferred language, password last changed, job title, editable email, "Last updated". | Staff ID, shift and last changed show "—". Language is fixed "English". Job title comes from the role. Email is read-only. "Last updated" is gone. |
-| C9 | Notification details | Priority, timer and detail fields; tag "urgent / normal". | Title, body, link button and time. Tag and filter chip follow the notification `type`. |
+| C8 | My Profile, Edit profile | Staff ID, shift, preferred language, password last changed, job title, editable email, "Last updated". | Staff ID, shift and last changed show "—". Language is fixed "English". Job title comes from the role. Email is read-only. "Last updated" is gone. **Resolved (Staff ID and shift only):** out of scope; keep showing "–". |
+| C9 | Notification details | Priority, timer and detail fields; tag "urgent / normal". | Title, body, link button and time. Tag and filter chip follow the notification `type`. **Resolved:** missing notification detail fields are not blocking; leave as is. |
 | C10 | Patient details | "Registered by". | The sentence ends after the time. |
-| C11 | Patient list | Filter chips, KPI cards, last visit. | Computed in the browser from `GET /patients`, `/visits` and `/patients/{id}/visits`: many requests on a large data set. Ask for `filter` and statistics. |
+| C11 | Patient list | Filter chips, KPI cards, last visit. | Computed in the browser from `GET /patients`, `/visits` and `/patients/{id}/visits`: many requests on a large data set. **Resolved:** client-side filters and stats are acceptable for now; optimize later if there is time. |
 | C12 | Emergency Visits, queue, dashboards | "Seen after" time, reason for visit in the queue panel, upload time. | Read from `GET /visits/{id}` per row that needs it. |
 | C13 | Imaging Request Details | Mismatch and upload alerts as their own records. | Upload alerts are unread `system` notifications linked to an imaging request. |
 | C14 | Phone numbers | Masked "01X XXXX XXXX". | The contract needs 11 digits; the seed uses made-up numbers. |
@@ -70,9 +70,9 @@ contract changes or does not have. The designer or the back-end team has to clos
 
 ### Contract points to confirm
 
-- The `/queue` example gives a `registered` visit the priority `critical`, against the rule that no priority exists before the AI.
-- The login example has no user object, so Prism answers every login with role `admin`.
-- `DiagnosisInput` requires `aiComparison` even for a case with no X-ray.
+- The `/queue` example gives a `registered` visit the priority `critical`, against the rule that no priority exists before the AI. **Resolved:** the `QueueItem` examples now show `priority: null`, `status: registered`, `dueAt: null`, `fairnessApplied: false`. Prism still answers `priority: critical`: it ignores the `null` example on this field.
+- The login example has no user object, so Prism answers every login with role `admin`. **Resolved:** cosmetic in the Prism demo only; ignore.
+- `DiagnosisInput` requires `aiComparison` even for a case with no X-ray. **Resolved:** `aiComparison` is nullable and required only when the visit has an AI result.
 - `priorityThresholds` (70 / 40) are marked "to confirm after testing the model".
 
 ## Open questions

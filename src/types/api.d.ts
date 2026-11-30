@@ -3759,12 +3759,21 @@ export interface components {
                 age?: number;
                 gender?: components["schemas"]["Gender"];
             };
+            /**
+             * @description null until the AI result arrives
+             * @example null
+             */
             priority?: components["schemas"]["Priority"] | null;
+            /** @example registered */
             status?: components["schemas"]["VisitStatus"];
             /** Format: date-time */
             arrivalTime?: string;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @example null
+             */
             dueAt?: string | null;
+            /** @example false */
             fairnessApplied?: boolean;
             /** @example null */
             assignedDoctor?: string | null;
@@ -3884,13 +3893,13 @@ export interface components {
             /** @example Distal radius fracture */
             label?: string;
         };
-        /** @description When isDraft is false, primaryDiagnosis, clinicalFindings, disposition and aiComparison are required. */
+        /** @description When isDraft is false, primaryDiagnosis, clinicalFindings and disposition are required. aiComparison is required only if the visit went through imaging and has an AI result (visits.analysis is not null); a visit completed with no X-ray never requires it. */
         DiagnosisInput: {
             primaryDiagnosis?: components["schemas"]["DiagnosisCode"];
             clinicalFindings?: string;
             severity?: components["schemas"]["Severity"];
             disposition?: components["schemas"]["Disposition"];
-            aiComparison?: components["schemas"]["AiComparison"];
+            aiComparison?: components["schemas"]["AiComparison"] | null;
             isDraft: boolean;
         };
         Diagnosis: components["schemas"]["DiagnosisInput"] & {
