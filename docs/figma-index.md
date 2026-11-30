@@ -168,12 +168,12 @@ Use the node IDs below directly with the Figma MCP tools (get_design_context / g
 ### Imaging Requests
 - Default — `4032:10040`
 - Search results — `4032:10401`
-- Filtered: Critical — `4032:10538`
 - No results — `4032:10700`
 - Empty (no requests) — `4032:10821`
 - Loading — `4032:10940`
 - Could not load — `4032:11094`
 - Offline — `4032:11215`
+- Filtered: AI failed — `4484:58148` (the only filter; sort by waiting time)
 
 ### Imaging Request Details
 - Default — `4033:11088`
@@ -236,6 +236,7 @@ Use the node IDs below directly with the Figma MCP tools (get_design_context / g
 - Discard AP replacement (confirm) — `4319:47850`
 - Discard Lateral replacement (confirm) — `4319:48069`
 - AP replacement duplicate (current AP kept) — `4413:46362`
+- Single view (PA) — `4546:59657`
 
 ### AI Analysis Status
 - Processing — `4035:12781`
@@ -291,6 +292,13 @@ Use the node IDs below directly with the Figma MCP tools (get_design_context / g
 
 ### Log out
 - Confirm — `4036:20078`
+
+### Deprecated — DO NOT BUILD
+In the Figma "Deprecated — do not build" section. Priority filters were removed because no priority exists before the AI result.
+- DO NOT BUILD · Imaging Requests / Filtered: Critical — `4032:10538`
+- DO NOT BUILD · Imaging Requests / Filtered: Urgent — `4484:57578`
+- DO NOT BUILD · Imaging Requests / Filtered: Normal — `4484:57863`
+- DO NOT BUILD · Notifications / Filtered: Critical — `4484:55915`
 
 ## Doctor
 
@@ -419,6 +427,18 @@ Use the node IDs below directly with the Figma MCP tools (get_design_context / g
 
 ### Log out
 - Confirm — `4044:24432`
+
+### Before X-ray flow
+New frames. They belong to the Doctor/Admin teammate, not to this front-end's Radiology build.
+- Case Details / Before X-ray · Overview — `4539:58532`
+- Case Details / Before X-ray · X-ray & AI (no X-ray yet) — `4540:58641`
+- Request X-ray / Default — `4541:58716`
+- Request X-ray / Validation errors — `4541:59014`
+- Request X-ray / Filled (ready to submit) — `4541:59223`
+- Case Details / X-ray requested (success) — `4542:59081`
+- Diagnosis / No X-ray (no AI priority) — `4542:59316`
+- Case Completion / Review (no X-ray) — `4542:59476`
+- Case Completion / Completed (no X-ray) — `4542:59598`
 
 ## Admin
 
