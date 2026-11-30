@@ -1,24 +1,22 @@
 import { useNavigate } from 'react-router'
-import { Button, InfoField, PriorityBadge, WaitingTimer } from '@/components/ui'
+import { Button } from '@/components/ui'
+import { notificationAction } from '@/config/notifications'
 import { formatDayTimeInline } from '@/lib/dates'
+import type { Role } from '@/types/domain'
 import type { AppNotification } from '@/types/models'
 
 type Props = {
+  role: Role
   notification: AppNotification
   marking: boolean
   onMarkRead: () => void
 }
 
 /** Right-hand "Notification details" card (Figma 4025:7388). */
-export function NotificationDetailsCard({ notification: n, marking, onMarkRead }: Props) {
+export function NotificationDetailsCard({ role, notification: n, marking, onMarkRead }: Props) {
   const navigate = useNavigate()
-  const details = n.details
-  const action = details?.action
+  const action = notificationAction(n.link, role)
   const open = action ? () => navigate(action.to) : undefined
-  // Info fields are drawn two per row.
-  const rows = []
-  for (let i = 0; i < (details?.fields.length ?? 0); i += 2)
-    rows.push(details!.fields.slice(i, i + 2))
 
   return (
     <section
@@ -37,30 +35,7 @@ export function NotificationDetailsCard({ notification: n, marking, onMarkRead }
       ) : (
         <h2 className="text-20-semibold text-gray-800">{n.title}</h2>
       )}
-      <p className="max-w-[300px] text-14-regular text-gray-600">
-        {details?.description ?? n.message}
-      </p>
-
-      {(details?.priority || details?.timer) && (
-        <div className="flex items-start gap-2">
-          {details.priority && <PriorityBadge level={details.priority} />}
-          {details.timer && (
-            <WaitingTimer state={details.timer.state} label={details.timer.label} />
-          )}
-        </div>
-      )}
-
-      {rows.length > 0 && (
-        <div className="flex flex-col gap-4">
-          {rows.map((row) => (
-            <div key={row[0]!.label} className="flex gap-6">
-              {row.map((f) => (
-                <InfoField key={f.label} label={f.label} value={f.value} />
-              ))}
-            </div>
-          ))}
-        </div>
-      )}
+      <p className="max-w-[300px] text-14-regular text-gray-600">{n.body}</p>
 
       <div className="flex w-full flex-col gap-2">
         {action && (

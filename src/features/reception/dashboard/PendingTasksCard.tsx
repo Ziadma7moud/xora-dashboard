@@ -35,12 +35,12 @@ export function PendingTasksCard({ view }: { view: CardView<PendingTask[]> }) {
                 <CircleAlert className="size-4" aria-hidden />
               </span>
               <div className="flex min-w-0 flex-1 flex-col gap-px">
-                <p className="truncate text-14-semibold text-gray-800">{patient.name}</p>
+                <p className="truncate text-14-semibold text-gray-800">{patient.fullName}</p>
                 <p className="truncate text-12-regular text-gray-500">{missing} is missing</p>
               </div>
               <Button
                 variant="text"
-                aria-label={`Complete ${patient.name}'s record`}
+                aria-label={`Complete ${patient.fullName}'s record`}
                 onClick={() => navigate(`/reception/patients/${patient.id}`)}
               >
                 Complete

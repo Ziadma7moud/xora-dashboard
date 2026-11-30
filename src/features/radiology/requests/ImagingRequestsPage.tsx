@@ -10,17 +10,11 @@ import { FILTERS, useImagingRequests, type ForcedView } from './useImagingReques
 
 const CHIP_LABEL: Record<ImagingFilter, string> = {
   all: 'All',
-  critical: 'Critical',
-  urgent: 'Urgent',
-  normal: 'Normal',
   'ai-failed': 'AI failed',
 }
 
-/** Card header text for a chip other than All ("Filter: Critical priority"). */
+/** Card header text for a chip other than All ("Filter: AI failed"). */
 const FILTER_LABEL: Record<Exclude<ImagingFilter, 'all'>, string> = {
-  critical: 'Critical priority',
-  urgent: 'Urgent priority',
-  normal: 'Normal priority',
   'ai-failed': 'AI failed',
 }
 
@@ -28,8 +22,7 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 
 /**
  * Radiology Technician › Imaging Requests (`/radiology/requests`).
- * Figma: Default 4032:10040, Search results 4032:10401, Filtered: Critical 4032:10538,
- * No results 4032:10700, Empty 4032:10821, Loading 4032:10940, Could not load 4032:11094,
+ * Figma: Default 4032:10040, Search results 4032:10401, No results 4032:10700, Empty 4032:10821, Loading 4032:10940, Could not load 4032:11094,
  * Offline 4032:11215. Demo keys: L loading · E error · 0 empty · O offline · F next request fails.
  */
 export function ImagingRequestsPage() {
@@ -63,7 +56,7 @@ export function ImagingRequestsPage() {
     view.kind === 'ready' ? view.data.counts : view.kind === 'loading' ? view.counts : undefined
   const updated = list.updatedAt ? formatTime(new Date(list.updatedAt).toISOString()) : null
 
-  let caption = 'Sorted by priority, then waiting time'
+  let caption = 'Sorted by waiting time'
   let total: string | null = null
   if (view.kind === 'loading') {
     caption = 'Loading requests...'

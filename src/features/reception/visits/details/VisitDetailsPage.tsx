@@ -5,6 +5,7 @@ import { getVisit, queryKeys } from '@/api'
 import { Alert, Button, EmptyState } from '@/components/ui'
 import { useDemoStore } from '@/demo/demoStore'
 import { useDemoKeys } from '@/demo/useDemoKeys'
+import { formatPhone } from '@/lib/patientRecord'
 import { CardSkeleton, HeaderSkeleton } from '../../patients/details/DetailCard'
 import { DetailLine, PatientIdentity, VisitCard } from '../shared/VisitCards'
 import { shortDate } from '../shared/visitText'
@@ -75,10 +76,10 @@ export function VisitDetailsPage() {
           >
             <PatientIdentity patient={patient} />
             <DetailLine label="Phone" labelWidth={SIDE_LABEL}>
-              {patient.phone || '—'}
+              {formatPhone(patient.phone) || '—'}
             </DetailLine>
             <DetailLine label="Registered" labelWidth={SIDE_LABEL}>
-              {shortDate(patient.registeredAt)}
+              {shortDate(patient.createdAt)}
             </DetailLine>
           </VisitCard>
           {!noteDismissed && (

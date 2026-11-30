@@ -21,11 +21,10 @@ const normalize = (id: string) => id.replace(/\s+/g, '').toUpperCase()
 
 type VerificationState = { phase: VerificationPhase; scanned: string; checks: boolean[] }
 
+/** A reported mismatch is not stored: the API has no field for it yet. */
 function initialState(request: ImagingRequestDetails): VerificationState {
-  if (request.verification)
-    return { phase: 'verified', scanned: request.patient.id, checks: all(true) }
-  if (request.identityMismatch)
-    return { phase: 'reported', scanned: request.identityMismatch.scannedId, checks: all(false) }
+  if (request.verifiedAt)
+    return { phase: 'verified', scanned: request.patient.patientCode, checks: all(true) }
   return { phase: 'idle', scanned: '', checks: all(false) }
 }
 
@@ -37,7 +36,7 @@ export function usePatientVerification(request: ImagingRequestDetails) {
   const queryClient = useQueryClient()
   const [state, setState] = useState<VerificationState>(() => initialState(request))
   const [confirmOpen, setConfirmOpen] = useState(false)
-  const expected = request.patient.id
+  const expected = request.patient.patientCode
   const matches = normalize(state.scanned) === normalize(expected)
 
   const saved = (details: ImagingRequestDetails) => {
@@ -47,7 +46,7 @@ export function usePatientVerification(request: ImagingRequestDetails) {
   }
 
   const confirm = useMutation({
-    mutationFn: () => confirmPatientIdentity(request.id, normalize(state.scanned)),
+    mutationFn: () => confirmPatientIdentity(request),
     onSuccess: (details) => {
       saved(details)
       setState({ phase: 'verified', scanned: expected, checks: all(true) })
@@ -55,9 +54,8 @@ export function usePatientVerification(request: ImagingRequestDetails) {
   })
 
   const report = useMutation({
-    mutationFn: () => reportIdentityMismatch(request.id, state.scanned.trim()),
-    onSuccess: (details) => {
-      saved(details)
+    mutationFn: () => reportIdentityMismatch(request.id),
+    onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['notifications'] })
       setConfirmOpen(false)
       setState((s) => ({ ...s, phase: 'reported' }))

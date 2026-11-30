@@ -1,10 +1,13 @@
 import { Fragment } from 'react'
 import { NotificationItem } from '@/components/ui'
+import { notificationLook } from '@/config/notifications'
 import { dayLabel } from '@/lib/dates'
 import { timeAgo } from '@/lib/timeAgo'
+import type { Role } from '@/types/domain'
 import type { AppNotification } from '@/types/models'
 
 type Props = {
+  role: Role
   items: AppNotification[]
   /** Unread count shown on the first group header ("3 unread"). */
   unread: number
@@ -14,7 +17,7 @@ type Props = {
 }
 
 /** "Notification list" card: items grouped by day (Figma 4025:7241). */
-export function NotificationList({ items, unread, selectedId, onSelect, onMarkRead }: Props) {
+export function NotificationList({ role, items, unread, selectedId, onSelect, onMarkRead }: Props) {
   const groups: { label: string; items: AppNotification[] }[] = []
   for (const n of items) {
     const label = dayLabel(n.createdAt)
@@ -34,10 +37,9 @@ export function NotificationList({ items, unread, selectedId, onSelect, onMarkRe
           {group.items.map((n) => (
             <NotificationItem
               key={n.id}
-              kind={n.kind}
-              tag={n.tag}
+              {...notificationLook(n.type, role)}
               title={n.title}
-              message={n.message}
+              message={n.body}
               time={timeAgo(n.createdAt)}
               read={n.read}
               selected={n.id === selectedId}

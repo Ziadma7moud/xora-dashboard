@@ -4,10 +4,10 @@ import { getQueue, queryKeys, type PriorityQueue, type QueueEntry } from '@/api'
 import { QUEUE_REFRESH_MS } from '@/config/queue'
 import { useNow } from '@/hooks/useNow'
 import { useOnlineStatus } from '@/hooks/useOnlineStatus'
-import type { Priority } from '@/types/domain'
-import { visitTimer } from '../visits/shared/visitText'
+import { visitTimer } from '@/lib/visit'
+import type { QueueFilter } from '@/types/models'
 
-export type QueueFilter = 'all' | 'ready' | 'awaiting' | Priority
+export type { QueueFilter }
 
 export const FILTERS: { value: QueueFilter; label: string }[] = [
   { value: 'all', label: 'All' },
@@ -27,18 +27,18 @@ export type QueueView =
   | { kind: 'error' }
   | { kind: 'ready'; data: PriorityQueue }
 
-const EMPTY: PriorityQueue = { ready: [], awaiting: [], fairnessApplied: false }
-
-export function countFor(queue: PriorityQueue, filter: QueueFilter): number {
-  if (filter === 'all') return queue.ready.length + queue.awaiting.length
-  if (filter === 'ready') return queue.ready.length
-  if (filter === 'awaiting') return queue.awaiting.length
-  return queue.ready.filter((v) => v.priority === filter).length
+const EMPTY: PriorityQueue = {
+  ready: [],
+  awaiting: [],
+  counts: { all: 0, ready: 0, awaiting: 0, critical: 0, urgent: 0, normal: 0 },
+  fairnessApplied: false,
 }
+
+export const countFor = (queue: PriorityQueue, filter: QueueFilter) => queue.counts[filter]
 
 /** Ready entries shown under the filter (positions stay those of the full queue). */
 export function visibleReady(queue: PriorityQueue, filter: QueueFilter) {
-  const rows = queue.ready.map((visit, i) => ({ visit, position: i + 1 }))
+  const rows = queue.ready.map((visit) => ({ visit, position: visit.position }))
   if (filter === 'all' || filter === 'ready') return rows
   if (filter === 'awaiting') return []
   return rows.filter(({ visit }) => visit.priority === filter)
@@ -76,12 +76,12 @@ export function usePriorityQueue(forced: ForcedQueueView) {
 
   // Timers stop at the time of the last data received while offline.
   const now = online || !query.dataUpdatedAt ? liveNow : query.dataUpdatedAt
-  const timerOf = (visit: QueueEntry) => visitTimer(visit, now)!
+  const timerOf = (visit: QueueEntry) => visitTimer(visit, now)
 
   const data = view.kind === 'ready' ? view.data : null
-  const overdue = data?.ready.filter((v) => timerOf(v).state === 'overdue') ?? []
+  const overdue = data?.ready.filter((v) => timerOf(v)?.state === 'overdue') ?? []
   const selected =
-    (data && [...data.ready, ...data.awaiting].find((v) => v.id === selectedId)) || null
+    (data && [...data.ready, ...data.awaiting].find((v) => v.visitId === selectedId)) || null
 
   const update = (next: { filter?: QueueFilter; visit?: string | null }) =>
     setParams(
@@ -110,8 +110,8 @@ export function usePriorityQueue(forced: ForcedQueueView) {
     /** Show a visit even if the current filter hides it. */
     reveal: (visit: QueueEntry) =>
       update({
-        visit: visit.id,
-        filter: visibleReady(data ?? EMPTY, filter).some((r) => r.visit.id === visit.id)
+        visit: visit.visitId,
+        filter: visibleReady(data ?? EMPTY, filter).some((r) => r.visit.visitId === visit.visitId)
           ? undefined
           : 'all',
       }),

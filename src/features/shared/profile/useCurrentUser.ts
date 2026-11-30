@@ -7,7 +7,7 @@ export function useCurrentUser() {
   const userId = useAuthStore((s) => s.session?.userId) ?? ''
   const query = useQuery({
     queryKey: queryKeys.me(userId),
-    queryFn: () => getCurrentUser(userId),
+    queryFn: getCurrentUser,
     enabled: !!userId,
   })
   return { userId, ...query }

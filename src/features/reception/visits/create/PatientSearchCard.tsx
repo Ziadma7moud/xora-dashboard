@@ -86,19 +86,19 @@ function Results({
       {results.data.rows.map((p) => (
         <li key={p.id} className="flex items-center gap-3 border-b border-gray-50 py-2.5">
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <p className="truncate text-14-semibold text-gray-800">{p.name}</p>
+            <p className="truncate text-14-semibold text-gray-800">{p.fullName}</p>
             <p className="truncate text-12-regular text-gray-500">{patientMeta(p)}</p>
           </div>
-          {p.inActiveQueue && (
+          {p.hasOpenVisit && (
             <span className="shrink-0 rounded-full bg-primary-50 px-2 py-0.5 text-12-medium text-primary-700">
               Has an open visit
             </span>
           )}
           <Button
-            variant={p.inActiveQueue ? 'neutral' : 'primary'}
-            disabled={p.inActiveQueue}
+            variant={p.hasOpenVisit ? 'neutral' : 'primary'}
+            disabled={p.hasOpenVisit}
             onClick={() => onSelect(p.id)}
-            aria-label={`Select ${p.name}`}
+            aria-label={`Select ${p.fullName}`}
           >
             Select
           </Button>

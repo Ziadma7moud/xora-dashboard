@@ -1,24 +1,18 @@
 import { Image } from 'lucide-react'
 import { Link } from 'react-router'
-import { Button, EmptyState, PendingTag, PriorityBadge, SkeletonRow } from '@/components/ui'
+import { Button, EmptyState, SkeletonRow } from '@/components/ui'
 import { TwoLine } from '@/components/ui/TableRowParts'
-import type { ImagingRequest } from '@/api'
 import type { CardView } from '@/features/shared/dashboard/cardView'
 import { DashboardCard } from '@/features/shared/dashboard/DashboardCard'
 import { useNow } from '@/hooks/useNow'
 import { cn } from '@/lib/cn'
-import {
-  examSummary,
-  isOverdue,
-  radiologyPaths,
-  requestPath,
-  waitingMinutes,
-} from '../shared/requestText'
+import type { ImagingRequest } from '@/types/models'
+import { examSummary, radiologyPaths, requestPath, waitingMinutes } from '../shared/requestText'
 
 const link = { label: 'View all', to: radiologyPaths.requests }
-const COLS = { patient: 'w-[170px]', exam: 'w-[150px]', priority: 'w-[100px]' }
+const COLS = { patient: 'w-[220px]', exam: 'w-[200px]' }
 
-/** "Pending requests" — X-rays still to take, in queue order (Figma 4030:9486). */
+/** "Pending requests" — X-rays still to take, longest waiting first (Figma 4030:9486). */
 export function PendingRequestsCard({
   view,
   onRetry,
@@ -84,9 +78,6 @@ function Body({ view, onRetry }: { view: CardView<ImagingRequest[]>; onRetry: ()
         <span role="columnheader" className={COLS.exam}>
           Exam
         </span>
-        <span role="columnheader" className={COLS.priority}>
-          Priority
-        </span>
         <span role="columnheader">Waiting</span>
       </div>
       {view.data.map((request) => (
@@ -105,26 +96,12 @@ function PendingRow({ request }: { request: ImagingRequest }) {
       className="flex items-center gap-3 border-b border-gray-50 py-3 pr-4 pl-3 hover:bg-primary-25"
     >
       <div role="cell" className={cn('min-w-0 shrink-0', COLS.patient)}>
-        <TwoLine primary={request.patient.name} secondary={request.id} />
+        <TwoLine primary={request.patient.fullName} secondary={request.visitCode} />
       </div>
       <p role="cell" className={cn('shrink-0 truncate text-14-regular text-gray-700', COLS.exam)}>
         {examSummary(request)}
       </p>
-      {/* min-w-fit: "Priority pending" is wider than the 100px column; it pushes the last column. */}
-      <div role="cell" className={cn('min-w-fit shrink-0', COLS.priority)}>
-        {request.priority ? (
-          <PriorityBadge level={request.priority} />
-        ) : (
-          <PendingTag className="h-7" />
-        )}
-      </div>
-      <p
-        role="cell"
-        className={cn(
-          'text-14-medium whitespace-nowrap',
-          isOverdue(request, now) ? 'text-error-500' : 'text-gray-600',
-        )}
-      >
+      <p role="cell" className="text-14-medium whitespace-nowrap text-gray-600">
         {waitingMinutes(request, now)} min
       </p>
     </Link>

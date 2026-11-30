@@ -3,6 +3,7 @@ import { Alert, Button, EmptyState, FilterChip, PageTitle, SkeletonRow } from '@
 import {
   NOTIFICATIONS_EMPTY_TITLE,
   NOTIFICATIONS_ERROR,
+  notificationLook,
   notificationsCopy,
 } from '@/config/notifications'
 import { useDemoStore } from '@/demo/demoStore'
@@ -16,8 +17,12 @@ import { useNotifications } from './useNotifications'
 type Filter = 'all' | 'unread' | NotificationCategory
 type ForcedView = 'loading' | 'error' | 'empty' | null
 
-const matches = (filter: Filter) => (n: AppNotification) =>
-  filter === 'all' ? true : filter === 'unread' ? !n.read : n.category === filter
+const matches = (filter: Filter, role: Role) => (n: AppNotification) =>
+  filter === 'all'
+    ? true
+    : filter === 'unread'
+      ? !n.read
+      : notificationLook(n.type, role).category === filter
 
 /**
  * Notifications page, shared by every role (Figma Default 4025:7134, Empty 4025:7390,
@@ -25,7 +30,7 @@ const matches = (filter: Filter) => (n: AppNotification) =>
  */
 export function NotificationsPage({ role }: { role: Role }) {
   const copy = notificationsCopy[role]
-  const { query, items: data, unread, markOne, markAll } = useNotifications(role)
+  const { query, items: data, unread, markOne, markAll } = useNotifications()
   const [filter, setFilter] = useState<Filter>('all')
   const [selectedId, setSelectedId] = useState<string>()
   const [forced, setForced] = useState<ForcedView>(null)
@@ -43,7 +48,7 @@ export function NotificationsPage({ role }: { role: Role }) {
   const failed = !loading && (forced === 'error' || query.isError)
   const items = forced === 'empty' ? [] : data
   const unreadCount = forced === 'empty' ? 0 : unread
-  const visible = items.filter(matches(filter))
+  const visible = items.filter(matches(filter, role))
   const selected = visible.find((n) => n.id === selectedId) ?? visible[0]
 
   const retry = () => {
@@ -94,7 +99,7 @@ export function NotificationsPage({ role }: { role: Role }) {
             selected={filter === chip.value}
             onClick={() => setFilter(chip.value)}
           >
-            {chip.label} ({items.filter(matches(chip.value)).length})
+            {chip.label} ({items.filter(matches(chip.value, role)).length})
           </FilterChip>
         ))}
       </div>
@@ -129,6 +134,7 @@ export function NotificationsPage({ role }: { role: Role }) {
       ) : (
         <div className="grid grid-cols-[minmax(0,720fr)_minmax(300px,348fr)] items-start gap-4">
           <NotificationList
+            role={role}
             items={visible}
             unread={unreadCount}
             selectedId={selected.id}
@@ -136,6 +142,7 @@ export function NotificationsPage({ role }: { role: Role }) {
             onMarkRead={(id) => markOne.mutate(id)}
           />
           <NotificationDetailsCard
+            role={role}
             notification={selected}
             marking={markOne.isPending && markOne.variables === selected.id}
             onMarkRead={() => markOne.mutate(selected.id)}

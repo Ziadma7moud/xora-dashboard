@@ -25,12 +25,12 @@ export function EditPatientPage() {
       <PageTitle
         compact
         title="Edit patient"
-        subtitle={`${patient.data ? `${patient.data.name} · ${patient.data.id}. ` : ''}Update personal and contact details. Fields marked * are required.`}
+        subtitle={`${patient.data ? `${patient.data.fullName} · ${patient.data.patientCode}. ` : ''}Update personal and contact details. Fields marked * are required.`}
       />
       {patient.data ? (
         <EditPatientForm
           // Re-mount with fresh defaults if the saved record changes underneath.
-          key={patient.data.updatedAt ?? patient.data.registeredAt}
+          key={patient.dataUpdatedAt}
           patient={patient.data}
           onSaved={() => setSaved(true)}
           onLeave={() => navigate(detailsPath)}

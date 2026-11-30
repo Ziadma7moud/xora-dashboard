@@ -38,7 +38,7 @@ Read CLAUDE.md. Build:
 1. AppShell: Sidebar + App Header + content area, exactly like frame 4039:15691 (Doctor dashboard). Check the Receptionist (2295:20700), Radiology (4030:9322) and Admin dashboards in docs/figma-index.md for each role's nav items, user name and title.
 2. Header overlays from "Prototype overlays" in the index: notifications panel, account menu, log-out confirmation (4059:32852, 4059:32942, 4059:33328). Click outside closes them.
 3. Mock auth with the 4 accounts in CLAUDE.md, a route guard per role, and redirect after login to each role's dashboard.
-4. The mock DB (Zustand, persisted) seeded with the patients, visits and staff names that appear in the Figma screens, plus the typed API layer in src/api with fake delay.
+4. The mock DB (Zustand, persisted) seeded with the patients, visits and staff names that appear in the Figma screens, plus the typed API layer in src/api with fake delay. Paths, field names, enums and envelopes follow docs/api/openapi.yaml.
 Commit.
 ```
 
@@ -72,31 +72,31 @@ Read CLAUDE.md. Build Receptionist › Patient list (all states) and Patient det
 Read CLAUDE.md. Build Receptionist › Register patient — every state in the index (validation, duplicate patient, cancel with unsaved changes, saving, save failed, registered). Commit.
 ```
 ```
-Read CLAUDE.md. Build Receptionist › Emergency visits, Create ER visit (the full multi-step flow with every state) and Visit details. Commit.
+Read CLAUDE.md. Build Receptionist › Emergency visits, Create ER visit (the full multi-step flow with every state) and Visit details. Confirming a visit puts the patient in the doctor queue (status registered, no priority badge); reception never sends a patient to radiology. Commit.
 ```
 ```
-Read CLAUDE.md. Build Receptionist › Priority queue with every state, including the Fairness rule applied state and Offline (last known data). Commit.
+Read CLAUDE.md and docs/api/openapi.yaml (GET /queue). Build Receptionist › Priority queue with every state, including the Fairness rule applied state (quota 3) and Offline (last known data). Visits without an AI result are listed under Awaiting priority with no priority badge. Commit.
 ```
 
 ## Phase 6 — Radiology Technician
 
 ```
-Read CLAUDE.md. Build Radiology › Dashboard and Imaging Requests (all states). Commit.
+Read CLAUDE.md. Build Radiology › Dashboard and Imaging Requests (all states). Requests come only from a doctor's X-ray order. No priority badge, column, filter or counter: lists sort by waiting time only. Commit.
 ```
 ```
-Read CLAUDE.md. Build Radiology › Imaging Request Details and Patient Verification (all states). Commit.
+Read CLAUDE.md. Build Radiology › Imaging Request Details and Patient Verification (all states). No priority badge: show the waiting time since the doctor ordered the X-ray. Commit.
 ```
 ```
-Read CLAUDE.md. Build Radiology › X-ray Upload. This page has many states for the AP and Lateral views (selected, uploading, failed, replaced, duplicate, unsupported type, too large, partial uploads). First list all X-ray Upload frames from docs/figma-index.md, group them into a state machine, show me the state machine, then build it. Commit.
+Read CLAUDE.md and the Imaging paths in docs/api/openapi.yaml. Build Radiology › X-ray Upload. This page has many states for the AP and Lateral views (selected, uploading, failed, replaced, duplicate, unsupported type, too large, partial uploads). Upload every view the doctor requested; the visit moves to ai_processing when the last one is saved. No priority badge. First list all X-ray Upload frames from docs/figma-index.md, group them into a state machine, show me the state machine, then build it. Commit.
 ```
 ```
-Read CLAUDE.md. Build Radiology › AI Analysis Status (all states incl. escalated to admin) and Imaging History (all filters and states). Commit.
+Read CLAUDE.md and docs/api/openapi.yaml. Build Radiology › AI Analysis Status (all states incl. escalated to admin) and Imaging History (all filters and states). The AI result sets priority and dueAt and sends the visit back to the doctor queue; radiology screens show no priority. Where a frame needs data or an action the API does not have, stop and ask. Commit.
 ```
 
 ## Phase 7 — Doctor
 
 ```
-Read CLAUDE.md. Build Doctor › Dashboard (all states) and Priority Queue + Patient Priority Details (all states). Commit.
+Read CLAUDE.md and docs/api/openapi.yaml. Build Doctor › Dashboard (all states) and Priority Queue + Patient Priority Details (all states). The queue also holds registered patients waiting for the first exam (no priority yet). The doctor takes a case, and orders an X-ray only if needed (POST /visits/{id}/imaging-requests). The doctor cannot change a priority. Commit.
 ```
 ```
 Read CLAUDE.md. Build Doctor › Assigned Cases (all filters and states) and Case Details (all tabs and states). Commit.
@@ -105,10 +105,10 @@ Read CLAUDE.md. Build Doctor › Assigned Cases (all filters and states) and Cas
 Read CLAUDE.md. Build Doctor › X-ray Review and AI Analysis Results (overlay on/off, processing, failed, escalated, low quality, image unavailable, new image requested, radiology notified). Commit.
 ```
 ```
-Read CLAUDE.md. Build Doctor › Diagnosis, Medical Report and Prescription (all states incl. AI comparison required and allergy conflict). Commit.
+Read CLAUDE.md and docs/api/openapi.yaml. Build Doctor › Diagnosis, Medical Report and Prescription (all states incl. AI comparison required and allergy conflict). A case without an X-ray goes straight to diagnosis after the first exam. Commit.
 ```
 ```
-Read CLAUDE.md. Build Doctor › Case Completion (review, missing step, confirm, completing, completed, failure) and make sure the completed case disappears from Assigned Cases / Dashboard / Queue like the "After completion" frames. Commit.
+Read CLAUDE.md. Build Doctor › Case Completion (review, missing step, confirm, completing, completed, failure) and make sure the completed case disappears from Assigned Cases / Dashboard / Queue like the "After completion" frames. The X-ray is optional: a case without one completes with no priority. Commit.
 ```
 
 ## Phase 8 — Admin
@@ -130,7 +130,7 @@ Read CLAUDE.md. Build Admin › System Activity, Reports & Statistics (use Recha
 
 ```
 Read CLAUDE.md. Implement Demo mode exactly as described in CLAUDE.md (auto-advance, keyboard state keys, floating demo panel, ?demo=1).
-Then run the full patient journey with the mock accounts: Receptionist creates a visit → Radiology uploads AP + Lateral → AI completes → Doctor reviews, diagnoses, writes report and prescription, completes the case → Admin sees it in System Activity. Fix anything that breaks. Commit.
+Then run the full patient journey with the mock accounts: Receptionist creates a visit (doctor queue, no priority) → Doctor does the first exam and orders an X-ray → Radiology verifies the patient and uploads AP + Lateral → AI sets priority and due time → Doctor takes the case, reviews, diagnoses, writes report and prescription, completes it → Admin sees it in System Activity. Also run the journey without an X-ray: the doctor diagnoses and completes with no priority. Fix anything that breaks. Commit.
 ```
 
 ## Phase 10 — Final visual QA

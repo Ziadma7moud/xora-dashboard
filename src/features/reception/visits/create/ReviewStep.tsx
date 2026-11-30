@@ -2,13 +2,14 @@ import { CircleCheckBig } from 'lucide-react'
 import { Button } from '@/components/ui'
 import { useNow } from '@/hooks/useNow'
 import { formatDayTime } from '@/lib/dates'
+import { formatPhone } from '@/lib/patientRecord'
 import type { Patient } from '@/types/models'
 import { DetailLine, VisitCard } from '../shared/VisitCards'
 
 const nextSteps = [
   'The visit is created and linked to this patient record.',
-  'The patient joins the queue as awaiting priority.',
-  'Priority and waiting time are set by the system after assessment.',
+  'The patient joins the doctor queue for a first exam.',
+  'If the doctor orders an X-ray, the system sets priority and waiting time after the AI analysis.',
 ]
 
 /** Step 3 — Review & confirm (2548:48244). */
@@ -35,9 +36,9 @@ export function ReviewStep({
             </Button>
           }
         >
-          <DetailLine label="Name">{patient.name}</DetailLine>
-          <DetailLine label="Patient file">{patient.id}</DetailLine>
-          <DetailLine label="Phone">{patient.phone || '—'}</DetailLine>
+          <DetailLine label="Name">{patient.fullName}</DetailLine>
+          <DetailLine label="Patient file">{patient.patientCode}</DetailLine>
+          <DetailLine label="Phone">{formatPhone(patient.phone) || '—'}</DetailLine>
         </VisitCard>
         <VisitCard
           title="Visit details"
@@ -50,7 +51,7 @@ export function ReviewStep({
           <DetailLine label="Reason for visit">{complaint}</DetailLine>
           <DetailLine label="Arrival time">{formatDayTime(new Date(now).toISOString())}</DetailLine>
           <DetailLine label="Queue status">
-            Awaiting imaging and analysis (priority set by the system)
+            Waiting for the first doctor exam (no priority yet)
           </DetailLine>
         </VisitCard>
       </div>

@@ -1,4 +1,4 @@
-import type { CaseStatus } from '@/types/domain'
+import type { BadgeStatus } from '@/types/domain'
 import { Button } from './Button'
 import { StatusBadge } from './StatusBadge'
 import { ActionCell, Cell, CellText, RowShell, TwoLine } from './TableRowParts'
@@ -11,7 +11,7 @@ type ImagingHistoryRowProps = {
   /** e.g. "Wrist X-ray · AP + Lateral" */
   exam: string
   file: string
-  status: CaseStatus
+  status: BadgeStatus
   onView?: () => void
   className?: string
 }

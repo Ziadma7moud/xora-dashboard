@@ -4,17 +4,14 @@ import {
   Avatar,
   Button,
   EmptyState,
-  PendingTag,
-  PriorityBadge,
   Stepper,
   WaitingTimer,
 } from '@/components/ui'
 import type { ImagingRequestDetails } from '@/api'
 import { CardSkeleton, HeaderSkeleton } from '@/features/reception/patients/details/DetailCard'
-import { visitTimer } from '@/features/reception/visits/shared/visitText'
 import { useNow } from '@/hooks/useNow'
 import { cn } from '@/lib/cn'
-import { ageOf } from '@/lib/patientRecord'
+import { GENDER_LABEL } from '@/lib/patientRecord'
 import { waitingMinutes } from '../shared/requestText'
 
 /** Section card on the request pages: gray/100 border, 24px padding, 18/semibold title. */
@@ -45,20 +42,13 @@ export function FieldRow({ children }: { children: ReactNode }) {
   return <div className="flex items-start gap-6 *:min-w-0 *:flex-1">{children}</div>
 }
 
-/**
- * Waiting Timer in the request header: "Waiting 18 min" while within the allowed wait; past it the
- * timer switches to the Overdue style and text. No priority yet → "Timer set by system".
- */
+/** "Waiting 18 min" since the X-ray was ordered. No due time exists before the AI result. */
 function RequestTimer({ request }: { request: ImagingRequestDetails }) {
   const now = useNow(30_000)
-  const timer = visitTimer(request, now)
-  if (!timer) return <PendingTag size="regular" type="timer" />
-  const label =
-    timer.state === 'overdue' ? timer.label : `Waiting ${waitingMinutes(request, now)} min`
-  return <WaitingTimer state={timer.state} label={label} />
+  return <WaitingTimer state="normal" label={`Waiting ${waitingMinutes(request, now)} min`} />
 }
 
-/** Patient header: avatar, name, "ER-2026-00418 · 35 years · Female", priority, timer, actions. */
+/** Patient header: avatar, name, "ER-2026-00418 · 35 years · Female", waiting time, actions. */
 export function RequestHeaderCard({
   request,
   actions,
@@ -70,20 +60,15 @@ export function RequestHeaderCard({
   return (
     <section className="flex items-center justify-between gap-4 rounded-xl border border-gray-100 bg-gray-25 px-6 py-4">
       <div className="flex min-w-0 items-center gap-4">
-        <Avatar name={patient.name} size="hero" />
+        <Avatar name={patient.fullName} size="hero" />
         <div className="flex min-w-0 flex-col gap-1.5">
-          <h1 className="truncate text-24-semibold text-gray-800">{patient.name}</h1>
+          <h1 className="truncate text-24-semibold text-gray-800">{patient.fullName}</h1>
           <div className="flex flex-wrap items-center gap-2">
             <p className="text-14-regular whitespace-nowrap text-gray-500">
-              {request.id} · {ageOf(patient.dateOfBirth)} years · {patient.sex}
+              {request.visitCode} · {patient.age} years · {GENDER_LABEL[patient.gender]}
             </p>
-            {request.priority ? (
-              <PriorityBadge level={request.priority} />
-            ) : (
-              <PendingTag size="regular" square />
-            )}
             <RequestTimer request={request} />
-            {request.verification && <AccountStatusBadge status="active" label="Verified" />}
+            {request.verifiedAt && <AccountStatusBadge status="active" label="Verified" />}
           </div>
         </div>
       </div>

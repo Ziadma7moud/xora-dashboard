@@ -1,7 +1,8 @@
 import { useNavigate } from 'react-router'
 import { Button, EmptyState, PendingTag, PriorityBadge, StatusBadge } from '@/components/ui'
 import { daysAgo, formatDate, formatDayTime } from '@/lib/dates'
-import type { Visit } from '@/types/models'
+import { visitBadge } from '@/lib/visit'
+import type { VisitSummary } from '@/types/models'
 
 const COLS = { visit: 'w-[200px]', priority: 'w-[130px]', status: 'w-[170px]', action: 'w-[90px]' }
 
@@ -9,7 +10,7 @@ const COLS = { visit: 'w-[200px]', priority: 'w-[130px]', status: 'w-[170px]', a
 const visitDate = (iso: string) => (daysAgo(iso) === 0 ? formatDayTime(iso) : formatDate(iso))
 
 /** Visit history tab: empty (2525:23656) or the visits table (2533:26662). */
-export function VisitHistoryTab({ visits }: { visits: Visit[] }) {
+export function VisitHistoryTab({ visits }: { visits: VisitSummary[] }) {
   const navigate = useNavigate()
 
   if (visits.length === 0) {
@@ -56,17 +57,24 @@ export function VisitHistoryTab({ visits }: { visits: Visit[] }) {
           className="flex items-center gap-3 border-b border-gray-50 px-6 py-4 last:border-b-0"
         >
           <div role="cell" className={`flex flex-col ${COLS.visit}`}>
-            <span className="text-14-semibold text-gray-800">{visit.id}</span>
-            <span className="text-12-regular text-gray-500">{visitDate(visit.arrivedAt)}</span>
+            <span className="text-14-semibold text-gray-800">{visit.visitCode}</span>
+            <span className="text-12-regular text-gray-500">{visitDate(visit.arrivalTime)}</span>
           </div>
           <span role="cell" className="min-w-0 flex-1 truncate text-14-regular text-gray-700">
-            {visit.complaint}
+            {visit.reasonForVisit}
           </span>
           <div role="cell" className={COLS.priority}>
-            {visit.priority ? <PriorityBadge level={visit.priority} /> : <PendingTag />}
+            {visit.priority ? (
+              <PriorityBadge level={visit.priority} />
+            ) : visit.status === 'completed' || visit.status === 'cancelled' ? (
+              // Closed without an X-ray: it never had a priority.
+              <span className="text-14-regular text-gray-500">—</span>
+            ) : (
+              <PendingTag />
+            )}
           </div>
           <div role="cell" className={COLS.status}>
-            <StatusBadge status={visit.status} />
+            <StatusBadge status={visitBadge(visit.status)} />
           </div>
           <div role="cell" className={`flex justify-end ${COLS.action}`}>
             <Button

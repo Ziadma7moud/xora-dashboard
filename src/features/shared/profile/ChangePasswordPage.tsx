@@ -52,7 +52,7 @@ export function ChangePasswordPage() {
 
   const mutation = useMutation({
     mutationFn: (v: FormValues) =>
-      changePassword(userId, { currentPassword: v.current, newPassword: v.next }),
+      changePassword({ currentPassword: v.current, newPassword: v.next }),
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: queryKeys.me(userId) }),
     onError: (error) => {
       if (error instanceof ApiError && error.message === WRONG_CURRENT_PASSWORD) {

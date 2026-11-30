@@ -43,7 +43,7 @@ const notifications: { kind: NotificationKind; title: string; message: string }[
 
 const sidebars: { role: Role; active: string }[] = [
   { role: 'receptionist', active: '/reception' },
-  { role: 'radiology', active: '/radiology/requests' },
+  { role: 'radiographer', active: '/radiology/requests' },
   { role: 'doctor', active: '/doctor' },
   { role: 'admin', active: '/admin/users' },
 ]

@@ -1,5 +1,5 @@
 import { Alert, Button, PatientCard } from '@/components/ui'
-import { ageOf } from '@/lib/patientRecord'
+import { formatPhone, GENDER_LABEL } from '@/lib/patientRecord'
 import type { Patient } from '@/types/models'
 
 /**
@@ -27,10 +27,10 @@ export function DuplicatePatientNotice({
       </Alert>
       <div className="mt-3 flex items-center gap-4">
         <PatientCard
-          name={patient.name}
-          patientId={patient.id}
-          ageSex={`${ageOf(patient.dateOfBirth)} years · ${patient.sex}`}
-          phone={patient.phone || undefined}
+          name={patient.fullName}
+          patientId={patient.patientCode}
+          ageSex={`${patient.age} years · ${GENDER_LABEL[patient.gender]}`}
+          phone={formatPhone(patient.phone) || undefined}
           onOpen={onOpen}
         />
         <Button variant="neutral" onClick={onOpen}>

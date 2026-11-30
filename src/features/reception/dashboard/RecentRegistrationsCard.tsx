@@ -2,7 +2,7 @@ import { CircleCheck, TriangleAlert, Users } from 'lucide-react'
 import { Link } from 'react-router'
 import { Button, EmptyState, SkeletonRow } from '@/components/ui'
 import { formatTime } from '@/lib/dates'
-import type { Patient } from '@/types/models'
+import type { PatientSummary } from '@/types/models'
 import { DashboardCard } from '@/features/shared/dashboard/DashboardCard'
 import type { CardView } from '@/features/shared/dashboard/cardView'
 
@@ -15,7 +15,7 @@ export function RecentRegistrationsCard({
   view,
   onRetry,
 }: {
-  view: CardView<Patient[]>
+  view: CardView<PatientSummary[]>
   onRetry: () => void
 }) {
   const showTable = view.kind === 'loading' || (view.kind === 'ready' && view.data.length > 0)
@@ -70,18 +70,18 @@ export function RecentRegistrationsCard({
   )
 }
 
-function RegistrationRow({ patient }: { patient: Patient }) {
-  const complete = patient.missing.length === 0
+function RegistrationRow({ patient }: { patient: PatientSummary }) {
+  const complete = !patient.isIncomplete
   return (
     <div role="row" className={`${columns} border-b border-gray-50 py-[5px]`}>
       <span role="cell" className="text-14-medium text-gray-700">
-        {patient.id}
+        {patient.patientCode}
       </span>
       <span role="cell" className="truncate text-14-semibold text-gray-800">
-        {patient.name}
+        {patient.fullName}
       </span>
       <span role="cell" className="text-14-regular text-gray-700">
-        {formatTime(patient.registeredAt)}
+        {formatTime(patient.createdAt)}
       </span>
       <span role="cell" className="flex">
         {complete ? (
@@ -99,7 +99,7 @@ function RegistrationRow({ patient }: { patient: Patient }) {
       <span role="cell">
         <Link
           to={`/reception/patients/${patient.id}`}
-          aria-label={`View details of ${patient.name}`}
+          aria-label={`View details of ${patient.fullName}`}
           className="flex h-7 w-[66px] items-center justify-center rounded-lg border border-gray-100 text-10-regular whitespace-nowrap text-primary-600 hover:bg-primary-25"
         >
           View Details

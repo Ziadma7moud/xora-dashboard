@@ -27,7 +27,7 @@ import { RequireRole } from './guards'
 /** Built role dashboards; the others keep a placeholder until their Figma page is built. */
 const dashboards: Partial<Record<Role, ReactNode>> = {
   receptionist: <ReceptionDashboardPage />,
-  radiology: <RadiologyDashboardPage />,
+  radiographer: <RadiologyDashboardPage />,
 }
 
 /** Built pages per role. They replace the nav placeholder with the same path. */
@@ -55,28 +55,34 @@ const rolePages: Partial<Record<Role, RouteObject[]>> = {
       handle: { breadcrumb: ['Emergency Visits', 'Visit details'] } satisfies RouteHandle,
     },
   ],
-  radiology: [
+  radiographer: [
     { path: 'requests', element: <ImagingRequestsPage /> },
     {
-      path: 'requests/:visitId',
+      path: 'requests/:requestId',
       element: <ImagingRequestDetailsPage />,
-      handle: { breadcrumb: (p) => ['Imaging Requests', p.visitId ?? ''] } satisfies RouteHandle,
+      handle: {
+        breadcrumb: (p, labels) => ['Imaging Requests', labels[p.requestId ?? ''] ?? '…'],
+      } satisfies RouteHandle,
     },
     {
-      path: 'requests/:visitId/verify',
+      path: 'requests/:requestId/verify',
       element: <PatientVerificationPage />,
       handle: {
-        breadcrumb: (p) => ['Imaging Requests', p.visitId ?? '', 'Verify patient'],
+        breadcrumb: (p, labels) => [
+          'Imaging Requests',
+          labels[p.requestId ?? ''] ?? '…',
+          'Verify patient',
+        ],
       } satisfies RouteHandle,
     },
     // Batches 3–4 (docs/radiology-plan.md): placeholders so links from the list and dashboard resolve.
     {
-      path: 'requests/:visitId/upload',
+      path: 'requests/:requestId/upload',
       element: <PlaceholderPage title="X-ray Upload" />,
       handle: { breadcrumb: ['Imaging Requests', 'X-ray upload'] } satisfies RouteHandle,
     },
     {
-      path: 'requests/:visitId/ai',
+      path: 'requests/:requestId/ai',
       element: <PlaceholderPage title="AI Analysis Status" />,
       handle: { breadcrumb: ['Imaging Requests', 'AI analysis status'] } satisfies RouteHandle,
     },

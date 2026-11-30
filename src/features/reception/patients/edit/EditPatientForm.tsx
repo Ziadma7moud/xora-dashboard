@@ -17,8 +17,8 @@ import {
 } from './editPatientSchema'
 
 const genderOptions = [
-  { value: 'Female', label: 'Female' },
-  { value: 'Male', label: 'Male' },
+  { value: 'female', label: 'Female' },
+  { value: 'male', label: 'Male' },
 ]
 
 type EditPatientFormProps = {
@@ -117,12 +117,12 @@ export function EditPatientForm({ patient, onSaved, onLeave }: EditPatientFormPr
               />
               <Controller
                 control={control}
-                name="sex"
+                name="gender"
                 render={({ field }) => (
                   <Select
                     label="Gender *"
                     options={genderOptions}
-                    error={errors.sex?.message}
+                    error={errors.gender?.message}
                     className="w-[240px] shrink-0"
                     {...field}
                   />

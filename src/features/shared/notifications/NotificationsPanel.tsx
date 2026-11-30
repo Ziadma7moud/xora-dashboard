@@ -3,6 +3,7 @@ import { Button, EmptyState, NotificationItem, SkeletonList, Tabs } from '@/comp
 import {
   NOTIFICATIONS_EMPTY_TITLE,
   NOTIFICATIONS_ERROR,
+  notificationLook,
   notificationsCopy,
 } from '@/config/notifications'
 import { cn } from '@/lib/cn'
@@ -25,7 +26,7 @@ const PANEL_ITEMS = 4
  */
 export function NotificationsPanel({ role, onViewAll, className }: NotificationsPanelProps) {
   const [tab, setTab] = useState<'all' | 'unread'>('all')
-  const { query, items, unread, markOne, markAll } = useNotifications(role)
+  const { query, items, unread, markOne, markAll } = useNotifications()
 
   const ready = query.isSuccess
   const visible = (tab === 'unread' ? items.filter((n) => !n.read) : items).slice(0, PANEL_ITEMS)
@@ -82,10 +83,9 @@ export function NotificationsPanel({ role, onViewAll, className }: Notifications
           visible.map((n) => (
             <NotificationItem
               key={n.id}
-              kind={n.kind}
-              tag={n.tag}
+              {...notificationLook(n.type, role)}
               title={n.title}
-              message={n.panelMessage ?? n.message}
+              message={n.body}
               time={timeAgo(n.createdAt)}
               read={n.read}
               onMarkRead={() => markOne.mutate(n.id)}

@@ -2,12 +2,13 @@ import { Activity } from 'lucide-react'
 import { Link, useNavigate } from 'react-router'
 import { Alert, Button, EmptyState, SkeletonRow, StatusBadge } from '@/components/ui'
 import { TwoLine } from '@/components/ui/TableRowParts'
-import type { ImagingRequest, UploadStatus } from '@/api'
+import type { RecentUpload, UploadStatus } from '@/api'
 import type { CardView } from '@/features/shared/dashboard/cardView'
 import { DashboardCard } from '@/features/shared/dashboard/DashboardCard'
 import { useNow } from '@/hooks/useNow'
 import { cn } from '@/lib/cn'
 import { formatTime } from '@/lib/dates'
+import { imagingBadge } from '@/lib/visit'
 import { radiologyPaths } from '../shared/requestText'
 
 const link = { label: 'History', to: radiologyPaths.history }
@@ -84,12 +85,13 @@ function Body({ view, onRetry, onDismissAlert }: Omit<Props, 'className'>) {
             <Alert
               key={alert.id}
               type="warning"
-              title="Upload interrupted"
+              title={alert.title}
               actionLabel="Retry"
-              onAction={() => navigate(radiologyPaths.upload(alert.visitId))}
+              // The link is "/imaging-requests/{id}".
+              onAction={() => navigate(radiologyPaths.upload(alert.link!.split('/')[2]!))}
               onDismiss={() => onDismissAlert(alert.id)}
             >
-              {alert.fileName} for {alert.patientName} was not saved.
+              {alert.body}
             </Alert>
           ))}
         </>
@@ -98,14 +100,14 @@ function Body({ view, onRetry, onDismissAlert }: Omit<Props, 'className'>) {
   )
 }
 
-function StatusRow({ request }: { request: ImagingRequest }) {
+function StatusRow({ request }: { request: RecentUpload }) {
   const now = useNow(30_000)
-  const uploaded = request.uploadedAt!
+  const uploaded = request.uploadedAt ?? request.requestedAt
   let caption = 'Retry or escalate'
-  if (request.status === 'ai-processing') {
+  if (request.status === 'uploaded') {
     const minutes = Math.max(1, Math.floor((now - Date.parse(uploaded)) / 60_000))
     caption = `Started ${minutes} min ago`
-  } else if (request.status === 'ai-completed') {
+  } else if (request.status === 'analyzed') {
     caption = 'Doctor notified'
   }
   return (
@@ -115,11 +117,11 @@ function StatusRow({ request }: { request: ImagingRequest }) {
         className="flex items-center justify-between gap-3 rounded-lg border border-gray-50 px-4 py-3 hover:bg-primary-25"
       >
         <TwoLine
-          primary={request.patient.name}
-          secondary={`${request.exam ?? 'X-ray'} · uploaded ${formatTime(uploaded)}`}
+          primary={request.patient.fullName}
+          secondary={`${request.exam} · uploaded ${formatTime(uploaded)}`}
         />
         <div className="flex shrink-0 flex-col items-end gap-1">
-          <StatusBadge status={request.status} />
+          <StatusBadge status={imagingBadge(request.status)} />
           <p className="text-12-regular whitespace-nowrap text-gray-500">{caption}</p>
         </div>
       </Link>

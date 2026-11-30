@@ -11,11 +11,11 @@ export type RequestsView =
   | { kind: 'error' }
   | { kind: 'ready'; data: ImagingRequestList }
 
-export const FILTERS: ImagingFilter[] = ['all', 'critical', 'urgent', 'normal', 'ai-failed']
+export const FILTERS: ImagingFilter[] = ['all', 'ai-failed']
 const SEARCH_DEBOUNCE_MS = 300
 const EMPTY: ImagingRequestList = {
   rows: [],
-  counts: { all: 0, critical: 0, urgent: 0, normal: 0, 'ai-failed': 0 },
+  counts: { all: 0, 'ai-failed': 0 },
 }
 
 function useDebounced<T>(value: T, ms: number): T {

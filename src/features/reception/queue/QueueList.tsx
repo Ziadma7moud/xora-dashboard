@@ -1,8 +1,9 @@
 import { Clock } from 'lucide-react'
 import { Button, EmptyState, PendingTag, QueueItem, SkeletonRow } from '@/components/ui'
-import type { PriorityQueue, QueueEntry, VisitWithPatient } from '@/api'
+import type { PriorityQueue, QueueEntry } from '@/api'
 import { STATUS_LABEL } from '@/config/statuses'
 import { cn } from '@/lib/cn'
+import { visitBadge } from '@/lib/visit'
 import { patientSummary } from './queueText'
 import { visibleReady, type PriorityQueueState, type QueueView } from './usePriorityQueue'
 
@@ -66,7 +67,7 @@ function QueueListBody({ view, queue }: { view: QueueView; queue: PriorityQueueS
           />
           <ol className="flex flex-col gap-3">
             {ready.map(({ visit, position }) => (
-              <li key={visit.id} id={`queue-${visit.id}`}>
+              <li key={visit.visitId} id={`queue-${visit.visitId}`}>
                 <ReadyRow visit={visit} position={position} queue={queue} />
               </li>
             ))}
@@ -78,15 +79,15 @@ function QueueListBody({ view, queue }: { view: QueueView; queue: PriorityQueueS
           <SectionHeader
             title="Awaiting priority"
             count={data.awaiting.length}
-            note="Waiting for imaging and analysis. Priority and the waiting timer are set by the system once these are complete."
+            note="Waiting for the first doctor exam, imaging or analysis. Priority and the waiting timer are set by the system once the analysis is complete."
           />
           <ul className="flex flex-col gap-3">
             {data.awaiting.map((visit) => (
-              <li key={visit.id}>
+              <li key={visit.visitId}>
                 <AwaitingRow
                   visit={visit}
-                  selected={queue.selected?.id === visit.id}
-                  onSelect={() => queue.select(visit.id)}
+                  selected={queue.selected?.visitId === visit.visitId}
+                  onSelect={() => queue.select(visit.visitId)}
                 />
               </li>
             ))}
@@ -121,7 +122,6 @@ function ReadyRow({
   queue: PriorityQueueState
 }) {
   // An overdue patient is still "Waiting" in the status badge; the timer says Overdue.
-  const status = visit.status === 'overdue' ? 'waiting' : visit.status
   return (
     <QueueItem
       plain
@@ -129,11 +129,11 @@ function ReadyRow({
       name={visit.patient.name}
       subtitle={patientSummary(visit)}
       priority={visit.priority!}
-      timer={queue.timerOf(visit)}
-      status={status}
-      fairness={visit.fairness}
-      selected={queue.selected?.id === visit.id}
-      onClick={() => queue.select(visit.id)}
+      timer={queue.timerOf(visit)!}
+      status={visitBadge(visit.status)}
+      fairness={visit.fairnessApplied}
+      selected={queue.selected?.visitId === visit.visitId}
+      onClick={() => queue.select(visit.visitId)}
     />
   )
 }
@@ -144,7 +144,7 @@ function AwaitingRow({
   selected,
   onSelect,
 }: {
-  visit: VisitWithPatient
+  visit: QueueEntry
   selected: boolean
   onSelect: () => void
 }) {
@@ -171,7 +171,7 @@ function AwaitingRow({
       <span className="ml-auto flex shrink-0 items-center gap-4">
         <PendingTag size="regular" square />
         <PendingTag size="regular" type="timer" />
-        <PendingTag size="regular" type="timer" label={STATUS_LABEL[visit.status]} />
+        <PendingTag size="regular" type="timer" label={STATUS_LABEL[visitBadge(visit.status)]} />
       </span>
     </button>
   )

@@ -4,7 +4,7 @@ import type { AccountStatus } from '@/types/domain'
 const statuses: Record<AccountStatus, { label: string; box: string; dot: string }> = {
   active: { label: 'Active', box: 'bg-green-50 text-green-600', dot: 'bg-green-500' },
   inactive: { label: 'Inactive', box: 'bg-gray-50 text-gray-500', dot: 'bg-gray-400' },
-  'pending-invite': {
+  invited: {
     label: 'Pending invite',
     box: 'bg-warning-50 text-warning-600',
     dot: 'bg-warning-400',

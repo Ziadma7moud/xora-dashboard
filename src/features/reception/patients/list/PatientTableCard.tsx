@@ -12,7 +12,7 @@ import {
 import type { PatientFilter, PatientListRow } from '@/api'
 import { cn } from '@/lib/cn'
 import { dayLabel } from '@/lib/dates'
-import { ageOf } from '@/lib/patientRecord'
+import { formatPhone, GENDER_LABEL } from '@/lib/patientRecord'
 import { PAGE_SIZE, type ListView } from './usePatientList'
 
 const chips: { value: PatientFilter; label: string }[] = [
@@ -198,12 +198,12 @@ function TableBody({
       {rows.map((p) => (
         <PatientTableRow
           key={p.id}
-          name={p.name}
-          patientId={p.id}
-          ageSex={`${ageOf(p.dateOfBirth)} · ${p.sex}`}
-          phone={p.phone || '—'}
+          name={p.fullName}
+          patientId={p.patientCode}
+          ageSex={`${p.age} · ${GENDER_LABEL[p.gender]}`}
+          phone={formatPhone(p.phone) || '—'}
           lastVisit={p.lastVisitAt ? dayLabel(p.lastVisitAt) : '—'}
-          recordComplete={p.missing.length === 0}
+          recordComplete={!p.isIncomplete}
           onView={() => onView(p.id)}
         />
       ))}

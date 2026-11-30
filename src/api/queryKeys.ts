@@ -1,4 +1,3 @@
-import type { Role } from '@/types/domain'
 import type { ImagingListParams } from './imaging'
 import type { PatientListParams } from './patients'
 import type { VisitListParams } from './visitList'
@@ -6,7 +5,7 @@ import type { VisitListParams } from './visitList'
 /** TanStack Query keys — one place so invalidation stays consistent. */
 export const queryKeys = {
   me: (userId: string) => ['me', userId] as const,
-  notifications: (role: Role) => ['notifications', role] as const,
+  notifications: (userId: string) => ['notifications', userId] as const,
   /** Everything patient-related shares the `patients` prefix, so a save can invalidate it all. */
   patients: {
     all: ['patients'] as const,
@@ -14,7 +13,6 @@ export const queryKeys = {
     stats: () => ['patients', 'stats'] as const,
     detail: (id: string) => ['patients', 'detail', id] as const,
     record: (id: string) => ['patients', 'record', id] as const,
-    medical: (id: string) => ['patients', 'medical', id] as const,
   },
   /** Everything visit-related shares the `visits` prefix, so creating a visit can invalidate it all. */
   visits: {

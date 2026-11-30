@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Avatar } from '@/components/ui'
 import { cn } from '@/lib/cn'
-import type { Patient } from '@/types/models'
+import type { PatientSummary } from '@/types/models'
 import { patientMeta } from './visitText'
 
 /**
@@ -61,12 +61,12 @@ export function DetailLine({
 }
 
 /** Avatar (44px) + name + "PT-004191 · 29 years · Female" — the side "Patient" cards. */
-export function PatientIdentity({ patient }: { patient: Patient }) {
+export function PatientIdentity({ patient }: { patient: PatientSummary }) {
   return (
     <div className="flex items-center gap-[14px]">
-      <Avatar name={patient.name} size="card" />
+      <Avatar name={patient.fullName} size="card" />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <p className="truncate text-16-semibold text-gray-800">{patient.name}</p>
+        <p className="truncate text-16-semibold text-gray-800">{patient.fullName}</p>
         <p className="truncate text-14-regular text-gray-500">{patientMeta(patient)}</p>
       </div>
     </div>

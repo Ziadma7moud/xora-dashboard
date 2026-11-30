@@ -55,8 +55,17 @@ Keep a dev-only page `/dev/components` that renders every component and variant.
 - Shared pages (Notifications, My Profile, Edit Profile, Change Password, Account menu, Log out) are identical across roles: build them once and reuse.
 - Route guard: each role can only open its own routes; unknown or unauthorized → redirect to its dashboard.
 
+## API contract
+- **`docs/api/openapi.yaml` is the source of truth** for every path, field name, enum, status code and response envelope (`{ success, data, meta }` / `{ success, error }`). The team agreed it. Where Figma and the contract disagree on data or flow, the contract wins; record the gap in `docs/figma-issues.md`.
+- Never rename a field or a path, and never add one, without changing the contract first (the team agrees on Discord). `docs/api/README.md` has the process; `docs/api/ai-service.yaml` is the internal AI service (back-end only).
+- After the contract changes, run `npm run api:types` (openapi-typescript writes `src/types/api.d.ts`; never edit it by hand). App types in `src/types/` derive from it.
+- Mode is set in `.env` (see `.env.example`): `VITE_API_MODE=mock` (default) or `http`. In `http` mode requests go to `VITE_API_URL` with `Authorization: Bearer <token>`; a 401 logs the user out.
+  - Prism mock: `npx @stoplight/prism-cli mock docs/api/openapi.yaml -p 4010` → `VITE_API_URL=http://localhost:4010`
+  - Real back-end: `VITE_API_URL=http://localhost:5000/api`
+
 ## Mock data & API layer
-- `src/api/` exposes typed functions (`getPatients`, `createVisit`, `uploadXray`, `getQueue`, …). Today they read/write the Zustand mock DB with a 600–1200 ms delay. Later they will call the Node API — keep the function signatures stable and put types in `src/types/`.
+- `src/api/` exposes typed functions (`getPatientList`, `createVisit`, `uploadXray`, `getQueue`, …). All of them go through `request()` in `src/api/client.ts`, so mock and http mode share the same code. Keep the function signatures stable and put types in `src/types/`.
+- In mock mode, `src/mocks/server/` answers the contract from the Zustand mock DB (`src/store/db.ts`) with a 600–1200 ms delay, the same status codes, envelopes and role checks. A new endpoint is mocked there with the contract's path. Bump the DB `version` when the seed shape changes.
 - Seed data must reuse the names, IDs and values shown in Figma (e.g. Dr. Karim Adel, Mona Said `ER-2026-00418`, Nour Hassan, Omar Khaled, Adel Ahmed, Youssef Ali, Karim Fouad). Visit IDs look like `ER-2026-00418`.
 - Mock accounts (password for all: `Xora@2026`):
   - `reception@xora.com` → Receptionist
@@ -65,13 +74,24 @@ Keep a dev-only page `/dev/components` that renders every component and variant.
   - `admin@xora.com` → Admin
   Take the other display names and job titles from each role's App Header in Figma.
 
+## Patient workflow (final)
+1. **Reception** registers the patient and opens a visit. Confirming the visit puts the patient in the **doctor queue** (status `registered`, no priority). Reception never sends a patient to radiology.
+2. **Doctor** does a first exam and, **only if needed**, orders the X-ray (`POST /visits/{id}/imaging-requests`, status `waiting_xray`).
+3. **Radiographer** verifies the patient and uploads every requested view (status `ai_processing`).
+4. **AI** sets `priority` and `dueAt` (status `waiting_doctor`).
+5. **Doctor** takes the case, reviews it, writes diagnosis, report and prescription, and completes it (`called` → `in_review` → `completed`).
+
+If no X-ray is needed, the doctor goes straight to diagnosis and completes the case **with no priority**.
+Hand-offs in the shared mock DB: visit created → doctor queue → X-ray ordered → Radiology Imaging Requests → upload → AI result, doctor notified → doctor queue → case completed → Admin System Activity.
+
 ## Domain rules the UI must respect
-- Priority levels: **Critical (red) · Urgent (yellow/orange) · Normal (green)**, plus "Awaiting priority" before AI runs.
-- Every waiting case has a max-wait timer by priority; when it passes, the case shows as **Overdue** (red, `Overdue +mm:ss`) and the doctor sees an overdue alert.
-- Fairness rule: after several critical cases in a row, the next slot goes to the longest-waiting case so nobody is starved (see frame "Priority queue / Fairness rule applied").
-- X-rays have two views: **AP** and **Lateral**. Upload, replacement, failure and duplicate rules are drawn in detail under Radiology › X-ray Upload — follow them exactly.
+- **No priority exists before the AI result**: no priority badge on any visit or imaging request until then ("Priority pending" / "Awaiting priority" only). Radiology lists have no priority at all and sort by waiting time only.
+- **Only the AI sets the priority**; the doctor cannot change it.
+- Priority levels: **Critical (red) · Urgent (yellow/orange) · Normal (green)**. AI suspicion ≥ 70 → critical (max wait 0 min) · ≥ 40 → urgent (15 min) · otherwise normal (30 min).
+- The timer counts down to `dueAt`; when it passes, the case shows as **Overdue** (red, `Overdue +mm:ss`) and the doctor sees an overdue alert.
+- Fairness rule: quota **3**. After 3 critical cases in a row, the next slot goes to the longest-waiting case so nobody is starved (see frame "Priority queue / Fairness rule applied").
+- X-rays: the doctor chooses the views (`AP`, `Lateral`, `PA`, `Oblique`); Figma draws **AP** and **Lateral**. Upload, replacement, failure and duplicate rules are drawn in detail under Radiology › X-ray Upload — follow them exactly.
 - AI results are **decision support only**; the doctor makes the final decision (keep that disclaimer text wherever Figma shows it).
-- End-to-end hand-offs (shared mock DB): Reception creates visit → "Imaging Pending" → Radiology Imaging Requests → upload → AI status "Dr. Karim Adel notified" → Doctor notification + queue → Doctor completes case → Admin System Activity.
 
 ## Demo mode (for the graduation presentation)
 Enabled when `?demo=1` is in the URL or in dev mode. Implements the Figma prototype guide:

@@ -1,20 +1,19 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
-  dismissUploadAlert,
   getPendingImaging,
   getRadiologyStats,
   getUploadStatus,
+  markNotificationRead,
   queryKeys,
-  type ImagingRequest,
   type RadiologyStats,
   type UploadStatus,
 } from '@/api'
 import { toView, type ForcedView } from '@/features/shared/dashboard/cardView'
+import type { ImagingRequest } from '@/types/models'
 
 const EMPTY_STATS: RadiologyStats = {
   pending: 0,
   oldestPendingAt: null,
-  criticalWaiting: 0,
   aiProcessing: 0,
   uploadedToday: 0,
 }
@@ -33,8 +32,12 @@ export function useRadiologyDashboard(forced: ForcedView) {
   const others = forced === 'error' ? null : forced
 
   const dismiss = useMutation({
-    mutationFn: dismissUploadAlert,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.uploads() }),
+    // An upload alert is a notification: closing it marks it as read.
+    mutationFn: markNotificationRead,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['notifications'] })
+      return queryClient.invalidateQueries({ queryKey: keys.uploads() })
+    },
   })
 
   return {

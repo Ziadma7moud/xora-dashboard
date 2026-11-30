@@ -4,9 +4,9 @@ Source: `docs/figma-index.md` › Radiology Technician. Shared pages (Notificati
 Edit Profile, Change Password, Account menu, Log out) are already built once for every role and
 are **not** part of this plan; they only need a visual check against the Radiology frames.
 
-Routes live under `/radiology/*`. All reads and writes go through `src/api` (TanStack Query) and
-the shared Zustand mock DB, so visits created at Reception appear here and every Radiology action
-is visible to the Doctor and Admin.
+Routes live under `/radiology/*`. All reads and writes go through `src/api` (TanStack Query),
+following `docs/api/openapi.yaml`. X-ray orders from the doctor appear here and every Radiology
+action is visible to the Doctor and Admin.
 
 The X-ray Upload page has 57 frames, so it gets a batch of its own. The other six pages are split
 into three batches of 2 pages each, in the order a request moves through the department.
@@ -40,8 +40,9 @@ report flow, so the work is close to batches 1 and 4.
 - Could not load — `4032:11094`
 - Offline — `4032:11215`
 
-Data: an imaging request is a visit with status `imaging-pending` (created by Reception) or one
-already in imaging / AI. Opening a request goes to Imaging Request Details (batch 2).
+Data: `GET /imaging-requests`. A request exists only after a doctor orders an X-ray; analyzed
+requests leave the list. No priority anywhere: sorted by waiting time. Opening a request goes to
+Imaging Request Details (batch 2).
 
 ## Batch 2 — Imaging Request Details · Patient Verification (done)
 
@@ -55,10 +56,10 @@ already in imaging / AI. Opening a request goes to Imaging Request Details (batc
 - Report mismatch (confirm) — `4033:11758`
 - Mismatch reported (success) — `4413:47645`
 
-Data: verifying stores `verification` on the visit. Reporting a mismatch stores
-`identityMismatch`, sets the status to Missing information (the request is paused, row action
-"Review") and notifies Reception and the Doctor. Demo key **E** on Patient Verification scans
-another patient's wristband.
+Data: verifying calls `POST /imaging-requests/{id}/verify`. The API has no endpoint for
+reporting a mismatch yet: the mock only notifies Reception and the Doctor
+(`docs/figma-issues.md`). Demo key **E** on Patient Verification scans another patient's
+wristband.
 
 ## Batch 3 — X-ray Upload
 

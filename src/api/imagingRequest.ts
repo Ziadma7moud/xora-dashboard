@@ -1,98 +1,83 @@
-import { useAuthStore } from '@/store/authStore'
-import { db, useDb } from '@/store/db'
-import type { AppNotification, Visit } from '@/types/models'
-import { ApiError, mock } from './client'
-import { toRequest, type ImagingRequest } from './imaging'
+/** One imaging request: order, verification, upload and AI analysis. */
+import { reportMismatchInMock } from '@/mocks/server/mismatch'
+import type { Analysis, ImagingRequest, ImagingRequestInput, XrayImage } from '@/types/models'
+import type { View } from '@/types/domain'
+import { ApiError, request } from './client'
+import { API_MODE } from './config'
+import { getVisit } from './visits'
 
-/** Imaging Request Details / Patient Verification: the request plus who verified or reported it. */
-export type ImagingRequestDetails = ImagingRequest & {
-  /** "Verified by Omar Nabil at 10:31" */
-  verifiedByName: string | null
-  /** Requesting doctor, notified of a mismatch ("Dr. Karim Adel will be notified"). */
-  doctorName: string | null
+/** Imaging Request Details / Patient Verification: the request plus the visit's arrival. */
+export type ImagingRequestDetails = ImagingRequest & { arrivalTime: string }
+
+async function withArrival(r: ImagingRequest): Promise<ImagingRequestDetails> {
+  return { ...r, arrivalTime: (await getVisit(r.visitId)).arrivalTime }
 }
 
-const staffName = (id: string | undefined) => db().staff.find((s) => s.id === id)?.name ?? null
-
-function findVisit(id: string): Visit {
-  const visit = db().visits.find((v) => v.id === id)
-  if (!visit) throw new ApiError('Imaging request not found.', 404)
-  return visit
+/** GET /imaging-requests/{id} */
+export async function getImagingRequest(id: string): Promise<ImagingRequestDetails> {
+  return withArrival(await request<ImagingRequest>('GET', `/imaging-requests/${id}`))
 }
 
-function save(id: string, change: (v: Visit) => Visit): Visit {
-  let updated: Visit | undefined
-  useDb.getState().update((d) => ({
-    visits: d.visits.map((v) => (v.id === id ? (updated = change(v)) : v)),
-  }))
-  return updated!
-}
+/** POST /visits/{id}/imaging-requests — the doctor orders an X-ray (visit `waiting_xray`). */
+export const createImagingRequest = (visitId: string, input: ImagingRequestInput) =>
+  request<ImagingRequest>('POST', `/visits/${visitId}/imaging-requests`, { body: input })
 
-const toDetails = (visit: Visit): ImagingRequestDetails => ({
-  ...toRequest(visit),
-  verifiedByName: staffName(visit.verification?.by),
-  doctorName: staffName(visit.assignedDoctorId),
-})
-
-/** GET /imaging/requests/:id */
-export function getImagingRequest(id: string): Promise<ImagingRequestDetails> {
-  return mock(() => toDetails(findVisit(id)))
-}
-
-/** POST /imaging/requests/:id/verify — wristband and checklist match the request. */
-export function confirmPatientIdentity(
-  id: string,
-  scannedId: string,
+/**
+ * POST /imaging-requests/{id}/verify — the technician confirmed the checklist, so the values on
+ * the request are sent back. 409 = they no longer match the record.
+ */
+export async function confirmPatientIdentity(
+  r: ImagingRequestDetails,
 ): Promise<ImagingRequestDetails> {
-  return mock(() => {
-    const visit = findVisit(id)
-    if (scannedId.trim() !== visit.patientId)
-      throw new ApiError(`${scannedId} belongs to a different patient.`, 409)
-    const by = useAuthStore.getState().session?.userId ?? ''
-    return toDetails(
-      save(id, (v) => ({
-        ...v,
-        // A request paused by an earlier mismatch is ready for imaging again.
-        status: v.status === 'missing-information' ? 'imaging-pending' : v.status,
-        verification: { at: new Date().toISOString(), by },
-        identityMismatch: undefined,
-      })),
-    )
+  const body = {
+    dateOfBirth: r.patient.dateOfBirth,
+    visitCode: r.visitCode,
+    bodyPart: r.bodyPart,
+  }
+  const verified = await request<ImagingRequest>('POST', `/imaging-requests/${r.id}/verify`, {
+    body,
   })
+  return { ...verified, arrivalTime: r.arrivalTime }
 }
 
 /**
- * POST /imaging/requests/:id/mismatch — pauses the request ("Missing information") and notifies
- * the reception desk and the requesting doctor so they can fix the patient record.
+ * "Report mismatch" (Figma 4033:11758). The contract has no endpoint for it yet
+ * (docs/figma-issues.md), so only the mock can notify reception and the doctor.
  */
-export function reportIdentityMismatch(
-  id: string,
-  scannedId: string,
-): Promise<ImagingRequestDetails> {
-  return mock(() => {
-    const visit = findVisit(id)
-    const by = useAuthStore.getState().session?.userId ?? ''
-    const at = new Date().toISOString()
-    const updated = save(id, (v) => ({
-      ...v,
-      status: 'missing-information',
-      verification: undefined,
-      identityMismatch: { scannedId: scannedId.trim(), at, by },
-    }))
-    const patient = db().patients.find((p) => p.id === visit.patientId)
-    const notify = (role: AppNotification['role']): AppNotification => ({
-      id: `${role}-mismatch-${id}-${Date.now()}`,
-      role,
-      kind: 'attention',
-      category: 'attention',
-      title: 'Identity mismatch reported',
-      message: `${patient?.name ?? visit.patientId} · ${id}: the wristband does not match the imaging request. Radiology paused the request.`,
-      createdAt: at,
-      read: false,
-    })
-    useDb.getState().update((d) => ({
-      notifications: [notify('receptionist'), notify('doctor'), ...d.notifications],
-    }))
-    return toDetails(updated)
-  })
+export async function reportIdentityMismatch(id: string): Promise<void> {
+  if (API_MODE === 'http') {
+    throw new ApiError('Reporting a mismatch is not part of the API yet.', 501)
+  }
+  await reportMismatchInMock(id)
 }
+
+/** POST /imaging-requests/{id}/images (multipart) — one view, JPG or PNG, max 20 MB. */
+export function uploadXray(imagingRequestId: string, view: View, image: File) {
+  const body = new FormData()
+  body.set('image', image)
+  body.set('view', view)
+  return request<XrayImage>('POST', `/imaging-requests/${imagingRequestId}/images`, { body })
+}
+
+/** DELETE /images/{id} — a wrong upload, only before the analysis starts. */
+export const deleteImage = (id: string) => request('DELETE', `/images/${id}`)
+
+/** PATCH /images/{id} */
+export const markImageReviewed = (id: string, reviewedByDoctor = true) =>
+  request<XrayImage>('PATCH', `/images/${id}`, { body: { reviewedByDoctor } })
+
+/** GET /imaging-requests/{id}/analysis */
+export const getAnalysis = (imagingRequestId: string) =>
+  request<Analysis>('GET', `/imaging-requests/${imagingRequestId}/analysis`)
+
+/** POST /imaging-requests/{id}/analysis/retry */
+export const retryAnalysis = (imagingRequestId: string) =>
+  request<Analysis>('POST', `/imaging-requests/${imagingRequestId}/analysis/retry`)
+
+/** GET /visits/{id}/images */
+export const getVisitImages = (visitId: string) =>
+  request<XrayImage[]>('GET', `/visits/${visitId}/images`)
+
+/** GET /visits/{id}/analysis */
+export const getVisitAnalysis = (visitId: string) =>
+  request<Analysis>('GET', `/visits/${visitId}/analysis`)

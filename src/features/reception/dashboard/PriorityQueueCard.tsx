@@ -7,20 +7,18 @@ import {
   SkeletonRow,
   WaitingTimer,
 } from '@/components/ui'
-import type { QueueSummary, VisitWithPatient } from '@/api'
-import { MAX_WAIT_SECONDS } from '@/config/queue'
+import type { PriorityQueue, QueueEntry } from '@/api'
 import { useNow } from '@/hooks/useNow'
 import { cn } from '@/lib/cn'
-import { getTimer } from '@/lib/timer'
-import type { CaseStatus, Priority } from '@/types/domain'
+import { visitTimer } from '@/lib/visit'
+import type { Priority, VisitStatus } from '@/types/domain'
 import { CardHeader, DashboardCard, SectionLabel } from '@/features/shared/dashboard/DashboardCard'
 import type { CardView } from '@/features/shared/dashboard/cardView'
 
-const statusLabel: Partial<Record<CaseStatus, string>> = {
-  waiting: 'Waiting',
-  overdue: 'Waiting',
+const statusLabel: Partial<Record<VisitStatus, string>> = {
+  waiting_doctor: 'Waiting',
   called: 'Called',
-  'being-reviewed': 'In review',
+  in_review: 'In review',
 }
 
 const tone: Record<Priority, { border: string; position: string }> = {
@@ -36,7 +34,7 @@ export function PriorityQueueCard({
   view,
   onRetry,
 }: {
-  view: CardView<QueueSummary>
+  view: CardView<PriorityQueue>
   onRetry: () => void
 }) {
   if (view.kind === 'loading') return <LoadingQueue />
@@ -78,8 +76,8 @@ export function PriorityQueueCard({
           <SectionLabel label="Ready for the doctor" count={ready.length} />
         </div>
         <ol className="flex flex-col gap-3">
-          {ready.map((visit, i) => (
-            <ReadyRow key={visit.id} visit={visit} position={i + 1} />
+          {ready.map((visit) => (
+            <ReadyRow key={visit.visitId} visit={visit} />
           ))}
         </ol>
       </div>
@@ -87,7 +85,7 @@ export function PriorityQueueCard({
         <SectionLabel label="Awaiting priority" count={awaiting.length} />
         <ul className="flex flex-col gap-2">
           {awaiting.map((visit) => (
-            <AwaitingRow key={visit.id} visit={visit} />
+            <AwaitingRow key={visit.visitId} visit={visit} />
           ))}
         </ul>
       </div>
@@ -95,17 +93,11 @@ export function PriorityQueueCard({
   )
 }
 
-function ReadyRow({ visit, position }: { visit: VisitWithPatient; position: number }) {
+function ReadyRow({ visit }: { visit: QueueEntry }) {
   const now = useNow()
+  const { position } = visit
   const priority = visit.priority!
-  const arrived = Date.parse(visit.arrivedAt)
-  const timer = visit.reviewStartedAt
-    ? getTimer(
-        (Date.parse(visit.reviewStartedAt) - arrived) / 1000,
-        MAX_WAIT_SECONDS[priority],
-        true,
-      )
-    : getTimer((now - arrived) / 1000, MAX_WAIT_SECONDS[priority])
+  const timer = visitTimer(visit, now)
   return (
     <li
       className={cn(
@@ -116,12 +108,12 @@ function ReadyRow({ visit, position }: { visit: VisitWithPatient; position: numb
       <div className="flex min-w-0 flex-col gap-px py-2">
         <p className="truncate text-14-semibold text-gray-800">{visit.patient.name}</p>
         <p className="truncate text-12-regular text-gray-500">
-          {visit.id} · {statusLabel[visit.status] ?? 'Waiting'}
+          {visit.visitCode} · {statusLabel[visit.status] ?? 'Waiting'}
         </p>
       </div>
       <div className="flex w-[266px] shrink-0 items-center justify-between">
         <PriorityBadge level={priority} className="min-w-[84px]" />
-        <WaitingTimer state={timer.state} label={timer.label} size="compact" />
+        {timer && <WaitingTimer state={timer.state} label={timer.label} size="compact" />}
         <span
           aria-label={`Position ${position}`}
           className={cn(
@@ -136,7 +128,7 @@ function ReadyRow({ visit, position }: { visit: VisitWithPatient; position: numb
   )
 }
 
-function AwaitingRow({ visit }: { visit: VisitWithPatient }) {
+function AwaitingRow({ visit }: { visit: QueueEntry }) {
   return (
     <li className="flex items-center gap-2 rounded-xl border border-dashed border-gray-100 bg-gray-25 px-4 py-2">
       <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-gray-50 text-gray-700">
@@ -144,7 +136,7 @@ function AwaitingRow({ visit }: { visit: VisitWithPatient }) {
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-px">
         <p className="truncate text-14-semibold text-gray-800">{visit.patient.name}</p>
-        <p className="truncate text-10-regular text-gray-500">{visit.id}</p>
+        <p className="truncate text-10-regular text-gray-500">{visit.visitCode}</p>
       </div>
       <PendingTag square />
       <PendingTag type="timer" />

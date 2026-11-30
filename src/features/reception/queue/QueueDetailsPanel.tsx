@@ -1,3 +1,4 @@
+import { useQuery } from '@tanstack/react-query'
 import { Circle, CircleCheck, List } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
@@ -9,8 +10,9 @@ import {
   StatusBadge,
   WaitingTimer,
 } from '@/components/ui'
-import type { QueueEntry, VisitWithPatient } from '@/api'
+import { getVisit, queryKeys, type QueueEntry } from '@/api'
 import { formatDayTime } from '@/lib/dates'
+import { eventAt, visitBadge } from '@/lib/visit'
 import { patientSummary } from './queueText'
 import type { PriorityQueueState } from './usePriorityQueue'
 
@@ -31,15 +33,23 @@ export function QueueDetailsPanel({ queue }: { queue: PriorityQueueState }) {
           </p>
         </div>
       ) : visit.priority ? (
-        <ReadyDetails key={visit.id} visit={visit} queue={queue} />
+        <ReadyDetails key={visit.visitId} visit={visit} queue={queue} />
       ) : (
-        <AwaitingDetails key={visit.id} visit={visit} />
+        <AwaitingDetails key={visit.visitId} visit={visit} />
       )}
     </aside>
   )
 }
 
-function Heading({ visit, children }: { visit: VisitWithPatient; children: ReactNode }) {
+/** Queue items carry no reason for visit, patient id or timeline: read them from the visit. */
+function useQueueVisit(visitId: string) {
+  return useQuery({
+    queryKey: queryKeys.visits.detail(visitId),
+    queryFn: () => getVisit(visitId),
+  }).data
+}
+
+function Heading({ visit, children }: { visit: QueueEntry; children: ReactNode }) {
   return (
     <>
       <p className="text-20-semibold text-gray-800">{visit.patient.name}</p>
@@ -51,41 +61,50 @@ function Heading({ visit, children }: { visit: VisitWithPatient; children: React
 
 function ReadyDetails({ visit, queue }: { visit: QueueEntry; queue: PriorityQueueState }) {
   const [alertDismissed, setAlertDismissed] = useState(false)
+  const details = useQueueVisit(visit.visitId)
   const timer = queue.timerOf(visit)
   return (
     <>
       <Heading visit={visit}>
         <PriorityBadge level={visit.priority!} size="lg" />
-        <WaitingTimer state={timer.state} label={timer.label} />
-        <StatusBadge status={visit.status === 'overdue' ? 'waiting' : visit.status} />
+        {timer && <WaitingTimer state={timer.state} label={timer.label} />}
+        <StatusBadge status={visitBadge(visit.status)} />
       </Heading>
       <dl className="flex flex-col gap-4">
         <DetailRow label="Stage" value="Ready for the doctor" />
-        <DetailRow label="Reason for visit" value={visit.complaint} />
-        <DetailRow label="Arrival" value={formatDayTime(visit.arrivedAt)} />
-        <DetailRow label="Visit" value={visit.id} />
+        <DetailRow label="Reason for visit" value={details?.reasonForVisit ?? '…'} />
+        <DetailRow label="Arrival" value={formatDayTime(visit.arrivalTime)} />
+        <DetailRow label="Visit" value={visit.visitCode} />
       </dl>
-      {timer.state === 'overdue' && !alertDismissed && (
+      {timer?.state === 'overdue' && !alertDismissed && (
         <Alert type="error" title="Waiting time exceeded" onDismiss={() => setAlertDismissed(true)}>
           This patient needs immediate attention.
         </Alert>
       )}
-      <Actions visit={visit} />
+      <Actions visitId={visit.visitId} patientId={details?.patient.id} />
     </>
   )
 }
 
-function AwaitingDetails({ visit }: { visit: VisitWithPatient }) {
+function AwaitingDetails({ visit }: { visit: QueueEntry }) {
   const [alertDismissed, setAlertDismissed] = useState(false)
+  const details = useQueueVisit(visit.visitId)
+  const ordered = !!details && !!eventAt(details, 'xray_requested')
+  // The first exam is over once an X-ray was ordered.
+  const examined = visit.status === 'waiting_xray' || visit.status === 'ai_processing' || ordered
   return (
     <>
       <Heading visit={visit}>
         <PendingTag size="regular" />
         <PendingTag type="timer" />
-        <StatusBadge status={visit.status} />
+        <StatusBadge status={visitBadge(visit.status)} />
       </Heading>
       <p className="text-12-semibold text-gray-500">Case progress</p>
       <Step done label="Visit created" />
+      <Step
+        done={examined}
+        label={examined ? 'First doctor exam' : 'First doctor exam — pending'}
+      />
       <Step label="Imaging and analysis — pending" />
       <Step label="Ready for the doctor — pending" />
       {!alertDismissed && (
@@ -93,7 +112,7 @@ function AwaitingDetails({ visit }: { visit: VisitWithPatient }) {
           The system sets priority and the waiting timer when imaging and analysis are complete.
         </Alert>
       )}
-      <Actions visit={visit} />
+      <Actions visitId={visit.visitId} patientId={details?.patient.id} />
     </>
   )
 }
@@ -119,21 +138,22 @@ function Step({ label, done }: { label: string; done?: boolean }) {
   )
 }
 
-function Actions({ visit }: { visit: VisitWithPatient }) {
+function Actions({ visitId, patientId }: { visitId: string; patientId?: string }) {
   const navigate = useNavigate()
   return (
     <div className="flex flex-col gap-4">
       <Button
         variant="neutral"
         className="w-full"
-        onClick={() => navigate(`/reception/visits/${visit.id}`)}
+        onClick={() => navigate(`/reception/visits/${visitId}`)}
       >
         View visit details
       </Button>
       <Button
         variant="text"
         className="w-full"
-        onClick={() => navigate(`/reception/patients/${visit.patientId}`)}
+        disabled={!patientId}
+        onClick={() => navigate(`/reception/patients/${patientId}`)}
       >
         Open patient record
       </Button>

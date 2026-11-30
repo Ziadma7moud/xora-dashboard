@@ -2,6 +2,7 @@ import type { UseFormReturn } from 'react-hook-form'
 import { Alert, TextArea, TextInput } from '@/components/ui'
 import { useNow } from '@/hooks/useNow'
 import { formatDayTime } from '@/lib/dates'
+import { formatPhone } from '@/lib/patientRecord'
 import type { Patient } from '@/types/models'
 import { DetailLine, PatientIdentity, VisitCard } from '../shared/VisitCards'
 import { birthDate, shortDate } from '../shared/visitText'
@@ -55,13 +56,13 @@ export function VisitDetailsStep({
       <VisitCard title="Patient" gap="gap-3" className="w-[340px] shrink-0">
         <PatientIdentity patient={patient} />
         <DetailLine label="Phone" labelWidth={SIDE_LABEL}>
-          {patient.phone || '—'}
+          {formatPhone(patient.phone) || '—'}
         </DetailLine>
         <DetailLine label="Date of birth" labelWidth={SIDE_LABEL}>
           {birthDate(patient.dateOfBirth)}
         </DetailLine>
         <DetailLine label="Registered" labelWidth={SIDE_LABEL}>
-          {shortDate(patient.registeredAt)}
+          {shortDate(patient.createdAt)}
         </DetailLine>
       </VisitCard>
     </div>

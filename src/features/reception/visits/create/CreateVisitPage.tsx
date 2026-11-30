@@ -7,6 +7,7 @@ import { getPatient, getPatientRecord, queryKeys } from '@/api'
 import { Alert, Button, PageTitle, Stepper } from '@/components/ui'
 import { useDemoStore } from '@/demo/demoStore'
 import { useDemoKeys } from '@/demo/useDemoKeys'
+import { seedId } from '@/mocks/ids'
 import { toast } from '@/store/toastStore'
 import { FormActionBar } from '../../patients/shared/FormCard'
 import { ConfirmVisitDialog, DiscardVisitDialog } from './CreateVisitDialogs'
@@ -20,14 +21,14 @@ import { VisitResultCard } from './VisitResultCard'
 const STEPS = ['Patient', 'Visit details', 'Review & confirm']
 const VISITS_PATH = '/reception/visits'
 /** Seeded patient with an open visit (Mona Said, ER-2026-00418) — demo key Q. */
-const DEMO_OPEN_VISIT_PATIENT = 'PT-004182'
+const DEMO_OPEN_VISIT_PATIENT = seedId('patient', 4182)
 
 type Step = 1 | 2 | 3
 
 /**
  * Receptionist › Create ER visit (`/reception/visits/new?patient=`), starting from 2548:47473.
  * Every state from docs/figma-index.md "Create ER visit" is reachable here; demo keys:
- * E validation · F failure (press twice: queue not updated) · Q patient already has an open visit · O offline.
+ * E validation · F failure · Q patient already has an open visit · O offline.
  */
 export function CreateVisitPage() {
   const navigate = useNavigate()
@@ -78,21 +79,14 @@ export function CreateVisitPage() {
   const cancel = () => (complaint.trim() ? setDiscardOpen(true) : leave())
   const submit = () => {
     setConfirmOpen(false)
-    if (selected) flow.create({ patientId: selected.id, complaint })
+    if (selected) flow.create({ patientId: selected.id, reasonForVisit: complaint })
   }
 
   useDemoKeys({
     E: () => step === 2 && void form.trigger('complaint'),
     F: () => {
-      const demo = useDemoStore.getState()
-      if (demo.failNext) {
-        useDemoStore.setState({ failNext: false })
-        demo.armQueueFailure()
-        toast({ type: 'info', title: 'Demo: the queue update will fail' })
-      } else {
-        demo.armFailure()
-        toast({ type: 'info', title: 'Demo: the next request will fail' })
-      }
+      useDemoStore.getState().armFailure()
+      toast({ type: 'info', title: 'Demo: the next request will fail' })
     },
     Q: () => choosePatient(DEMO_OPEN_VISIT_PATIENT),
     O: () => useDemoStore.getState().toggleOffline(),
@@ -103,11 +97,9 @@ export function CreateVisitPage() {
       <div className="flex min-h-full flex-col">
         <Title />
         <VisitResultCard
-          result={flow.result}
+          visit={flow.result}
           patient={selected}
-          retrying={flow.retryingQueue}
-          onRetryQueue={flow.retryQueue}
-          onViewVisit={() => navigate(`${VISITS_PATH}/${flow.result!.visit.id}`)}
+          onViewVisit={() => navigate(`${VISITS_PATH}/${flow.result!.id}`)}
           onOpenQueue={() => navigate('/reception/queue')}
           onBackToPatients={() => navigate('/reception/patients')}
         />
@@ -129,13 +121,14 @@ export function CreateVisitPage() {
           <Alert
             type="error"
             prominent
-            title={`${selected.name} already has an open visit`}
+            title={`${selected.fullName} already has an open visit`}
             actionLabel="View visit"
             onAction={() => navigate(`${VISITS_PATH}/${openVisit.id}`)}
             onDismiss={() => setDismissed((d) => ({ ...d, openVisit: true }))}
             className="px-6"
           >
-            Visit {openVisit.id} is still in the queue. A patient cannot have two open visits.
+            Visit {openVisit.visitCode} is still in the queue. A patient cannot have two open
+            visits.
           </Alert>
         )}
         {step === 1 && selected && !openVisit && !dismissed.intro && (

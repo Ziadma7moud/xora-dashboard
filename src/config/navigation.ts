@@ -24,7 +24,7 @@ export const navigation: Record<Role, NavEntry[]> = {
     { label: 'Emergency Visits', to: '/reception/visits', icon: Activity },
     { label: 'Priority Queue', to: '/reception/queue', icon: List },
   ],
-  radiology: [
+  radiographer: [
     { label: 'Dashboard', to: '/radiology', icon: House },
     { label: 'Imaging Requests', to: '/radiology/requests', icon: Image },
     { label: 'Imaging History', to: '/radiology/history', icon: History },

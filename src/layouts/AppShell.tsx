@@ -1,22 +1,27 @@
 import { useQuery } from '@tanstack/react-query'
 import { useCallback, useState } from 'react'
 import { Outlet, useMatches, useNavigate, type Params } from 'react-router'
-import { getCurrentUser, getNotifications, queryKeys } from '@/api'
+import { getCurrentUser, queryKeys } from '@/api'
 import { AppHeader, Sidebar, Toaster } from '@/components/ui'
 import { navigation } from '@/config/navigation'
 import { roles } from '@/config/roles'
 import { LogoutDialog } from '@/features/shared/LogoutDialog'
+import { useNotifications } from '@/features/shared/notifications/useNotifications'
 import { useOnlineStatus } from '@/hooks/useOnlineStatus'
 import { useAuthStore } from '@/store/authStore'
+import { useCrumbStore } from '@/store/crumbStore'
 import type { Role } from '@/types/domain'
 import { HeaderOverlays, type OpenOverlay } from './HeaderOverlays'
 import type { ShellContext } from './shellContext'
 
 /**
  * Optional route `handle`: detail and form pages show a breadcrumb instead of the search field.
- * A function builds it from the URL, e.g. "Imaging Requests / ER-2026-00418".
+ * A function builds it from the URL and the labels pages registered for their ids,
+ * e.g. "Imaging Requests / ER-2026-00418".
  */
-export type RouteHandle = { breadcrumb?: string[] | ((params: Params) => string[]) }
+export type RouteHandle = {
+  breadcrumb?: string[] | ((params: Params, labels: Record<string, string>) => string[])
+}
 
 /** Sidebar + App Header + scrolling content area (Figma 4039:15691). Same shell for every role. */
 export function AppShell({ role }: { role: Role }) {
@@ -27,25 +32,22 @@ export function AppShell({ role }: { role: Role }) {
   const online = useOnlineStatus()
   const matches = useMatches()
   const navigate = useNavigate()
+  const labels = useCrumbStore((s) => s.labels)
   const { searchPath } = roles[role]
   const breadcrumb = [...matches]
     .reverse()
     .map((m) => {
       const crumb = (m.handle as RouteHandle | undefined)?.breadcrumb
-      return typeof crumb === 'function' ? crumb(m.params) : crumb
+      return typeof crumb === 'function' ? crumb(m.params, labels) : crumb
     })
     .find(Boolean)
 
   const user = useQuery({
     queryKey: queryKeys.me(userId),
-    queryFn: () => getCurrentUser(userId),
+    queryFn: getCurrentUser,
     enabled: !!userId,
   })
-  const notifications = useQuery({
-    queryKey: queryKeys.notifications(role),
-    queryFn: () => getNotifications(role),
-  })
-  const unread = notifications.data?.filter((n) => !n.read).length ?? 0
+  const { unread } = useNotifications()
 
   const toggle = (overlay: Exclude<OpenOverlay, null>) =>
     setOpen((o) => (o === overlay ? null : overlay))
@@ -64,7 +66,7 @@ export function AppShell({ role }: { role: Role }) {
           notificationCount={unread}
           notificationsOpen={open === 'notifications'}
           onNotificationsClick={() => toggle('notifications')}
-          user={{ name: user.data?.name ?? '', title: user.data?.title ?? '' }}
+          user={{ name: user.data?.name ?? '', title: user.data ? roles[role].jobTitle : '' }}
           accountMenuOpen={open === 'account'}
           onAccountMenuClick={() => toggle('account')}
           offline={!online}

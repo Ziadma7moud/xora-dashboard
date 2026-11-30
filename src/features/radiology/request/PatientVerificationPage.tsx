@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { Alert, Button, Modal } from '@/components/ui'
-import type { ImagingRequestDetails } from '@/api'
+import { ApiError, type ImagingRequestDetails } from '@/api'
 import { useDemoKeys } from '@/demo/useDemoKeys'
 import { formatTime } from '@/lib/dates'
 import { radiologyPaths } from '../shared/requestText'
@@ -11,18 +11,18 @@ import { usePatientVerification } from './usePatientVerification'
 import { RecordOnFileCard, VerificationCard } from './VerificationCard'
 
 /**
- * Radiology Technician › Patient Verification (`/radiology/requests/:visitId/verify`).
+ * Radiology Technician › Patient Verification (`/radiology/requests/:requestId/verify`).
  * Figma: Default 4033:11267 · Verified 4033:11421 · Mismatch 4033:11594 ·
  * Report mismatch (confirm) 4033:11758 · Mismatch reported 4413:47645.
  * Demo keys: L loading · O offline · F next save fails · E wristband of another patient.
  */
 export function PatientVerificationPage() {
-  const { visitId = '' } = useParams()
-  const { query, loading } = useImagingRequest(visitId)
+  const { requestId = '' } = useParams()
+  const { query, loading } = useImagingRequest(requestId)
 
   if (query.isError && !loading) return <RequestError onRetry={() => void query.refetch()} />
   if (loading || !query.data) return <RequestSkeleton />
-  // Keyed by visit so the form starts fresh for another request.
+  // Keyed by request so the form starts fresh for another one.
   return <Verification key={query.data.id} request={query.data} />
 }
 
@@ -33,7 +33,7 @@ function Verification({ request }: { request: ImagingRequestDetails }) {
   useDemoKeys({ E: () => v.editable && v.simulateMismatch() })
 
   // "The reception desk and Dr. Karim Adel" — the requesting doctor when the request has one.
-  const notified = `The reception desk and ${request.doctorName ?? 'the doctor'}`
+  const notified = `The reception desk and ${request.requestedBy}`
   const saveError = v.confirm.isError || (v.report.isError && !v.confirmOpen)
 
   return (
@@ -74,8 +74,8 @@ function Verification({ request }: { request: ImagingRequestDetails }) {
 
       <section className="flex items-center justify-between gap-4 rounded-xl border border-gray-100 bg-gray-25 px-6 py-4">
         <p className="text-14-regular text-gray-500">
-          {v.phase === 'verified' && request.verification
-            ? `Verified by ${request.verifiedByName ?? '—'} at ${formatTime(request.verification.at)}`
+          {v.phase === 'verified' && request.verifiedAt
+            ? `Verified at ${formatTime(request.verifiedAt)}`
             : 'Step 1 of 3'}
         </p>
         <div className="flex gap-3">
@@ -122,9 +122,11 @@ function Verification({ request }: { request: ImagingRequestDetails }) {
         tone="destructive"
         title="Report identity mismatch?"
         description={
-          v.report.isError
-            ? 'Could not save. Check your connection and try again.'
-            : `This request will be paused. ${notified} will be notified to resolve the patient record.`
+          v.report.error instanceof ApiError && v.report.error.status === 501
+            ? v.report.error.message
+            : v.report.isError
+              ? 'Could not save. Check your connection and try again.'
+              : `This request will be paused. ${notified} will be notified to resolve the patient record.`
         }
         actions={
           <>

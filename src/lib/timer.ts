@@ -14,17 +14,28 @@ export function formatDuration(totalSeconds: number): string {
  */
 const ALMOST_DUE_RATIO = 0.2
 
-/** Derives the Waiting Timer state and its label from the waited and allowed seconds. */
+type Timer = { state: TimerState; label: string }
+
+/** The doctor saw the patient after this long. */
+export const stoppedTimer = (waitedSeconds: number): Timer => ({
+  state: 'stopped',
+  label: `Seen after ${formatDuration(waitedSeconds)}`,
+})
+
+/**
+ * Running timer from the seconds waited since arrival, the seconds left until the due time and the
+ * allowed wait. Critical patients have no allowed wait, so they are overdue at once.
+ */
 export function getTimer(
   waitedSeconds: number,
+  remainingSeconds: number,
   allowedSeconds: number,
-  stopped = false,
-): { state: TimerState; label: string } {
-  if (stopped) return { state: 'stopped', label: `Seen after ${formatDuration(waitedSeconds)}` }
-  const remaining = allowedSeconds - waitedSeconds
-  if (remaining < 0) return { state: 'overdue', label: `Overdue +${formatDuration(-remaining)}` }
-  if (remaining <= allowedSeconds * ALMOST_DUE_RATIO) {
-    return { state: 'almost-due', label: `${formatDuration(remaining)} left` }
+): Timer {
+  if (remainingSeconds <= 0) {
+    return { state: 'overdue', label: `Overdue +${formatDuration(-remainingSeconds)}` }
+  }
+  if (remainingSeconds <= allowedSeconds * ALMOST_DUE_RATIO) {
+    return { state: 'almost-due', label: `${formatDuration(remainingSeconds)} left` }
   }
   return { state: 'normal', label: `${formatDuration(waitedSeconds)} waiting` }
 }

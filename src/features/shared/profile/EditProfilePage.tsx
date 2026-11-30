@@ -1,38 +1,25 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { Controller, useForm } from 'react-hook-form'
+import { useForm } from 'react-hook-form'
 import { useNavigate } from 'react-router'
 import { z } from 'zod'
 import { queryKeys, updateProfile } from '@/api'
 import { Alert, Button, PageTitle, Select, TextInput } from '@/components/ui'
 import { useDemoStore } from '@/demo/demoStore'
 import { useDemoKeys } from '@/demo/useDemoKeys'
-import { formatDate } from '@/lib/dates'
+import { roles } from '@/config/roles'
+import { compactPhone, formatPhone, isValidPhone } from '@/lib/patientRecord'
 import { toast } from '@/store/toastStore'
-import type { Staff } from '@/types/models'
+import type { User } from '@/types/models'
 import { FormGrid, ProfileCard, ProfileLoadState } from './ProfileCard'
 import { useCurrentUser } from './useCurrentUser'
 
 const schema = z.object({
   name: z.string().trim().min(1, 'This field is required.'),
-  email: z
-    .string()
-    .trim()
-    .regex(
-      /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-      'Enter a valid email address, for example name@xora-hospital.eg.',
-    ),
-  phone: z
-    .string()
-    .refine((v) => /^\d{11}$/.test(v.replace(/\s/g, '')), 'Enter an 11-digit mobile number.'),
-  language: z.literal('English'),
+  phone: z.string().refine(isValidPhone, 'Enter an 11-digit mobile number.'),
 })
 type FormValues = z.infer<typeof schema>
-
-/** "01012345678" → "010 1234 5678" (the format drawn in Figma). */
-const formatPhone = (v: string) =>
-  v.replace(/\s/g, '').replace(/^(\d{3})(\d{4})(\d{4})$/, '$1 $2 $3')
 
 const languageOptions = [{ value: 'English', label: 'English' }]
 
@@ -54,25 +41,20 @@ export function EditProfilePage() {
   )
 }
 
-function EditProfileForm({ user }: { user: Staff }) {
+function EditProfileForm({ user }: { user: User }) {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [banner, setBanner] = useState<'invalid' | 'failed' | null>(null)
-  const { register, handleSubmit, control, formState, trigger } = useForm<FormValues>({
+  const { register, handleSubmit, formState, trigger } = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: {
-      name: user.name,
-      email: user.email,
-      phone: user.profile.phone,
-      language: user.profile.language,
-    },
+    defaultValues: { name: user.name, phone: formatPhone(user.phone) },
   })
   const { errors } = formState
   const errorCount = Object.keys(errors).length
 
   const mutation = useMutation({
     mutationFn: (values: FormValues) =>
-      updateProfile(user.id, { ...values, phone: formatPhone(values.phone) }),
+      updateProfile({ name: values.name, phone: compactPhone(values.phone) }),
     onSuccess: (updated) => {
       queryClient.setQueryData(queryKeys.me(user.id), updated)
       toast({
@@ -135,12 +117,11 @@ function EditProfileForm({ user }: { user: Staff }) {
             {...register('name')}
           />
           <TextInput
-            label="Email *"
+            label="Email"
             type="email"
-            autoComplete="email"
-            reserveMessage
-            error={errors.email?.message}
-            {...register('email')}
+            value={user.email}
+            readOnly
+            helper="Managed by the system administrator."
           />
           <TextInput
             label="Phone number *"
@@ -150,19 +131,11 @@ function EditProfileForm({ user }: { user: Staff }) {
             error={errors.phone?.message}
             {...register('phone')}
           />
-          <Controller
-            control={control}
-            name="language"
-            render={({ field }) => (
-              <Select
-                label="Preferred language"
-                options={languageOptions}
-                value={field.value}
-                onChange={field.onChange}
-                onBlur={field.onBlur}
-                name={field.name}
-              />
-            )}
+          <Select
+            label="Preferred language"
+            options={languageOptions}
+            value="English"
+            onChange={() => {}}
           />
         </FormGrid>
       </ProfileCard>
@@ -171,13 +144,13 @@ function EditProfileForm({ user }: { user: Staff }) {
         <FormGrid>
           <TextInput
             label="Role"
-            value={user.title}
+            value={roles[user.role].jobTitle}
             readOnly
             helper="Managed by the system administrator."
           />
           <TextInput
             label="Department"
-            value={user.profile.department}
+            value={user.department?.name ?? '—'}
             readOnly
             helper="Managed by the system administrator."
           />
@@ -185,9 +158,7 @@ function EditProfileForm({ user }: { user: Staff }) {
       </ProfileCard>
 
       <div className="flex items-center justify-between gap-6 rounded-xl border border-gray-100 bg-gray-25 px-6 py-4">
-        <p className="text-14-regular text-gray-500">
-          {saving ? 'Saving your changes...' : `Last updated ${formatDate(user.profile.updatedAt)}`}
-        </p>
+        <p className="text-14-regular text-gray-500">{saving && 'Saving your changes...'}</p>
         <div className="flex gap-3">
           <Button
             variant="neutral"

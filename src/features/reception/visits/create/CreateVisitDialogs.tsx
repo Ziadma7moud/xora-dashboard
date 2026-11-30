@@ -19,7 +19,7 @@ export function ConfirmVisitDialog({
   onCancel: () => void
   onConfirm: () => void
 }) {
-  const { object } = pronouns(patient.sex)
+  const { object } = pronouns(patient.gender)
   return (
     <Modal
       open={open || creating}
@@ -28,7 +28,7 @@ export function ConfirmVisitDialog({
       description={
         creating
           ? `Linking it to the patient record and adding ${object} to the queue. Please keep this window open.`
-          : `Create an emergency visit for ${patient.name} and add ${object} to the queue?`
+          : `Create an emergency visit for ${patient.fullName} and add ${object} to the queue?`
       }
       // The X stays drawn while saving (2549:48736) but does nothing until the request ends.
       onClose={creating ? () => {} : onCancel}

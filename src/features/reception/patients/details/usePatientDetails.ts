@@ -1,12 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import {
-  getPatient,
-  getPatientMedical,
-  getPatientRecord,
-  queryKeys,
-  type PatientMedical,
-  type PatientRecord,
-} from '@/api'
+import { getPatient, getPatientRecord, queryKeys, type PatientRecord } from '@/api'
 import type { Patient } from '@/types/models'
 
 /** Demo override (keys L / E / F) applied on top of the real query state. */
@@ -18,8 +11,8 @@ export type DetailsView =
   | { kind: 'ready'; patient: Patient; record: PatientRecord }
 
 /**
- * Patient details data. The patient and its record (visits, documents) load together; medical
- * information loads on its own so it can fail without hiding the rest (Figma 2533:26548).
+ * Patient details data. The patient and its record (visits, documents) load together. Medical
+ * information is part of the patient file; demo key F shows it as unavailable (Figma 2533:26548).
  */
 export function usePatientDetails(id: string, forced: ForcedDetails) {
   const patient = useQuery({
@@ -30,10 +23,6 @@ export function usePatientDetails(id: string, forced: ForcedDetails) {
     queryKey: queryKeys.patients.record(id),
     queryFn: () => getPatientRecord(id),
   })
-  const medical = useQuery({
-    queryKey: queryKeys.patients.medical(id),
-    queryFn: () => getPatientMedical(id),
-  })
 
   let view: DetailsView
   if (forced === 'loading') view = { kind: 'loading' }
@@ -43,12 +32,11 @@ export function usePatientDetails(id: string, forced: ForcedDetails) {
   else if (patient.isError || record.isError) view = { kind: 'error' }
   else view = { kind: 'loading' }
 
-  const medicalView:
-    { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; data: PatientMedical } =
-    forced === 'medical-error' || (medical.isError && !medical.data)
+  const medicalView: { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; data: Patient } =
+    forced === 'medical-error' || (patient.isError && !patient.data)
       ? { kind: 'error' }
-      : medical.data && forced !== 'loading'
-        ? { kind: 'ready', data: medical.data }
+      : patient.data && forced !== 'loading'
+        ? { kind: 'ready', data: patient.data }
         : { kind: 'loading' }
 
   return {
@@ -60,8 +48,7 @@ export function usePatientDetails(id: string, forced: ForcedDetails) {
     refetch: () => {
       void patient.refetch()
       void record.refetch()
-      void medical.refetch()
     },
-    refetchMedical: () => void medical.refetch(),
+    refetchMedical: () => void patient.refetch(),
   }
 }

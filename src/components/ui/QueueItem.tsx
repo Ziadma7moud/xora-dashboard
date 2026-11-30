@@ -1,6 +1,6 @@
 import { Scale } from 'lucide-react'
 import { cn } from '@/lib/cn'
-import type { CaseStatus, Priority, TimerState } from '@/types/domain'
+import type { BadgeStatus, Priority, TimerState } from '@/types/domain'
 import { PriorityBadge } from './PriorityBadge'
 import { StatusBadge } from './StatusBadge'
 import { WaitingTimer } from './WaitingTimer'
@@ -12,7 +12,7 @@ type QueueItemProps = {
   subtitle: string
   priority: Priority
   timer: { state: TimerState; label: string }
-  status: CaseStatus
+  status: BadgeStatus
   /** e.g. "Missing: contact number". */
   missingInfo?: string
   /** This entry was moved up by the fairness rule. */

@@ -10,12 +10,12 @@ import {
 import type { ImagingFilter, ImagingRequestList } from '@/api'
 import {
   actionLabel,
-  examName,
   requestedAtText,
   requestPath,
   viewsText,
   visitLine,
 } from '../shared/requestText'
+import { imagingBadge } from '@/lib/visit'
 import type { RequestsView } from './useImagingRequests'
 
 type Props = {
@@ -118,7 +118,7 @@ function NoRows({
     <EmptyState
       className="py-16"
       title="No imaging requests right now"
-      description="When a doctor requests an X-ray it will appear here with its priority."
+      description="When a doctor requests an X-ray it will appear here."
     />
   )
 }
@@ -132,14 +132,13 @@ function Rows({ data }: { data: ImagingRequestList }) {
         {data.rows.map((r) => (
           <ImagingRequestRow
             key={r.id}
-            patient={r.patient.name}
+            patient={r.patient.fullName}
             visit={visitLine(r)}
-            exam={examName(r)}
+            exam={r.exam}
             view={viewsText(r)}
-            requestedBy={r.requestedBy ?? '—'}
+            requestedBy={r.requestedBy}
             requestedAt={requestedAtText(r)}
-            priority={r.priority}
-            status={r.status}
+            status={imagingBadge(r.status)}
             actionLabel={actionLabel(r)}
             onOpen={() => navigate(requestPath(r))}
           />

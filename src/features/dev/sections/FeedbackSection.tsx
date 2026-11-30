@@ -13,14 +13,15 @@ import {
   WaitingTimer,
 } from '@/components/ui'
 import { toast } from '@/store/toastStore'
-import type { CaseStatus } from '@/types/domain'
+import type { BadgeStatus } from '@/types/domain'
 import { DevItem, DevSection } from '../DevSection'
 
-const statuses: CaseStatus[] = [
+const statuses: BadgeStatus[] = [
   'waiting',
   'called',
   'being-reviewed',
   'completed',
+  'cancelled',
   'missing-information',
   'imaging-pending',
   'ai-processing',
@@ -50,7 +51,7 @@ export function FeedbackSection() {
       <DevItem name="Account Status Badge" node="4024:3140">
         <AccountStatusBadge status="active" />
         <AccountStatusBadge status="inactive" />
-        <AccountStatusBadge status="pending-invite" />
+        <AccountStatusBadge status="invited" />
         <AccountStatusBadge status="locked" />
       </DevItem>
       <DevItem

@@ -1,0 +1,60 @@
+/**
+ * What the mock "server" stores. Responses are built from these rows in `server/views.ts`, so
+ * derived fields (age, open visit, waiting minutes) are never saved.
+ */
+import type {
+  Analysis,
+  AppNotification,
+  Diagnosis,
+  ImagingRequestInput,
+  Patient,
+  Prescription,
+  Report,
+  Visit,
+  XrayImage,
+} from '@/types/models'
+import type { ImagingStatus } from '@/types/domain'
+
+export type AccountRow = { userId: string; email: string; password: string }
+
+export type PatientRow = Omit<Patient, 'age' | 'hasOpenVisit' | 'isIncomplete'>
+
+export type VisitRow = Pick<
+  Visit,
+  | 'id'
+  | 'visitCode'
+  | 'reasonForVisit'
+  | 'arrivalTime'
+  | 'status'
+  | 'priority'
+  | 'dueAt'
+  | 'prioritySetAt'
+  | 'fairnessApplied'
+  | 'disposition'
+  | 'completedAt'
+  | 'cancelReason'
+  | 'createdBy'
+  | 'timeline'
+> & { patientId: string; assignedDoctorId: string | null }
+
+export type ImagingRow = ImagingRequestInput & {
+  id: string
+  visitId: string
+  status: ImagingStatus
+  requestedById: string
+  requestedAt: string
+  verifiedAt: string | null
+}
+
+export type XrayImageRow = XrayImage
+
+export type DiagnosisRow = Diagnosis
+export type ReportRow = Report
+export type PrescriptionRow = Prescription
+
+export type AnalysisRow = Analysis & {
+  /** When the pretend AI service answers; `null` = it stays as seeded. */
+  answersAt: string | null
+}
+
+export type NotificationRow = AppNotification & { userId: string }

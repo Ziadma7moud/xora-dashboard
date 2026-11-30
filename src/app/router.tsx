@@ -28,7 +28,7 @@ export const router = createBrowserRouter([
     ],
   },
   roleRoutes('receptionist'),
-  roleRoutes('radiology'),
+  roleRoutes('radiographer'),
   roleRoutes('doctor'),
   roleRoutes('admin'),
   { path: '*', element: <HomeRedirect /> },

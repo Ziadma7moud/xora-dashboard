@@ -1,34 +1,73 @@
 import { useDemoStore } from '@/demo/demoStore'
+import { mockTransport } from '@/mocks/server'
+import { useAuthStore } from '@/store/authStore'
+import { API_MODE, API_URL } from './config'
+import { ApiError } from './errors'
+import { httpTransport } from './transport/http'
+import type { Meta, Method, Query, TransportRequest } from './transport/types'
 
-/** Error thrown by the API layer; `status` mirrors the future HTTP status (0 = no connection). */
-export class ApiError extends Error {
-  readonly status: number
-  constructor(message: string, status = 500) {
-    super(message)
-    this.name = 'ApiError'
-    this.status = status
-  }
-}
+export { ApiError, isNetworkError } from './errors'
 
-/** True when the request never got a usable answer (offline, timeout, 5xx). */
-export function isNetworkError(error: unknown): boolean {
-  return error instanceof ApiError && (error.status === 0 || error.status >= 500)
-}
+const transport = API_MODE === 'http' ? httpTransport(API_URL) : mockTransport
 
-/** Fake network latency, 600–1200 ms (CLAUDE.md). */
-export function delay(min = 600, max = 1200) {
-  return new Promise<void>((resolve) => setTimeout(resolve, min + Math.random() * (max - min)))
-}
+/** Largest page the contract allows ("limit: default 20, max 100"). */
+const MAX_LIMIT = 100
 
-/** Runs a mock handler after the fake delay. Swap the body for `fetch` when the Node API is ready. */
-export async function mock<T>(handler: () => T): Promise<T> {
-  await delay()
+type Options = { query?: Query; body?: unknown }
+
+/** Demo switches: pretend the connection dropped (key O) or the server failed (key F). */
+function simulatedFailure() {
   const demo = useDemoStore.getState()
-  if ((typeof navigator !== 'undefined' && !navigator.onLine) || demo.offline) {
+  if ((typeof navigator !== 'undefined' && navigator.onLine === false) || demo.offline) {
     throw new ApiError('You are offline. Check your connection and try again.', 0)
   }
-  if (demo.consumeFailure()) {
-    throw new ApiError('The server could not be reached.', 503)
+  if (demo.consumeFailure()) throw new ApiError('The server could not be reached.', 503)
+}
+
+async function send(method: Method, path: string, { query, body }: Options = {}) {
+  const token = useAuthStore.getState().session?.token ?? null
+  const request: TransportRequest = { method, path, query, body, token }
+  simulatedFailure()
+  const response = await transport(request)
+
+  if (response.body?.success === false || response.status >= 400) {
+    // An expired or revoked token ends the session; the route guard then shows the login page.
+    if (response.status === 401 && token) useAuthStore.getState().signOut()
+    const error = response.body?.success === false ? response.body.error : undefined
+    throw new ApiError(
+      error?.message ?? 'The request could not be completed.',
+      response.status,
+      error,
+    )
   }
-  return structuredClone(handler())
+  return response.body?.success ? response.body : null
+}
+
+/** One call; resolves with the envelope's `data`. */
+export async function request<T = void>(
+  method: Method,
+  path: string,
+  options?: Options,
+): Promise<T> {
+  const body = await send(method, path, options)
+  return body?.data as T
+}
+
+export type Page<T> = { items: T[]; meta: Meta }
+
+/** One page of a list endpoint with its `meta`. */
+export async function requestPage<T>(path: string, query?: Query): Promise<Page<T>> {
+  const body = await send('GET', path, { query })
+  const items = (body?.data ?? []) as T[]
+  return { items, meta: body?.meta ?? { page: 1, limit: items.length, total: items.length } }
+}
+
+/** Every page of a list endpoint — for views that filter or count on the client. */
+export async function requestAll<T>(path: string, query: Query = {}): Promise<T[]> {
+  const items: T[] = []
+  for (let page = 1; ; page += 1) {
+    const result = await requestPage<T>(path, { ...query, page, limit: MAX_LIMIT })
+    items.push(...result.items)
+    if (result.items.length === 0 || items.length >= result.meta.total) return items
+  }
 }

@@ -1,3 +1,4 @@
+import type { Gender } from '@/types/domain'
 import type { Patient } from '@/types/models'
 
 /** Whole years between `dateOfBirth` (ISO `YYYY-MM-DD`) and now. */
@@ -7,6 +8,8 @@ export function ageOf(dateOfBirth: string, now = new Date()): number {
   if (now.getMonth() + 1 < m || (now.getMonth() + 1 === m && now.getDate() < d)) age -= 1
   return age
 }
+
+export const GENDER_LABEL: Record<Gender, string> = { female: 'Female', male: 'Male' }
 
 /** Labels of the details a receptionist still has to collect (Pending tasks, Record incomplete). */
 export const MISSING = {
@@ -20,10 +23,10 @@ const MISSING_SENTENCE: Record<string, string> = {
   [MISSING.emergencyContact]: 'emergency contact name and phone',
 }
 
-/** Details missing from a record — recomputed by the API whenever a patient is saved. */
+/** Details missing from a record that the API marks `isIncomplete`. */
 export function missingDetails(p: Pick<Patient, 'phone' | 'emergencyContact'>): string[] {
   const missing: string[] = []
-  if (!p.phone.trim()) missing.push(MISSING.phone)
+  if (!p.phone?.trim()) missing.push(MISSING.phone)
   if (!p.emergencyContact?.name.trim() || !p.emergencyContact.phone.trim()) {
     missing.push(MISSING.emergencyContact)
   }
@@ -35,16 +38,13 @@ export function missingSentence(missing: string[]): string {
   return missing.map((m) => MISSING_SENTENCE[m] ?? m.toLowerCase()).join(', ')
 }
 
-/**
- * Egyptian mobile number, 11 digits starting with 01, spaces allowed ("010 1234 5678").
- * Figma masks stored numbers as "01X XXXX XXXX", so a masked `X` counts as a digit.
- */
-export function isValidPhone(value: string): boolean {
-  return /^01[\dX]{9}$/i.test(value.replace(/\s/g, ''))
-}
+/** The API takes digits only. */
+export const compactPhone = (value: string) => value.replace(/\s/g, '')
 
-/** "01012345678" → "010 1234 5678" (the format drawn in Figma). */
-export function formatPhone(value: string): string {
-  const compact = value.replace(/\s/g, '')
-  return compact.replace(/^(\w{3})(\w{4})(\w{4})$/, '$1 $2 $3').toUpperCase()
+/** Egyptian mobile number, 11 digits starting with 01, spaces allowed ("010 1234 5678"). */
+export const isValidPhone = (value: string) => /^01\d{9}$/.test(compactPhone(value))
+
+/** "01012345678" → "010 1234 5678" (the format drawn in Figma); "—" style fallbacks are the caller's. */
+export function formatPhone(value: string | undefined): string {
+  return compactPhone(value ?? '').replace(/^(\d{3})(\d{4})(\d{4})$/, '$1 $2 $3')
 }

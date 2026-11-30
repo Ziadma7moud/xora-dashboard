@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import type { PatientMedical } from '@/api'
 import { Alert } from '@/components/ui'
+import type { Patient } from '@/types/models'
 import { CardSkeleton, DetailCard, Detail, DetailRow } from './DetailCard'
 
-type MedicalView = { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; data: PatientMedical }
+type MedicalView = { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; data: Patient }
 
 /**
  * Medical records tab (Figma 2525:23400). Reception sees only what was recorded at registration;
@@ -35,7 +35,10 @@ export function MedicalTab({ view, onRetry }: { view: MedicalView; onRetry: () =
           ) : (
             <DetailRow>
               <Detail label="Allergies" value={view.data.allergies || 'No known allergies'} />
-              <Detail label="Existing conditions" value={view.data.conditions || 'None reported'} />
+              <Detail
+                label="Existing conditions"
+                value={view.data.medicalConditions || 'None reported'}
+              />
             </DetailRow>
           )}
         </DetailCard>

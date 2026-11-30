@@ -1,46 +1,63 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import {
-  seedAccounts,
-  seedNotifications,
-  seedPatients,
-  seedStaff,
-  seedUploadAlerts,
-  seedVisits,
-} from '@/mocks/seed'
-import type { AppNotification, Patient, Staff, UploadAlert, Visit } from '@/types/models'
+import type {
+  AccountRow,
+  AnalysisRow,
+  DiagnosisRow,
+  ImagingRow,
+  NotificationRow,
+  PatientRow,
+  PrescriptionRow,
+  ReportRow,
+  VisitRow,
+  XrayImageRow,
+} from '@/mocks/rows'
+import { seedNotifications } from '@/mocks/seed/notifications'
+import { seedPatients } from '@/mocks/seed/patients'
+import { seedAccounts, seedUsers } from '@/mocks/seed/staff'
+import { seedCases } from '@/mocks/seed/visits'
+import type { User } from '@/types/models'
 
-type Account = (typeof seedAccounts)[number]
-
-type DbData = {
-  staff: Staff[]
-  accounts: Account[]
-  patients: Patient[]
-  visits: Visit[]
-  notifications: AppNotification[]
-  /** Radiology uploads that did not finish. */
-  uploadAlerts: UploadAlert[]
+export type DbData = {
+  users: User[]
+  accounts: AccountRow[]
+  patients: PatientRow[]
+  visits: VisitRow[]
+  imagingRequests: ImagingRow[]
+  images: XrayImageRow[]
+  analyses: AnalysisRow[]
+  diagnoses: DiagnosisRow[]
+  reports: ReportRow[]
+  prescriptions: PrescriptionRow[]
+  notifications: NotificationRow[]
   /** Password-reset links that were sent: token -> account email. */
   resetTokens: Record<string, string>
 }
 
 type DbState = DbData & {
-  /** Low-level setter used only by `src/api`. Components must go through the API + TanStack Query. */
+  /** Low-level setter used only by the mock server. Components go through the API layer. */
   update: (fn: (data: DbData) => Partial<DbData>) => void
   reset: () => void
 }
 
+const present = <T>(value: T | undefined): value is T => value !== undefined
+
 const initialData = (): DbData => ({
-  staff: seedStaff,
+  users: seedUsers,
   accounts: seedAccounts,
   patients: seedPatients,
-  visits: seedVisits,
+  visits: seedCases.map((c) => c.visit),
+  imagingRequests: seedCases.map((c) => c.imaging).filter(present),
+  images: seedCases.flatMap((c) => c.images),
+  analyses: seedCases.map((c) => c.analysis).filter(present),
+  diagnoses: [],
+  reports: [],
+  prescriptions: [],
   notifications: seedNotifications,
-  uploadAlerts: seedUploadAlerts,
   resetTokens: {},
 })
 
-/** Shared in-memory mock database, persisted to localStorage so every role sees the same data. */
+/** Shared mock database, persisted to localStorage so every role sees the same data. */
 export const useDb = create<DbState>()(
   persist(
     (set, get) => ({
@@ -49,9 +66,9 @@ export const useDb = create<DbState>()(
       reset: () => set(initialData()),
     }),
     // Bump `version` whenever the seed shape changes: older saved data is replaced by the new seed.
-    { name: 'xora-db', version: 7, migrate: () => initialData() as DbState },
+    { name: 'xora-db', version: 8, migrate: () => initialData() as DbState },
   ),
 )
 
-/** Read a snapshot outside React (used by the API layer). */
+/** Read a snapshot outside React (used by the mock server). */
 export const db = () => useDb.getState()

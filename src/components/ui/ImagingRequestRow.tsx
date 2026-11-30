@@ -1,20 +1,18 @@
 import { cn } from '@/lib/cn'
-import type { CaseStatus, Priority } from '@/types/domain'
+import type { BadgeStatus } from '@/types/domain'
 import { Button } from './Button'
-import { PendingTag } from './PendingTag'
-import { PriorityBadge } from './PriorityBadge'
 import { StatusBadge } from './StatusBadge'
 import { ActionCell, Cell, RowShell, TwoLine } from './TableRowParts'
 
-/** Column widths shared by the row and its table header (Figma "Imaging Request Row" 4024:3146). */
+/**
+ * Column widths shared by the row and its table header (Figma "Imaging Request Row" 4024:3146),
+ * widened to take the space of the removed Priority column.
+ */
 const IMAGING_REQUEST_COLUMNS = {
-  patient: 'w-[230px]',
-  // Figma: exam 200 / priority 110. Priority gets 20px from Exam so the "Priority pending" tag
-  // (requests created at Reception, not drawn in Figma) does not touch the status badge.
-  exam: 'w-[180px]',
-  requestedBy: 'w-[170px]',
-  priority: 'w-[130px]',
-  status: 'w-[150px]',
+  patient: 'w-[260px]',
+  exam: 'w-[240px]',
+  requestedBy: 'w-[200px]',
+  status: 'w-[160px]',
 }
 
 type ImagingRequestRowProps = {
@@ -27,16 +25,17 @@ type ImagingRequestRowProps = {
   requestedBy: string
   /** e.g. "Requested 10:05" */
   requestedAt: string
-  /** `null` = no priority yet: shows the Pending Tag. */
-  priority: Priority | null
-  status: CaseStatus
-  /** Button text: Open / Status / Resolve / Review (Figma 4032:10040). */
+  status: BadgeStatus
+  /** Button text: Open / Status / Resolve (Figma 4032:10040). */
   actionLabel?: string
   onOpen?: () => void
   className?: string
 }
 
-/** Radiology Technician — Imaging Requests table row (Figma "Imaging Request Row"). */
+/**
+ * Radiology Technician — Imaging Requests table row (Figma "Imaging Request Row"). The Figma
+ * Priority column is gone: a request has no priority before the AI result (API contract).
+ */
 export function ImagingRequestRow({ actionLabel = 'Open', ...p }: ImagingRequestRowProps) {
   const cols = IMAGING_REQUEST_COLUMNS
   return (
@@ -50,9 +49,6 @@ export function ImagingRequestRow({ actionLabel = 'Open', ...p }: ImagingRequest
       <Cell shrink className={cols.requestedBy}>
         <TwoLine primary={p.requestedBy} secondary={p.requestedAt} />
       </Cell>
-      <div role="cell" className={cn('flex shrink-0 items-start', cols.priority)}>
-        {p.priority ? <PriorityBadge level={p.priority} /> : <PendingTag className="h-7" />}
-      </div>
       <Cell className={cols.status}>
         <StatusBadge status={p.status} />
       </Cell>
@@ -68,7 +64,7 @@ export function ImagingRequestRow({ actionLabel = 'Open', ...p }: ImagingRequest
 
 const headerCell = 'min-w-0 truncate whitespace-nowrap'
 
-/** primary/25 header above the rows: Patient · Exam · Requested by · Priority · Status · Action. */
+/** primary/25 header above the rows: Patient · Exam · Requested by · Status · Action. */
 export function ImagingRequestHeader() {
   const cols = IMAGING_REQUEST_COLUMNS
   return (
@@ -84,9 +80,6 @@ export function ImagingRequestHeader() {
       </span>
       <span role="columnheader" className={cn(headerCell, 'shrink', cols.requestedBy)}>
         Requested by
-      </span>
-      <span role="columnheader" className={cn(headerCell, 'shrink-0', cols.priority)}>
-        Priority
       </span>
       <span role="columnheader" className={cn(headerCell, 'shrink-0', cols.status)}>
         Status

@@ -1,16 +1,16 @@
 import { useQuery } from '@tanstack/react-query'
 import {
   getPendingTasks,
-  getQueueSummary,
+  getQueue,
   getReceptionStats,
   getRecentRegistrations,
   queryKeys,
   type PendingTask,
-  type QueueSummary,
+  type PriorityQueue,
   type ReceptionStats,
 } from '@/api'
 import { toView, type ForcedView } from '@/features/shared/dashboard/cardView'
-import type { Patient } from '@/types/models'
+import type { PatientSummary } from '@/types/models'
 
 export type { ForcedView }
 
@@ -21,19 +21,26 @@ const EMPTY_STATS: ReceptionStats = {
   completedToday: 0,
 }
 
+const EMPTY_QUEUE: PriorityQueue = {
+  ready: [],
+  awaiting: [],
+  counts: { all: 0, ready: 0, awaiting: 0, critical: 0, urgent: 0, normal: 0 },
+  fairnessApplied: false,
+}
+
 /** The four independent reads behind the Receptionist dashboard. */
 export function useReceptionDashboard(forced: ForcedView) {
   const keys = queryKeys.receptionDashboard
   const stats = useQuery({ queryKey: keys.stats(), queryFn: getReceptionStats })
-  const recent = useQuery({ queryKey: keys.recent(), queryFn: () => getRecentRegistrations(4) })
-  const queue = useQuery({ queryKey: keys.queue(), queryFn: getQueueSummary })
+  const recent = useQuery({ queryKey: keys.recent(), queryFn: getRecentRegistrations })
+  const queue = useQuery({ queryKey: keys.queue(), queryFn: getQueue })
   const tasks = useQuery({ queryKey: keys.tasks(), queryFn: () => getPendingTasks(2) })
   const queries = [stats, recent, queue, tasks]
 
   return {
     stats: toView(stats, forced, EMPTY_STATS),
-    recent: toView<Patient[]>(recent, forced, []),
-    queue: toView<QueueSummary>(queue, forced, { ready: [], awaiting: [] }),
+    recent: toView<PatientSummary[]>(recent, forced, []),
+    queue: toView<PriorityQueue>(queue, forced, EMPTY_QUEUE),
     tasks: toView<PendingTask[]>(tasks, forced, []),
     /** A read failed with nothing cached to fall back on. */
     failed: forced === 'error' || queries.some((q) => q.isError && q.data === undefined),

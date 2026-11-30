@@ -1,4 +1,4 @@
-import type { CaseStatus, Priority, TimerState } from '@/types/domain'
+import type { BadgeStatus, Priority, TimerState } from '@/types/domain'
 import { Button } from './Button'
 import { PriorityBadge } from './PriorityBadge'
 import { StatusBadge } from './StatusBadge'
@@ -11,7 +11,7 @@ type CaseRowProps = {
   complaint: string
   priority: Priority
   timer: { state: TimerState; label: string }
-  status: CaseStatus
+  status: BadgeStatus
   onOpen?: () => void
   className?: string
 }

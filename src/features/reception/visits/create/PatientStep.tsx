@@ -1,5 +1,6 @@
 import { Avatar, Button, Checkbox } from '@/components/ui'
 import type { Patient } from '@/types/models'
+import { formatPhone } from '@/lib/patientRecord'
 import { Detail } from '../../patients/details/DetailCard'
 import { VisitCard } from '../shared/VisitCards'
 import { birthDate, patientMeta, shortDate } from '../shared/visitText'
@@ -64,16 +65,16 @@ function ConfirmPatientCard({
   return (
     <VisitCard title="Confirm the patient">
       <div className="flex items-center gap-[14px]">
-        <Avatar name={patient.name} size="hero" />
+        <Avatar name={patient.fullName} size="hero" />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <p className="truncate text-20-semibold text-gray-800">{patient.name}</p>
+          <p className="truncate text-20-semibold text-gray-800">{patient.fullName}</p>
           <p className="truncate text-14-regular text-gray-500">{patientMeta(patient)}</p>
         </div>
       </div>
       <div className="flex items-start gap-4">
         <Detail label="Date of birth" value={birthDate(patient.dateOfBirth)} />
-        <Detail label="Phone number" value={patient.phone || '—'} />
-        <Detail label="Registered on" value={shortDate(patient.registeredAt)} />
+        <Detail label="Phone number" value={formatPhone(patient.phone) || '—'} />
+        <Detail label="Registered on" value={shortDate(patient.createdAt)} />
       </div>
       <Checkbox
         label="I have checked that this is the correct patient"

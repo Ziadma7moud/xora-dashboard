@@ -1,6 +1,7 @@
 import { z } from 'zod'
-import type { NewPatient } from '@/api'
-import { formatPhone, isValidPhone } from '@/lib/patientRecord'
+import { compactPhone, isValidPhone } from '@/lib/patientRecord'
+import type { Gender } from '@/types/domain'
+import type { PatientInput } from '@/types/models'
 
 const today = () => new Date().toISOString().slice(0, 10)
 
@@ -31,9 +32,9 @@ export const registerPatientSchema = z.object({
       'Enter a valid date of birth.',
     ),
   // Kept as `string` (not narrowed) so the empty "Select" value is a valid form state.
-  sex: z
+  gender: z
     .string()
-    .refine((v): boolean => v === 'Male' || v === 'Female', 'Select the patient’s gender.'),
+    .refine((v): boolean => v === 'male' || v === 'female', 'Select the patient’s gender.'),
   phone: z.string().refine(isValidPhone, 'Enter a valid phone number.'),
   emergencyName: z.string().trim().min(1, CONTACT_REQUIRED),
   emergencyPhone: z
@@ -51,7 +52,7 @@ export const emptyRegisterValues: RegisterPatientValues = {
   nationalId: '',
   name: '',
   dateOfBirth: '',
-  sex: '',
+  gender: '',
   phone: '',
   emergencyName: '',
   emergencyPhone: '',
@@ -61,15 +62,15 @@ export const emptyRegisterValues: RegisterPatientValues = {
 
 export const compactNationalId = (v: string) => v.replace(/\s/g, '')
 
-export function toNewPatient(v: RegisterPatientValues): NewPatient {
+export function toNewPatient(v: RegisterPatientValues): PatientInput {
   return {
     nationalId: compactNationalId(v.nationalId),
-    name: v.name.trim().replace(/\s+/g, ' '),
+    fullName: v.name.trim().replace(/\s+/g, ' '),
     dateOfBirth: v.dateOfBirth,
-    sex: v.sex as NewPatient['sex'],
-    phone: formatPhone(v.phone),
-    emergencyContact: { name: v.emergencyName.trim(), phone: formatPhone(v.emergencyPhone) },
-    allergies: v.allergies.trim(),
-    conditions: v.conditions.trim(),
+    gender: v.gender as Gender,
+    phone: compactPhone(v.phone),
+    emergencyContact: { name: v.emergencyName.trim(), phone: compactPhone(v.emergencyPhone) },
+    allergies: v.allergies.trim() || undefined,
+    medicalConditions: v.conditions.trim() || undefined,
   }
 }

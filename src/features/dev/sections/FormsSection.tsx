@@ -14,7 +14,7 @@ import { DevItem, DevSection } from '../DevSection'
 
 const roles = [
   { value: 'receptionist', label: 'Receptionist' },
-  { value: 'radiology', label: 'Radiology Technician' },
+  { value: 'radiographer', label: 'Radiology Technician' },
   { value: 'doctor', label: 'Doctor' },
   { value: 'admin', label: 'Admin' },
 ]

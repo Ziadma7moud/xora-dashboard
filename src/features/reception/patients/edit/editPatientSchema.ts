@@ -1,7 +1,6 @@
 import { z } from 'zod'
-import type { PatientUpdate } from '@/api'
-import { formatPhone, isValidPhone } from '@/lib/patientRecord'
-import type { Patient } from '@/types/models'
+import { compactPhone, formatPhone, isValidPhone } from '@/lib/patientRecord'
+import type { Patient, PatientUpdate } from '@/types/models'
 
 const today = () => new Date().toISOString().slice(0, 10)
 
@@ -17,7 +16,7 @@ export const editPatientSchema = z.object({
   dateOfBirth: z
     .string()
     .refine((v) => /^\d{4}-\d{2}-\d{2}$/.test(v) && v <= today(), 'Enter a valid date of birth.'),
-  sex: z.enum(['Male', 'Female']),
+  gender: z.enum(['male', 'female']),
   phone: z.string().refine(isValidPhone, 'Enter a valid phone number.'),
   emergencyName: z.string().trim().min(1, 'Emergency contact name is required.'),
   emergencyPhone: z
@@ -31,21 +30,21 @@ export type EditPatientValues = z.infer<typeof editPatientSchema>
 
 export function toFormValues(p: Patient): EditPatientValues {
   return {
-    name: p.name,
+    name: p.fullName,
     dateOfBirth: p.dateOfBirth,
-    sex: p.sex,
-    phone: p.phone,
+    gender: p.gender,
+    phone: formatPhone(p.phone),
     emergencyName: p.emergencyContact?.name ?? '',
-    emergencyPhone: p.emergencyContact?.phone ?? '',
+    emergencyPhone: formatPhone(p.emergencyContact?.phone),
   }
 }
 
 export function toUpdate(v: EditPatientValues): PatientUpdate {
   return {
-    name: v.name.trim().replace(/\s+/g, ' '),
+    fullName: v.name.trim().replace(/\s+/g, ' '),
     dateOfBirth: v.dateOfBirth,
-    sex: v.sex,
-    phone: formatPhone(v.phone),
-    emergencyContact: { name: v.emergencyName.trim(), phone: formatPhone(v.emergencyPhone) },
+    gender: v.gender,
+    phone: compactPhone(v.phone),
+    emergencyContact: { name: v.emergencyName.trim(), phone: compactPhone(v.emergencyPhone) },
   }
 }

@@ -7,6 +7,7 @@ import { Alert, Button, Modal } from '@/components/ui'
 import { useDemoStore } from '@/demo/demoStore'
 import { useDemoKeys } from '@/demo/useDemoKeys'
 import { cn } from '@/lib/cn'
+import { seedId } from '@/mocks/ids'
 import type { Patient } from '@/types/models'
 import { FormActionBar } from '../shared/FormCard'
 import { DuplicatePatientNotice } from './DuplicatePatientNotice'
@@ -23,7 +24,7 @@ import {
 type Duplicate = { nationalId: string; patient: Patient; noticeOpen: boolean }
 
 /** Seeded patient the demo "D" key re-registers (Figma 2506:31427 shows Mona Said). */
-const DEMO_DUPLICATE_ID = 'PT-004182'
+const DEMO_DUPLICATE_ID = seedId('patient', 4182)
 
 type RegisterPatientFormProps = {
   onRegistered: (patient: Patient) => void
@@ -106,12 +107,12 @@ export function RegisterPatientForm({
           reset(
             {
               nationalId: p.nationalId ?? '',
-              name: p.name,
+              name: p.fullName,
               dateOfBirth: p.dateOfBirth,
-              sex: p.sex,
-              phone: '01X XXXX XXXX',
+              gender: p.gender,
+              phone: '010 0000 0000',
               emergencyName: 'Hany Said',
-              emergencyPhone: '01X XXXX XXXX',
+              emergencyPhone: '010 0000 0001',
               allergies: 'No known allergies',
               conditions: 'None reported',
             },

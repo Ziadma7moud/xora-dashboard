@@ -1,24 +1,15 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import {
-  addVisitToQueue,
-  createVisit,
-  OpenVisitError,
-  queryKeys,
-  QueueNotUpdatedError,
-} from '@/api'
-import type { Visit } from '@/types/models'
-
-/** Outcome card after "Confirm visit": created, or saved but not queued yet. */
-export type CreateResult = { visit: Visit; queued: boolean }
+import { createVisit, OpenVisitError, queryKeys } from '@/api'
+import type { Visit, VisitSummary } from '@/types/models'
 
 /**
  * Create ER visit mutations. A created visit must show up everywhere at once — Emergency Visits,
  * the dashboard, the patient's details and the queue — so every outcome invalidates all of them.
  */
-export function useCreateVisit({ onOpenVisit }: { onOpenVisit: (visitId: string) => void }) {
+export function useCreateVisit({ onOpenVisit }: { onOpenVisit: (visit: VisitSummary) => void }) {
   const queryClient = useQueryClient()
-  const [result, setResult] = useState<CreateResult | null>(null)
+  const [result, setResult] = useState<Visit | null>(null)
   const [failed, setFailed] = useState(false)
 
   const refreshAll = () => {
@@ -33,26 +24,15 @@ export function useCreateVisit({ onOpenVisit }: { onOpenVisit: (visitId: string)
     onMutate: () => setFailed(false),
     onSuccess: (visit) => {
       refreshAll()
-      setResult({ visit, queued: true })
+      setResult(visit)
     },
     onError: (error) => {
-      if (error instanceof QueueNotUpdatedError) {
+      if (error instanceof OpenVisitError) {
         refreshAll()
-        setResult({ visit: error.visit, queued: false })
-      } else if (error instanceof OpenVisitError) {
-        refreshAll()
-        onOpenVisit(error.visitId)
+        onOpenVisit(error.visit)
       } else {
         setFailed(true)
       }
-    },
-  })
-
-  const retryQueue = useMutation({
-    mutationFn: addVisitToQueue,
-    onSuccess: (visit) => {
-      refreshAll()
-      setResult({ visit, queued: true })
     },
   })
 
@@ -63,7 +43,5 @@ export function useCreateVisit({ onOpenVisit }: { onOpenVisit: (visitId: string)
     dismissFailure: () => setFailed(false),
     create: create.mutate,
     creating: create.isPending,
-    retryQueue: () => result && retryQueue.mutate(result.visit.id),
-    retryingQueue: retryQueue.isPending,
   }
 }

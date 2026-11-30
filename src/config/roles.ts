@@ -5,6 +5,8 @@ type RoleConfig = {
   basePath: string
   /** Role name shown in the account menu. */
   label: string
+  /** Job title under the name in the App Header (the contract has no separate title field). */
+  jobTitle: string
   /** Header search placeholder (Figma App Header on each role's dashboard). */
   searchPlaceholder: string
   /** Page the header search opens (Figma prototype: header field → full search page). */
@@ -16,19 +18,27 @@ export const roles: Record<Role, RoleConfig> = {
   receptionist: {
     basePath: '/reception',
     label: 'Receptionist',
+    jobTitle: 'Receptionist',
     searchPlaceholder: 'Search patients',
     searchPath: '/reception/patients/search',
   },
-  radiology: {
+  radiographer: {
     basePath: '/radiology',
     label: 'Radiology Technician',
+    jobTitle: 'Radiology Technician',
     searchPlaceholder: 'Search requests, patients or visit ID',
     searchPath: '/radiology/requests',
   },
-  doctor: { basePath: '/doctor', label: 'Doctor', searchPlaceholder: 'Search cases or patients' },
+  doctor: {
+    basePath: '/doctor',
+    label: 'Doctor',
+    jobTitle: 'Emergency Physician',
+    searchPlaceholder: 'Search cases or patients',
+  },
   admin: {
     basePath: '/admin',
     label: 'Admin',
+    jobTitle: 'System Administrator',
     searchPlaceholder: 'Search staff, roles or activity',
   },
 }

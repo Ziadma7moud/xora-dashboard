@@ -18,9 +18,9 @@ export function VerificationCard({
 }) {
   const wrong = v.phase === 'mismatch' || v.phase === 'reported'
   const items = [
-    { label: 'Full name matches the wristband', value: request.patient.name },
+    { label: 'Full name matches the wristband', value: request.patient.fullName },
     { label: 'Date of birth matches', value: birthDate(request.patient.dateOfBirth) },
-    { label: 'Visit ID matches the request', value: request.id },
+    { label: 'Visit ID matches the request', value: request.visitCode },
     { label: 'Body part and side confirmed', value: bodySide(request) },
   ]
 
@@ -77,12 +77,12 @@ export function RecordOnFileCard({ request }: { request: ImagingRequestDetails }
     <RequestCard title="Record on file">
       <div className="flex flex-col gap-5">
         <FieldRow>
-          <InfoField label="Full name" value={request.patient.name} />
+          <InfoField label="Full name" value={request.patient.fullName} />
           <InfoField label="Date of birth" value={birthDate(request.patient.dateOfBirth)} />
         </FieldRow>
         <FieldRow>
-          <InfoField label="Patient ID" value={request.patient.id} />
-          <InfoField label="Visit ID" value={request.id} />
+          <InfoField label="Patient ID" value={request.patient.patientCode} />
+          <InfoField label="Visit ID" value={request.visitCode} />
         </FieldRow>
         <InfoField label="Exam" value={examWithSide(request)} />
       </div>

@@ -18,7 +18,7 @@ export function RegisterPatientPage() {
     return (
       <ResultCard
         title="Patient registered"
-        description={`Patient file ${registered.id} was created for ${registered.name}. You can now create an emergency visit.`}
+        description={`Patient file ${registered.patientCode} was created for ${registered.fullName}. You can now create an emergency visit.`}
         actions={
           <>
             <Button onClick={() => navigate(`/reception/visits/new?patient=${registered.id}`)}>

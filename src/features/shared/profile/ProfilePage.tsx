@@ -1,8 +1,12 @@
 import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { AccountStatusBadge, Avatar, Button, InfoField, PageTitle } from '@/components/ui'
+import { roles } from '@/config/roles'
 import { useShell } from '@/layouts/shellContext'
-import { daysAgoLabel, formatDate, formatDayTime, formatDayTimeInline } from '@/lib/dates'
+import { browserName } from '@/lib/browser'
+import { formatDate, formatDayTime, formatDayTimeInline } from '@/lib/dates'
+import { formatPhone } from '@/lib/patientRecord'
+import { useAuthStore } from '@/store/authStore'
 import { ProfileCard, ProfileLoadState, TwoColumns } from './ProfileCard'
 import { useCurrentUser } from './useCurrentUser'
 
@@ -11,6 +15,7 @@ export function ProfilePage() {
   const { data: user, error, refetch } = useCurrentUser()
   const { openLogout } = useShell()
   const navigate = useNavigate()
+  const startedAt = useAuthStore((s) => s.session?.startedAt)
 
   const title = (
     <PageTitle
@@ -36,7 +41,8 @@ export function ProfilePage() {
     )
   }
 
-  const p = user.profile
+  const { jobTitle } = roles[user.role]
+  const department = user.department?.name ?? '—'
   return (
     <div className="flex flex-col gap-4">
       {title}
@@ -47,14 +53,18 @@ export function ProfilePage() {
           <div className="flex min-w-0 flex-col items-start gap-1">
             <p className="text-24-semibold text-gray-800">{user.name}</p>
             <p className="text-14-regular text-gray-500">
-              {user.title} · {p.department}
+              {jobTitle} · {department}
             </p>
             <AccountStatusBadge status={user.status} />
           </div>
         </div>
         <div className="flex shrink-0 gap-10">
-          <InfoField label="Staff ID" value={p.staffId} />
-          <InfoField label="Last login" value={formatDayTime(p.lastLoginAt)} />
+          {/* The API has no staff number or shift yet (docs/figma-issues.md). */}
+          <InfoField label="Staff ID" value="—" />
+          <InfoField
+            label="Last login"
+            value={user.lastActiveAt ? formatDayTime(user.lastActiveAt) : '—'}
+          />
         </div>
       </section>
 
@@ -64,18 +74,18 @@ export function ProfilePage() {
             fields={[
               ['Full name', user.name],
               ['Email', user.email],
-              ['Phone number', p.phone],
-              ['Preferred language', p.language],
+              ['Phone number', formatPhone(user.phone) || '—'],
+              ['Preferred language', 'English'],
             ]}
           />
         </ProfileCard>
         <ProfileCard title="Work information">
           <FieldGrid
             fields={[
-              ['Role', user.title],
-              ['Department', p.department],
-              ['Shift', p.shift],
-              ['Joined', formatDate(p.joinedAt)],
+              ['Role', jobTitle],
+              ['Department', department],
+              ['Shift', '—'],
+              ['Joined', formatDate(user.createdAt)],
             ]}
           />
           <p className="text-12-regular text-gray-400">
@@ -85,14 +95,14 @@ export function ProfilePage() {
       </TwoColumns>
 
       <ProfileCard title="Security" gap={1}>
-        <SecurityRow title="Password" detail={`Last changed ${daysAgoLabel(p.passwordChangedAt)}`}>
+        <SecurityRow title="Password" detail="Last changed —">
           <Button variant="neutral" onClick={() => navigate('password')}>
             Change password
           </Button>
         </SecurityRow>
         <SecurityRow
           title="Current session"
-          detail={`${p.sessionDevice} · Started ${formatDayTimeInline(p.lastLoginAt)}`}
+          detail={`${browserName()}${startedAt ? ` · Started ${formatDayTimeInline(startedAt)}` : ''}`}
         >
           <Button variant="text" onClick={openLogout}>
             Log out

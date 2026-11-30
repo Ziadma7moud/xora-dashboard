@@ -1,0 +1,124 @@
+/** Builds response bodies (contract schemas) from the stored rows. */
+import { OPEN_STATUSES, MAX_WAIT_MINUTES } from '@/config/queue'
+import { ageOf } from '@/lib/patientRecord'
+import { db } from '@/store/db'
+import type {
+  Analysis,
+  AppNotification,
+  ImagingRequest,
+  Patient,
+  PatientSummary,
+  Visit,
+  VisitSummary,
+} from '@/types/models'
+import type { AnalysisRow, ImagingRow, NotificationRow, PatientRow, VisitRow } from '../rows'
+import { notFound } from './router'
+
+/** A copy of a row without the field only the server uses. */
+function without<T extends object, K extends keyof T>(row: T, key: K): Omit<T, K> {
+  const copy = { ...row }
+  delete copy[key]
+  return copy
+}
+
+function find<T extends { id: string }>(rows: T[], id: string, what: string): T {
+  const row = rows.find((r) => r.id === id)
+  if (!row) throw notFound(what)
+  return row
+}
+
+export const findPatient = (id: string) => find(db().patients, id, 'Patient')
+export const findVisit = (id: string) => find(db().visits, id, 'Visit')
+export const findImaging = (id: string) => find(db().imagingRequests, id, 'Imaging request')
+
+export const userName = (id: string) => db().users.find((u) => u.id === id)?.name ?? ''
+
+export const isOpenVisit = (v: VisitRow) => OPEN_STATUSES.includes(v.status)
+
+const hasOpenVisit = (patientId: string) =>
+  db().visits.some((v) => v.patientId === patientId && isOpenVisit(v))
+
+/** A record is incomplete without a phone number or a full emergency contact. */
+const isIncomplete = (p: PatientRow) =>
+  !p.phone || !p.emergencyContact?.name || !p.emergencyContact.phone
+
+export const toPatient = (p: PatientRow): Patient => ({
+  ...p,
+  age: ageOf(p.dateOfBirth),
+  hasOpenVisit: hasOpenVisit(p.id),
+  isIncomplete: isIncomplete(p),
+})
+
+export function toPatientSummary(p: PatientRow): PatientSummary {
+  const { id, patientCode, fullName, gender, phone, createdAt } = p
+  return {
+    id,
+    patientCode,
+    fullName,
+    gender,
+    phone,
+    createdAt,
+    age: ageOf(p.dateOfBirth),
+    hasOpenVisit: hasOpenVisit(id),
+    isIncomplete: isIncomplete(p),
+  }
+}
+
+export function toVisitSummary(v: VisitRow): VisitSummary {
+  const { id, visitCode, reasonForVisit, arrivalTime, status, priority, dueAt } = v
+  return {
+    id,
+    visitCode,
+    patient: toPatientSummary(findPatient(v.patientId)),
+    reasonForVisit,
+    arrivalTime,
+    status,
+    priority,
+    dueAt,
+    assignedDoctor: v.assignedDoctorId
+      ? { id: v.assignedDoctorId, name: userName(v.assignedDoctorId) }
+      : null,
+  }
+}
+
+export const toVisit = (v: VisitRow): Visit => ({
+  ...toVisitSummary(v),
+  prioritySetAt: v.prioritySetAt,
+  maxWaitMinutes: v.priority ? MAX_WAIT_MINUTES[v.priority] : null,
+  fairnessApplied: v.fairnessApplied,
+  disposition: v.disposition,
+  completedAt: v.completedAt,
+  cancelReason: v.cancelReason,
+  createdBy: v.createdBy,
+  timeline: v.timeline,
+})
+
+export const toAnalysis = (row: AnalysisRow): Analysis => without(row, 'answersAt')
+
+export function toImagingRequest(r: ImagingRow): ImagingRequest {
+  const visit = findVisit(r.visitId)
+  const p = findPatient(visit.patientId)
+  const { requestedById, ...row } = r
+  const analysis = db().analyses.find((a) => a.imagingRequestId === r.id)
+  return {
+    ...row,
+    visitCode: visit.visitCode,
+    patient: {
+      id: p.id,
+      patientCode: p.patientCode,
+      fullName: p.fullName,
+      dateOfBirth: p.dateOfBirth,
+      age: ageOf(p.dateOfBirth),
+      gender: p.gender,
+    },
+    requestedBy: userName(requestedById),
+    waitingMinutes: Math.max(0, Math.floor((Date.now() - Date.parse(r.requestedAt)) / 60_000)),
+    uploadedViews: db()
+      .images.filter((i) => i.imagingRequestId === r.id)
+      .map((i) => i.view),
+    verifiedAt: r.verifiedAt,
+    analysisStatus: analysis?.status,
+  }
+}
+
+export const toNotification = (row: NotificationRow): AppNotification => without(row, 'userId')

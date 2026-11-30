@@ -71,7 +71,6 @@ export function DataSection() {
           view="AP + Lateral · Left"
           requestedBy="Dr. Karim Adel"
           requestedAt="Requested 10:05"
-          priority="critical"
           status="imaging-pending"
           onOpen={() => {}}
         />

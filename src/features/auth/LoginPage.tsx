@@ -47,10 +47,11 @@ export function LoginPage() {
   })
   const mutation = useMutation({
     mutationFn: login,
-    onSuccess: ({ session, user }) => {
+    onSuccess: ({ token, user }) => {
+      queryClient.clear()
       queryClient.setQueryData(queryKeys.me(user.id), user)
-      signIn(session)
-      navigate(dashboardPath(session.role), { replace: true })
+      signIn({ token, userId: user.id, role: user.role, startedAt: new Date().toISOString() })
+      navigate(dashboardPath(user.role), { replace: true })
     },
     onError: (error) => setBanner(isNetworkError(error) ? 'server' : 'invalid'),
   })

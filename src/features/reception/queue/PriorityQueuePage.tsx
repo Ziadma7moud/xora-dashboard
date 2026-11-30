@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Alert, Button, FilterChip, PageTitle } from '@/components/ui'
-import { FAIRNESS_CRITICAL_STREAK } from '@/config/queue'
+import { FAIRNESS_QUOTA } from '@/config/queue'
 import { useDemoStore } from '@/demo/demoStore'
 import { useDemoKeys } from '@/demo/useDemoKeys'
 import { formatTime } from '@/lib/dates'
@@ -155,8 +155,8 @@ function QueueBanner({
   if (banner === 'fairness') {
     return (
       <Alert banner type="info" title="Fairness rule applied" onDismiss={onDismiss}>
-        After {FAIRNESS_CRITICAL_STREAK} consecutive critical cases, the patient who has waited
-        longest is called next.
+        After {FAIRNESS_QUOTA} consecutive critical cases, the patient who has waited longest is
+        called next.
       </Alert>
     )
   }
@@ -170,7 +170,7 @@ function QueueBanner({
       onAction={() => {
         const first = queue.overdue[0]!
         queue.reveal(first)
-        document.getElementById(`queue-${first.id}`)?.scrollIntoView({ block: 'nearest' })
+        document.getElementById(`queue-${first.visitId}`)?.scrollIntoView({ block: 'nearest' })
       }}
       onDismiss={onDismiss}
     >

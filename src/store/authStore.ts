@@ -8,7 +8,7 @@ type AuthState = {
   signOut: () => void
 }
 
-/** Signed-in session, persisted so a page refresh keeps the user logged in. */
+/** Signed-in session (token + role), persisted so a page refresh keeps the user logged in. */
 export const useAuthStore = create<AuthState>()(
   persist(
     (set) => ({
@@ -16,6 +16,11 @@ export const useAuthStore = create<AuthState>()(
       signIn: (session) => set({ session }),
       signOut: () => set({ session: null }),
     }),
-    { name: 'xora-session' },
+    // Version 1: sessions carry the API token. Older sessions have to sign in again.
+    {
+      name: 'xora-session',
+      version: 1,
+      migrate: () => ({ session: null }) as unknown as AuthState,
+    },
   ),
 )

@@ -5,8 +5,8 @@ import { FormCard } from '../shared/FormCard'
 import { CONTACT_REQUIRED, type RegisterPatientValues } from './registerPatientSchema'
 
 const genderOptions = [
-  { value: 'Male', label: 'Male' },
-  { value: 'Female', label: 'Female' },
+  { value: 'male', label: 'Male' },
+  { value: 'female', label: 'Female' },
 ]
 
 type RegisterPatientFieldsProps = {
@@ -74,12 +74,12 @@ export function RegisterPatientFields({
             />
             <Controller
               control={control}
-              name="sex"
+              name="gender"
               render={({ field }) => (
                 <Select
                   label="Gender *"
                   options={genderOptions}
-                  error={errors.sex?.message}
+                  error={errors.gender?.message}
                   className="min-w-0 flex-1"
                   {...field}
                 />

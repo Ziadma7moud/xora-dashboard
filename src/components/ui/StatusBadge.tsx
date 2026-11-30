@@ -1,13 +1,15 @@
 import { Clock, LoaderCircle } from 'lucide-react'
 import { STATUS_LABEL } from '@/config/statuses'
 import { cn } from '@/lib/cn'
-import type { CaseStatus } from '@/types/domain'
+import type { BadgeStatus } from '@/types/domain'
 
-const statuses: Record<CaseStatus, { box: string; dot: string }> = {
+const statuses: Record<BadgeStatus, { box: string; dot: string }> = {
   waiting: { box: 'bg-gray-50 text-gray-700', dot: 'bg-gray-700' },
   called: { box: 'bg-primary-50 text-primary-700', dot: 'bg-primary-700' },
   'being-reviewed': { box: 'bg-primary-100 text-primary-800', dot: 'bg-primary-800' },
   completed: { box: 'bg-green-50 text-green-700', dot: 'bg-green-700' },
+  // Not drawn in Figma: the contract can cancel a visit.
+  cancelled: { box: 'bg-gray-50 text-gray-500', dot: 'bg-gray-400' },
   'missing-information': { box: 'bg-warning-100 text-warning-800', dot: 'bg-warning-800' },
   'imaging-pending': { box: 'bg-gray-50 text-gray-700', dot: '' },
   'ai-processing': { box: 'bg-primary-50 text-primary-700', dot: '' },
@@ -17,7 +19,7 @@ const statuses: Record<CaseStatus, { box: string; dot: string }> = {
 }
 
 /** Case, queue and AI-analysis status pill (Figma "Status Badge"). */
-export function StatusBadge({ status, className }: { status: CaseStatus; className?: string }) {
+export function StatusBadge({ status, className }: { status: BadgeStatus; className?: string }) {
   const s = statuses[status]
   return (
     <span

@@ -38,8 +38,44 @@ until the design is updated. Frame IDs are in `docs/figma-index.md`.
 | 8 | Radiology › Patient Verification | **Confirm identity or Report mismatch could not be saved.** | Error Alert "Could not save" / "Check your connection and try again." (in the dialog for Report mismatch). |
 | 9 | Receptionist, Doctor › Notifications | **The notification sent after a mismatch report** ("The reception desk and Dr. Karim Adel will be notified"). | Needs-attention notification "Identity mismatch reported": "{patient} · {visit}: the wristband does not match the imaging request. Radiology paused the request." |
 
+## API contract vs Figma
+
+`docs/api/openapi.yaml` is the source of truth for data and flow. These frames show something the
+contract changes or does not have. The designer or the back-end team has to close each one.
+
+### The flow changed
+
+| # | Where | Figma | What the app does now |
+|---|-------|-------|-----------------------|
+| C1 | Create ER visit (review, result), Priority queue, Visit details | A new visit goes to imaging ("Imaging Pending", "Awaiting imaging and analysis"). | A new visit is `registered` and waits in the doctor queue for a first exam. Copy changed to say so ("Waiting for first exam", "First doctor exam — pending"). |
+| C2 | Radiology › Dashboard, Imaging Requests, request header | Priority column, Priority pending tag, Critical / Urgent / Normal chips, "Critical waiting" card, priority-based timer. | All removed: no priority before the AI result. Lists sort by waiting time; the header shows "Waiting N min"; three stat cards. |
+| C3 | Priority Badge note | Max wait Critical not given, Urgent ≈ 10–15 min. | 0 / 15 / 30 min counted from the AI result (`dueAt`). A critical case is overdue at once. |
+| C4 | Create ER visit › "Visit created, queue not updated" (`2549:48506`) | Creating and queueing are two writes. | State removed: `POST /visits` queues the patient itself. |
+| C5 | Status Badge | No "Cancelled" variant; visit status "Missing Information". | Added a gray "Cancelled" badge. No visit status maps to Missing Information. |
+
+### Missing from the contract
+
+| # | Where | Needed by Figma | What the app does now |
+|---|-------|-----------------|-----------------------|
+| C6 | Patient Verification › Report mismatch (`4033:11758`, `4413:47645`), "Missing information" request | An endpoint to report a mismatch and pause the request. | Mock mode notifies Reception and the doctor; nothing is paused or stored. In `http` mode the dialog says it is not part of the API yet. |
+| C7 | Patient Verification | A wristband patient ID. `verify` takes date of birth, visit code and body part only; no "verified by". | The wristband is checked in the browser; the footer reads "Verified at 10:31". |
+| C8 | My Profile, Edit profile | Staff ID, shift, preferred language, password last changed, job title, editable email, "Last updated". | Staff ID, shift and last changed show "—". Language is fixed "English". Job title comes from the role. Email is read-only. "Last updated" is gone. |
+| C9 | Notification details | Priority, timer and detail fields; tag "urgent / normal". | Title, body, link button and time. Tag and filter chip follow the notification `type`. |
+| C10 | Patient details | "Registered by". | The sentence ends after the time. |
+| C11 | Patient list | Filter chips, KPI cards, last visit. | Computed in the browser from `GET /patients`, `/visits` and `/patients/{id}/visits`: many requests on a large data set. Ask for `filter` and statistics. |
+| C12 | Emergency Visits, queue, dashboards | "Seen after" time, reason for visit in the queue panel, upload time. | Read from `GET /visits/{id}` per row that needs it. |
+| C13 | Imaging Request Details | Mismatch and upload alerts as their own records. | Upload alerts are unread `system` notifications linked to an imaging request. |
+| C14 | Phone numbers | Masked "01X XXXX XXXX". | The contract needs 11 digits; the seed uses made-up numbers. |
+| C15 | Queue and dashboard counts | "Active 6, awaiting 2". | Every open visit is in the queue, so the seed shows 9 active, 5 awaiting. |
+
+### Contract points to confirm
+
+- The `/queue` example gives a `registered` visit the priority `critical`, against the rule that no priority exists before the AI.
+- The login example has no user object, so Prism answers every login with role `admin`.
+- `DiagnosisInput` requires `aiComparison` even for a case with no X-ray.
+- `priorityThresholds` (70 / 40) are marked "to confirm after testing the model".
+
 ## Open questions
 
 - **"Medial" typo:** please confirm the frame it appears in, so we can check the app copy there.
-- **Fairness rule:** the Fairness banner says "After 3 consecutive critical cases". The Queue Item note says the number is "not defined yet". The app uses **3** (`src/config/queue.ts`). Please confirm.
-- **Critical max wait:** the Priority Badge note gives Urgent ≈ 10–15 min and Normal ≈ 30 min, but no limit for Critical. The app assumes **5 min** and **15 min** for Urgent (`src/config/queue.ts`).
+- **Resolved by the API contract:** the fairness quota is **3**; the maximum waits are 0 / 15 / 30 min (`src/config/queue.ts`). Items 8–13 and 15 above describe the data before the contract.

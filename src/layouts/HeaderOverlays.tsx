@@ -5,13 +5,13 @@ import { roles } from '@/config/roles'
 import { NotificationsPanel } from '@/features/shared/notifications/NotificationsPanel'
 import { useClickOutside } from '@/hooks/useClickOutside'
 import type { Role } from '@/types/domain'
-import type { Staff } from '@/types/models'
+import type { User } from '@/types/models'
 
 export type OpenOverlay = 'notifications' | 'account' | null
 
 type HeaderOverlaysProps = {
   role: Role
-  user: Staff | undefined
+  user: User | undefined
   open: OpenOverlay
   onClose: () => void
   onLogout: () => void

@@ -1,6 +1,6 @@
 import { Info } from 'lucide-react'
 import { cn } from '@/lib/cn'
-import type { CaseStatus } from '@/types/domain'
+import type { BadgeStatus } from '@/types/domain'
 import { Button } from './Button'
 import { FractureSuspicionIndicator } from './FractureSuspicionIndicator'
 import { StatusBadge } from './StatusBadge'
@@ -8,7 +8,7 @@ import { StatusBadge } from './StatusBadge'
 export type AIResultState =
   'waiting' | 'processing' | 'completed' | 'doctor-review' | 'failed' | 'escalation' | 'missing'
 
-const badge: Record<AIResultState, CaseStatus> = {
+const badge: Record<AIResultState, BadgeStatus> = {
   waiting: 'imaging-pending',
   processing: 'ai-processing',
   completed: 'ai-completed',
