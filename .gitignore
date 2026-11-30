@@ -21,6 +21,9 @@ dist-ssr
 # Claude Code local settings
 .claude/settings.local.json
 
+# Claude Code scratch output
+graphify-out/
+
 # Editor / OS
 .vscode/*
 !.vscode/extensions.json
