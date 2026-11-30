@@ -3760,10 +3760,11 @@ export interface components {
                 gender?: components["schemas"]["Gender"];
             };
             /**
-             * @description null until the AI result arrives
+             * @description null until the AI result arrives (status waiting_doctor or later).
              * @example null
+             * @enum {string|null}
              */
-            priority?: components["schemas"]["Priority"] | null;
+            priority?: "critical" | "urgent" | "normal" | null;
             /** @example registered */
             status?: components["schemas"]["VisitStatus"];
             /** Format: date-time */
@@ -3899,7 +3900,11 @@ export interface components {
             clinicalFindings?: string;
             severity?: components["schemas"]["Severity"];
             disposition?: components["schemas"]["Disposition"];
-            aiComparison?: components["schemas"]["AiComparison"] | null;
+            /**
+             * @description Required only when the visit has a completed AI analysis; null/omitted when there was no X-ray.
+             * @enum {string|null}
+             */
+            aiComparison?: "agree" | "disagree" | "unclear" | null;
             isDraft: boolean;
         };
         Diagnosis: components["schemas"]["DiagnosisInput"] & {

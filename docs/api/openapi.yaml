@@ -2194,11 +2194,11 @@ components:
             age: { type: integer, example: 35 }
             gender: { $ref: '#/components/schemas/Gender' }
         priority:
+          type: string
           nullable: true
-          allOf:
-            - $ref: '#/components/schemas/Priority'
-          description: null until the AI result arrives
+          enum: [critical, urgent, normal]
           example: null
+          description: null until the AI result arrives (status waiting_doctor or later).
         status:
           allOf:
             - $ref: '#/components/schemas/VisitStatus'
@@ -2316,9 +2316,10 @@ components:
         severity: { $ref: '#/components/schemas/Severity' }
         disposition: { $ref: '#/components/schemas/Disposition' }
         aiComparison:
+          type: string
           nullable: true
-          allOf:
-            - $ref: '#/components/schemas/AiComparison'
+          enum: [agree, disagree, unclear]
+          description: Required only when the visit has a completed AI analysis; null/omitted when there was no X-ray.
         isDraft: { type: boolean }
     Diagnosis:
       allOf:
