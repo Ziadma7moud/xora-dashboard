@@ -55,6 +55,10 @@ export type PrescriptionRow = Prescription
 export type AnalysisRow = Analysis & {
   /** When the pretend AI service answers; `null` = it stays as seeded. */
   answersAt: string | null
+  /** Seeded failing request: the pretend AI fails it, on every retry too. */
+  alwaysFails?: boolean
+  /** When radiology escalated the failed analysis to the admin. Not in the contract. */
+  escalatedAt?: string | null
 }
 
 export type NotificationRow = AppNotification & { userId: string }

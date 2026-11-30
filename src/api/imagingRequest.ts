@@ -1,24 +1,37 @@
 /** One imaging request: order, verification, upload and AI analysis. */
 import { eventAt } from '@/lib/visit'
+import { escalateAnalysisInMock, escalatedAtInMock } from '@/mocks/server/escalation'
 import { reportMismatchInMock } from '@/mocks/server/mismatch'
-import type { Analysis, ImagingRequest, ImagingRequestInput, XrayImage } from '@/types/models'
+import type {
+  Analysis,
+  ImagingRequest,
+  ImagingRequestInput,
+  TimelineEvent,
+  XrayImage,
+} from '@/types/models'
 import type { View } from '@/types/domain'
-import { ApiError, request } from './client'
+import { ApiError, request, simulatedFailure } from './client'
 import { API_MODE } from './config'
 import { getVisit } from './visits'
 
 /**
- * Imaging Request Details / Patient Verification / X-ray Upload: the request plus the visit's
- * arrival and the time its X-rays were last uploaded (both on the visit).
+ * The request pages: the request plus the visit's arrival, the time its X-rays were last uploaded
+ * and its timeline (all on the visit).
  */
 export type ImagingRequestDetails = ImagingRequest & {
   arrivalTime: string
   uploadedAt: string | null
+  timeline: TimelineEvent[]
 }
 
 async function withArrival(r: ImagingRequest): Promise<ImagingRequestDetails> {
   const visit = await getVisit(r.visitId)
-  return { ...r, arrivalTime: visit.arrivalTime, uploadedAt: eventAt(visit, 'xray_uploaded') }
+  return {
+    ...r,
+    arrivalTime: visit.arrivalTime,
+    uploadedAt: eventAt(visit, 'xray_uploaded'),
+    timeline: visit.timeline ?? [],
+  }
 }
 
 /** GET /imaging-requests/{id} */
@@ -45,7 +58,8 @@ export async function confirmPatientIdentity(
   const verified = await request<ImagingRequest>('POST', `/imaging-requests/${r.id}/verify`, {
     body,
   })
-  return { ...verified, arrivalTime: r.arrivalTime, uploadedAt: r.uploadedAt }
+  const { arrivalTime, uploadedAt, timeline } = r
+  return { ...verified, arrivalTime, uploadedAt, timeline }
 }
 
 /**
@@ -92,6 +106,35 @@ export const getAnalysis = (imagingRequestId: string) =>
 /** POST /imaging-requests/{id}/analysis/retry */
 export const retryAnalysis = (imagingRequestId: string) =>
   request<Analysis>('POST', `/imaging-requests/${imagingRequestId}/analysis/retry`)
+
+/** AI Analysis Status. `analysis` is `null` when the request has no analysis record (404). */
+export type AnalysisState = { analysis: Analysis | null; escalatedAt: string | null }
+
+export async function getAnalysisState(imagingRequestId: string): Promise<AnalysisState> {
+  try {
+    const analysis = await getAnalysis(imagingRequestId)
+    // The contract has no escalation field, so only the mock remembers it.
+    const escalatedAt = API_MODE === 'mock' ? escalatedAtInMock(imagingRequestId) : null
+    return { analysis, escalatedAt }
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) {
+      return { analysis: null, escalatedAt: null }
+    }
+    throw error
+  }
+}
+
+/**
+ * "Escalate to admin" (Figma 4413:47501). The contract has no endpoint for it yet
+ * (docs/figma-issues.md), so only the mock can mark the analysis and notify the admin.
+ */
+export async function escalateAnalysis(imagingRequestId: string): Promise<void> {
+  if (API_MODE === 'http') {
+    throw new ApiError('Escalating to the administrator is not part of the API yet.', 501)
+  }
+  simulatedFailure()
+  await escalateAnalysisInMock(imagingRequestId)
+}
 
 /** GET /visits/{id}/images */
 export const getVisitImages = (visitId: string) =>

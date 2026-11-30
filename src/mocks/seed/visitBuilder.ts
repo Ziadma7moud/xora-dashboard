@@ -46,13 +46,16 @@ export type SeededCase = {
   images: XrayImageRow[]
 }
 
+/** A seeded failure comes two minutes after the upload, as in Figma (10:38 → 10:40). */
+const failedAt = (uploaded: string) => new Date(Date.parse(uploaded) + 120_000).toISOString()
+
 function visitOf(s: CaseSpec): VisitRow {
   const priority = s.ai ? priorityFor(s.ai.suspicion) : null
   const events = [
     timelineEvent('visit_created', s.arrived, MONA),
     s.xray && timelineEvent('xray_requested', s.xray.requested, KARIM),
     s.xray?.uploaded && timelineEvent('xray_uploaded', s.xray.uploaded, OMAR),
-    s.xray?.failed && timelineEvent('ai_failed', s.xray.uploaded!, SYSTEM),
+    s.xray?.failed && timelineEvent('ai_failed', failedAt(s.xray.uploaded!), SYSTEM),
     s.ai && timelineEvent('ai_completed', s.ai.at, SYSTEM),
     s.assigned && timelineEvent('assigned', s.assigned, KARIM),
     s.review && timelineEvent('review_started', s.review, KARIM),
@@ -124,11 +127,12 @@ export function buildCase(s: CaseSpec): SeededCase {
     boxes: [],
     modelName: 'xora-fracture',
     modelVersion: '1.0',
-    attempts: failed ? 2 : 1,
+    attempts: 1,
     startedAt: uploaded,
     completedAt: s.ai?.at ?? null,
     error: failed ? 'The analysis could not be completed.' : null,
     answersAt: null,
+    alwaysFails: failed,
   }
   return { visit, imaging, analysis, images }
 }

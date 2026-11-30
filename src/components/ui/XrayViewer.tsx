@@ -23,6 +23,8 @@ type XrayViewerProps = {
   /** Shows the "Image quality may be insufficient" warning. */
   lowQuality?: boolean
   overlayDefault?: boolean
+  /** Shows "AI overlay: Off" as plain text, for roles that cannot view AI findings. */
+  overlayLocked?: boolean
   onNotifyRadiology?: () => void
   onRetry?: () => void
   className?: string
@@ -81,6 +83,7 @@ export function XrayViewer({
   boxes = [],
   lowQuality,
   overlayDefault = false,
+  overlayLocked,
   onNotifyRadiology,
   onRetry,
   className,
@@ -127,7 +130,13 @@ export function XrayViewer({
           <Maximize />
         </ToolButton>
         <span className="flex-1" />
-        {loaded && boxes.length > 0 && (
+        {overlayLocked && (
+          <p className="flex items-center gap-3 text-12-medium text-gray-25">
+            AI overlay: Off
+            <Eye className="size-5" aria-hidden />
+          </p>
+        )}
+        {!overlayLocked && loaded && boxes.length > 0 && (
           <button
             type="button"
             aria-pressed={overlay}

@@ -1,4 +1,5 @@
 import { Info } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { cn } from '@/lib/cn'
 import type { BadgeStatus } from '@/types/domain'
 import { Button } from './Button'
@@ -6,7 +7,14 @@ import { FractureSuspicionIndicator } from './FractureSuspicionIndicator'
 import { StatusBadge } from './StatusBadge'
 
 export type AIResultState =
-  'waiting' | 'processing' | 'completed' | 'doctor-review' | 'failed' | 'escalation' | 'missing'
+  | 'waiting'
+  | 'processing'
+  | 'completed'
+  | 'doctor-review'
+  | 'failed'
+  | 'escalation'
+  | 'escalated'
+  | 'missing'
 
 const badge: Record<AIResultState, BadgeStatus> = {
   waiting: 'imaging-pending',
@@ -15,6 +23,7 @@ const badge: Record<AIResultState, BadgeStatus> = {
   'doctor-review': 'ai-completed',
   failed: 'ai-failed',
   escalation: 'ai-failed',
+  escalated: 'ai-failed',
   missing: 'missing-information',
 }
 
@@ -23,6 +32,8 @@ const messages: Partial<Record<AIResultState, string>> = {
   failed: 'The analysis could not be completed. Your image is saved. You can retry the analysis.',
   escalation:
     'Retrying did not fix the problem. Escalate to the system administrator so the analysis can be run.',
+  escalated:
+    'This case was escalated to the system administrator. Your image is saved. You will be notified when the analysis can be run again.',
   missing:
     'No analysis result was found for this image. Request the analysis again or contact radiology.',
 }
@@ -36,6 +47,12 @@ type AIResultCardProps = {
   /** Doctor's own assessment (Available for doctor review). */
   doctorAssessment?: string
   sample?: boolean
+  /** Replaces the state's text (the pages word it for their images). */
+  message?: string
+  /** Replaces the state's buttons. */
+  actions?: ReactNode
+  /** The action being saved: its button spins and the other one waits. */
+  pending?: 'retry' | 'escalate'
   onRetry?: () => void
   onEscalate?: () => void
   onRequestAnalysis?: () => void
@@ -50,6 +67,9 @@ export function AIResultCard({
   progress = 40,
   doctorAssessment,
   sample,
+  message: text,
+  actions,
+  pending,
   onRetry,
   onEscalate,
   onRequestAnalysis,
@@ -57,7 +77,7 @@ export function AIResultCard({
   className,
 }: AIResultCardProps) {
   const done = state === 'completed' || state === 'doctor-review'
-  const message = messages[state]
+  const message = state === 'processing' ? undefined : (text ?? messages[state])
   return (
     <section
       className={cn(
@@ -92,10 +112,13 @@ export function AIResultCard({
               aria-valuenow={progress}
               className="h-2 w-full overflow-hidden rounded bg-gray-50"
             >
-              <div className="h-2 rounded bg-primary-500" style={{ width: `${progress}%` }} />
+              <div
+                className="h-2 rounded bg-primary-500 transition-[width] duration-500"
+                style={{ width: `${progress}%` }}
+              />
             </div>
             <p className="text-14-regular text-gray-500">
-              Analyzing the image. This usually finishes within a short time.
+              {text ?? 'Analyzing the image. This usually finishes within a short time.'}
             </p>
           </>
         )}
@@ -124,19 +147,39 @@ export function AIResultCard({
             {onOpenViewer && <Button onClick={onOpenViewer}>Open in X-ray viewer</Button>}
           </>
         )}
-        {state === 'failed' && (
-          <div className="flex gap-2">
-            <Button onClick={onRetry}>Retry analysis</Button>
-            <Button variant="neutral" onClick={onEscalate}>
-              Escalate
-            </Button>
-          </div>
-        )}
-        {state === 'escalation' && <Button onClick={onEscalate}>Escalate to admin</Button>}
-        {state === 'missing' && (
-          <Button variant="neutral" onClick={onRequestAnalysis}>
-            Request analysis
-          </Button>
+        {actions ?? (
+          <>
+            {state === 'failed' && (
+              <div className="flex gap-2">
+                <Button loading={pending === 'retry'} disabled={!!pending} onClick={onRetry}>
+                  Retry analysis
+                </Button>
+                <Button
+                  variant="neutral"
+                  loading={pending === 'escalate'}
+                  disabled={!!pending}
+                  onClick={onEscalate}
+                >
+                  Escalate
+                </Button>
+              </div>
+            )}
+            {state === 'escalation' && (
+              <Button loading={pending === 'escalate'} onClick={onEscalate}>
+                Escalate to admin
+              </Button>
+            )}
+            {state === 'escalated' && (
+              <Button feedback="success" aria-disabled>
+                Escalated
+              </Button>
+            )}
+            {state === 'missing' && (
+              <Button variant="neutral" onClick={onRequestAnalysis}>
+                Request analysis
+              </Button>
+            )}
+          </>
         )}
       </div>
 

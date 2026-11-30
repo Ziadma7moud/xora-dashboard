@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Navigate, type RouteObject } from 'react-router'
 import { navigation } from '@/config/navigation'
 import { roles } from '@/config/roles'
+import { AiAnalysisPage } from '@/features/radiology/analysis/AiAnalysisPage'
 import { RadiologyDashboardPage } from '@/features/radiology/dashboard/RadiologyDashboardPage'
 import { ImagingRequestDetailsPage } from '@/features/radiology/request/ImagingRequestDetailsPage'
 import { PatientVerificationPage } from '@/features/radiology/request/PatientVerificationPage'
@@ -87,11 +88,16 @@ const rolePages: Partial<Record<Role, RouteObject[]>> = {
         ],
       } satisfies RouteHandle,
     },
-    // Batch 4 (docs/radiology-plan.md): placeholder so links from the list and dashboard resolve.
     {
       path: 'requests/:requestId/ai',
-      element: <PlaceholderPage title="AI Analysis Status" />,
-      handle: { breadcrumb: ['Imaging Requests', 'AI analysis status'] } satisfies RouteHandle,
+      element: <AiAnalysisPage />,
+      handle: {
+        breadcrumb: (p, labels) => [
+          'Imaging Requests',
+          labels[p.requestId ?? ''] ?? '…',
+          'AI analysis',
+        ],
+      } satisfies RouteHandle,
     },
   ],
 }

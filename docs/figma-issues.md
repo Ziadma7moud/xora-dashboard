@@ -28,6 +28,9 @@ until the design is updated. Frame IDs are in `docs/figma-index.md`.
 | 18 | Radiology › X-ray Upload › AP replaced (`4268:43740`) | "View analysis status" is disabled although both views are uploaded. It is enabled in the replacement frames before it. | Enabled whenever every view is uploaded and nothing is uploading. |
 | 19 | Radiology › X-ray Upload › Partial (`4204:34899`) | The hint "Finish uploading the other view before replacing this image." sits inside the Upload Area's 32px bottom padding. | The hint uses the normal Upload Area spacing, so the card is about 27px taller. |
 
+| 20 | Radiology › AI Analysis Status › Completed (`4035:12962`) | The other five frames carry "Decision support only. It does not replace the doctor’s clinical judgment." Completed does not; it has the role note "Only doctors can view and act on AI findings." No frame shows the suspicion, region or model to the technician. | Follows the frame: role note only, no findings. |
+| 21 | Radiology › AI Analysis Status › Missing information (`4225:37484`) | The header action is "Back to history" and the breadcrumb starts at "Imaging Requests". The Sidebar also highlights Imaging Requests. | Built as drawn. "Back to history" opens Imaging History (not built yet). |
+
 ## States missing from Figma
 
 | # | Page | Missing state | What the app does now |
@@ -41,6 +44,7 @@ until the design is updated. Frame IDs are in `docs/figma-index.md`.
 | 7 | Radiology › Imaging Request Details, Patient Verification | **Loading** and **could not load** states. | Card skeletons; Empty State (Error) "Could not load this request" + Retry, as on Receptionist › Visit details. |
 | 8 | Radiology › Patient Verification | **Confirm identity or Report mismatch could not be saved.** | Error Alert "Could not save" / "Check your connection and try again." (in the dialog for Report mismatch). |
 | 9 | Receptionist, Doctor › Notifications | **The notification sent after a mismatch report** ("The reception desk and Dr. Karim Adel will be notified"). | Needs-attention notification "Identity mismatch reported": "{patient} · {visit}: the wristband does not match the imaging request. Radiology paused the request." |
+| 10 | Radiology › AI Analysis Status | **Loading**, **could not load**, **Retry or Escalate could not be saved**, and **Missing information with no image at all**. | Card skeletons; Empty State (Error) "Could not load this request" + Retry; error Alert "Could not save"; the X-ray Viewer's "No X-ray image yet" state and no "uploaded" timeline row. |
 
 ## API contract vs Figma
 
@@ -76,6 +80,9 @@ contract changes or does not have. The designer or the back-end team has to clos
 | C18 | X-ray Upload › Duplicate image | A check that the same image is already uploaded. The contract has no checksum or duplicate error. | Checked in the browser against the images it knows (same bytes, or same name and size). |
 | C19 | X-ray Upload › Replacement (`4268:43740`, `4319:*`) | Replacing a view after the analysis started clears the AI result and starts it again. The contract does not say what a second upload of a view does after `uploaded`, and `DELETE /images/{id}` works only before the analysis. | The mock treats it as a replacement: the image is swapped, the analysis and priority are cleared, and the AI starts again (visit back to `ai_processing`). Allowed only while the visit is `ai_processing` or `waiting_doctor`; otherwise 409. **The back-end must confirm this.** |
 | C20 | X-ray Upload › Uploading 62% | Upload progress. `fetch` reports no upload progress. | The bar moves to 90% while the request runs and fills on success. |
+| C21 | AI Analysis Status › Escalate (`4413:47501`) | An endpoint to escalate a failed analysis, and an "escalated" value on `Analysis`. | Mock mode marks the analysis and notifies the administrators. In `http` mode the page says it is not part of the API yet. A retry clears the mark. |
+| C22 | AI Analysis Status › Missing information (`4225:37484`) | A reason why the analysis cannot run ("some required information is missing. Review the missing details with the requesting doctor"). The contract has no such status or field. | Shown when `GET /imaging-requests/{id}/analysis` answers 404 (for example, not every view is uploaded). **Designer / back-end must confirm** what "missing information" means. |
+| C23 | AI Analysis Status › retry rule and timeline | When a retry stops being offered, and the time of each failure. | "Retry analysis" is offered while `attempts` is 1; from 2 only "Escalate to admin". Failure times come from the visit's `ai_failed` timeline events (else `completedAt`, else "—"). `Analysis.error` is not shown: the frames have fixed text. |
 
 ### Contract points to confirm
 

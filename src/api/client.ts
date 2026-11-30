@@ -16,7 +16,7 @@ const MAX_LIMIT = 100
 type Options = { query?: Query; body?: unknown; signal?: AbortSignal }
 
 /** Demo switches: pretend the connection dropped (key O) or the server failed (key F). */
-function simulatedFailure() {
+export function simulatedFailure() {
   const demo = useDemoStore.getState()
   if ((typeof navigator !== 'undefined' && navigator.onLine === false) || demo.offline) {
     throw new ApiError('You are offline. Check your connection and try again.', 0)

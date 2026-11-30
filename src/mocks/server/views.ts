@@ -93,7 +93,12 @@ export const toVisit = (v: VisitRow): Visit => ({
   timeline: v.timeline,
 })
 
-export const toAnalysis = (row: AnalysisRow): Analysis => without(row, 'answersAt')
+export function toAnalysis(row: AnalysisRow): Analysis {
+  const copy = { ...row }
+  delete copy.alwaysFails
+  delete copy.escalatedAt
+  return without(copy, 'answersAt')
+}
 
 export function toImagingRequest(r: ImagingRow): ImagingRequest {
   const visit = findVisit(r.visitId)

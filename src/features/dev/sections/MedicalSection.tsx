@@ -21,6 +21,7 @@ const aiStates: AIResultState[] = [
   'doctor-review',
   'failed',
   'escalation',
+  'escalated',
   'missing',
 ]
 const uploadStates: UploadState[] = [

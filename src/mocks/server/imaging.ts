@@ -211,9 +211,14 @@ export const imagingRoutes = [
     return created(image)
   }),
 
-  route('GET', '/imaging-requests/{id}/analysis', ['radiographer', 'doctor'], ({ params }) =>
-    ok(toAnalysis(analysisOf(params.id!))),
-  ),
+  route('GET', '/imaging-requests/{id}/analysis', ['radiographer', 'doctor'], ({ params }) => {
+    const analysis = analysisOf(params.id!)
+    // A seeded "processing" analysis starts its clock the first time someone watches it.
+    if (analysis.status === 'processing' && !analysis.answersAt) {
+      saveAnalysis({ ...analysis, answersAt: new Date(Date.now() + AI_ANSWER_MS).toISOString() })
+    }
+    return ok(toAnalysis(analysis))
+  }),
 
   route(
     'POST',
@@ -229,6 +234,7 @@ export const imagingRoutes = [
         attempts: analysis.attempts + 1,
         startedAt: new Date(now).toISOString(),
         error: null,
+        escalatedAt: null,
         answersAt: new Date(now + AI_ANSWER_MS).toISOString(),
       }
       saveAnalysis(next)

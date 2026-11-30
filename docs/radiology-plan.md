@@ -99,13 +99,20 @@ Verification instead. Demo keys: **L** loading · **O** offline · **F** next up
 
 ## Batch 4 — AI Analysis Status · Imaging History
 
-**AI Analysis Status** (`/radiology/requests/:visitId/ai`)
+**AI Analysis Status** (`/radiology/requests/:requestId/ai`) (done)
 - Processing — `4035:12781`
 - Completed — `4035:12962`
 - Failed (retry) — `4035:13130`
 - Retry failed (escalate) — `4035:13314`
 - Missing information — `4225:37484`
 - Escalated to admin — `4413:47501`
+
+Data: `GET /imaging-requests/{id}/analysis`, polled every 3 s while `pending` or `processing`;
+`POST …/analysis/retry`. 404 → Missing information. Escalate is mock-only
+(`docs/figma-issues.md` C21–C23). In the mock, every analysis completes about 3 s after it
+starts (a seeded one starts when its status page is opened), except Karim Fouad
+`ER-2026-00423`, which fails on every retry. Demo keys: **L** loading · **O** offline ·
+**F** next save fails.
 
 **Imaging History** (`/radiology/history`)
 - Default — `4035:13494`

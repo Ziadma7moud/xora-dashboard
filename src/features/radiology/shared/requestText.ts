@@ -2,7 +2,7 @@ import type { ImagingStatus, Side } from '@/types/domain'
 import { formatTime } from '@/lib/dates'
 import type { ImagingRequest } from '@/types/models'
 
-/** Radiology routes. Upload and AI status pages are built in later batches. */
+/** Radiology routes. Imaging History is built in a later batch. */
 export const radiologyPaths = {
   requests: '/radiology/requests',
   history: '/radiology/history',
@@ -13,7 +13,7 @@ export const radiologyPaths = {
 }
 
 /** Still waiting for its images. */
-const needsImages = (status: ImagingStatus) => status === 'pending' || status === 'verified'
+export const needsImages = (status: ImagingStatus) => status === 'pending' || status === 'verified'
 
 /** Where a request's row button goes: details while it needs images, AI status once uploaded. */
 export function requestPath(request: Pick<ImagingRequest, 'id' | 'status'>): string {

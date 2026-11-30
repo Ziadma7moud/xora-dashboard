@@ -73,6 +73,20 @@ export const AI_ANSWER_MS = 3000
 /** Deterministic suspicion per visit so a demo run always ends the same way. */
 const suspicionFor = (visitCode: string) => [78, 55, 25][Number(visitCode.slice(-5)) % 3]!
 
+/** The seeded failing request gets no result: it waits for a retry or the admin. */
+function failAnalysis(analysis: AnalysisRow) {
+  const request = findImaging(analysis.imagingRequestId)
+  const at = analysis.answersAt!
+  saveAnalysis({
+    ...analysis,
+    status: 'failed',
+    error: 'The analysis could not be completed.',
+    answersAt: null,
+  })
+  saveImaging(request.id, { status: 'failed' })
+  saveVisit(request.visitId, {}, { key: 'ai_failed', by: SYSTEM, at })
+}
+
 function completeAnalysis(analysis: AnalysisRow) {
   const request = findImaging(analysis.imagingRequestId)
   const visit = findVisit(request.visitId)
@@ -120,5 +134,5 @@ function completeAnalysis(analysis: AnalysisRow) {
 export function runDueAnalyses(now = Date.now()) {
   db()
     .analyses.filter((a) => a.answersAt && Date.parse(a.answersAt) <= now)
-    .forEach(completeAnalysis)
+    .forEach((a) => (a.alwaysFails ? failAnalysis(a) : completeAnalysis(a)))
 }
