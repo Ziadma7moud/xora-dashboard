@@ -28,6 +28,14 @@ const cards: Card[] = [
     to: radiologyPaths.requests,
   },
   {
+    tone: 'neutral',
+    label: 'AI failed',
+    value: (s) => s.aiFailed,
+    chip: () => 'Retry or escalate',
+    empty: 'Nothing to retry',
+    to: `${radiologyPaths.requests}?filter=ai-failed`,
+  },
+  {
     tone: 'attention',
     label: 'AI processing',
     value: (s) => s.aiProcessing,
@@ -47,13 +55,13 @@ const cards: Card[] = [
 ]
 
 /**
- * KPI cards. A failed read with nothing cached shows 0, like the Receptionist dashboard. Figma's
- * "Critical waiting" card is gone: a request has no priority before the AI result.
+ * KPI cards. A failed read with nothing cached shows 0, like the Receptionist dashboard. Four in a
+ * row need ~1060px of content; narrower screens show two rows.
  */
 export function RadiologyStats({ view }: { view: CardView<Stats> }) {
   const now = useNow(30_000)
   return (
-    <div className="grid grid-cols-3 gap-5 px-0 py-1">
+    <div className="grid grid-cols-2 gap-4.5 py-1 @min-[1060px]:grid-cols-4">
       {cards.map((card) => {
         if (view.kind === 'loading') return <StatCardSkeleton key={card.label} />
         const stats = view.kind === 'ready' ? view.data : null

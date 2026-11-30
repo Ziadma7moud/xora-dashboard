@@ -9,7 +9,7 @@ import {
 } from '@/components/ui'
 import type { HistoryEntry } from '@/api'
 import { formatDayTime } from '@/lib/dates'
-import { examSummary, radiologyPaths } from '../shared/requestText'
+import { examSummary, historyPath } from '../shared/requestText'
 import { historyFiles, STATE_BADGE } from './historyText'
 import type { HistoryView } from './useImagingHistory'
 
@@ -132,7 +132,7 @@ function Rows({ rows }: { rows: HistoryEntry[] }) {
             exam={examSummary(r)}
             files={historyFiles(r)}
             status={STATE_BADGE[r.state]}
-            onView={() => navigate(radiologyPaths.aiStatus(r.id))}
+            onView={() => navigate(historyPath(r))}
           />
         ))}
       </div>

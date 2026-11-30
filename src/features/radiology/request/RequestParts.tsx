@@ -42,10 +42,19 @@ export function FieldRow({ children }: { children: ReactNode }) {
   return <div className="flex items-start gap-6 *:min-w-0 *:flex-1">{children}</div>
 }
 
-/** "Waiting 18 min" since the X-ray was ordered. No due time exists before the AI result. */
+/**
+ * "Waiting 18 min" since the X-ray was ordered, in the compact orange style of Figma 4033:11088.
+ * No due time exists before the AI result, so the style never changes.
+ */
 function RequestTimer({ request }: { request: ImagingRequestDetails }) {
   const now = useNow(30_000)
-  return <WaitingTimer state="normal" label={`Waiting ${waitingMinutes(request, now)} min`} />
+  return (
+    <WaitingTimer
+      state="almost-due"
+      size="compact"
+      label={`Waiting ${waitingMinutes(request, now)} min`}
+    />
+  )
 }
 
 /**

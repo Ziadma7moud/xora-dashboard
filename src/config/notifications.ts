@@ -20,6 +20,10 @@ const LOOKS: Record<NotificationType, Look> = {
 /** Admin screens tag their attention items "Action needed" (Figma 4053:30414). */
 export function notificationLook(type: NotificationType, role: Role): Look {
   const look = LOOKS[type]
+  // Radiology draws a new request with the activity icon and no tag (Figma 4036:16716).
+  if (role === 'radiographer' && type === 'xray_requested') {
+    return { ...look, kind: 'activity' }
+  }
   return role === 'admin' && look.category === 'attention'
     ? { ...look, tag: 'Action needed' }
     : look
@@ -78,8 +82,8 @@ export const notificationsCopy: Record<Role, NotificationsCopy> = {
   radiographer: {
     subtitle: 'Imaging requests, upload alerts and AI analysis updates.',
     empty: queueEmpty,
+    // No "Critical" chip: radiology has no priority (the Figma filter is deprecated).
     filters: [
-      { category: 'critical', label: 'Critical' },
       { category: 'attention', label: 'Failed' },
       { category: 'update', label: 'Updates' },
     ],

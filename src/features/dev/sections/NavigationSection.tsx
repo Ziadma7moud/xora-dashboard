@@ -34,6 +34,7 @@ const notifications: { kind: NotificationKind; title: string; message: string }[
     title: 'Information missing',
     message: 'Salma Ibrahim — emergency contact is missing.',
   },
+  { kind: 'activity', title: 'New imaging request', message: 'A knee X-ray was requested.' },
   {
     kind: 'info',
     title: 'Visit created',

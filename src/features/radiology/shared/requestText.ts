@@ -22,6 +22,15 @@ export function requestPath(request: Pick<ImagingRequest, 'id' | 'status'>): str
     : radiologyPaths.aiStatus(request.id)
 }
 
+/**
+ * Where an Imaging History row goes: an unfinished upload is finished first (a pending request
+ * starts on its details page, a verified one on X-ray Upload); every other status shows the
+ * analysis.
+ */
+export function historyPath(request: Pick<ImagingRequest, 'id' | 'status'>): string {
+  return request.status === 'verified' ? radiologyPaths.upload(request.id) : requestPath(request)
+}
+
 /** Row button per status on Imaging Requests: Open / Status / Resolve. */
 const ACTION_LABEL: Record<ImagingStatus, string> = {
   pending: 'Open',
@@ -59,8 +68,9 @@ export const shortViews = (r: Pick<ImagingRequest, 'views'>) =>
 /** "Wrist X-ray · AP + Lat" */
 export const examSummary = (r: ImagingRequest) => `${r.exam} · ${shortViews(r)}`
 
-/** "ER-2026-00418 · 35 y" */
-export const visitLine = (r: ImagingRequest) => `${r.visitCode} · ${r.patient.age} y`
+/** "PT-004182 · ER-2026-00418 · 35 y" */
+export const visitLine = (r: ImagingRequest) =>
+  `${r.patient.patientCode} · ${r.visitCode} · ${r.patient.age} y`
 
 export const requestedAtText = (r: ImagingRequest) => `Requested ${formatTime(r.requestedAt)}`
 

@@ -2,22 +2,23 @@ import { cn } from '@/lib/cn'
 import type { BadgeStatus } from '@/types/domain'
 import { Button } from './Button'
 import { StatusBadge } from './StatusBadge'
-import { ActionCell, Cell, RowShell, TwoLine } from './TableRowParts'
+import { Cell, RowShell, TwoLine } from './TableRowParts'
 
 /**
- * Column widths shared by the row and its table header (Figma "Imaging Request Row" 4024:3146),
- * widened to take the space of the removed Priority column.
+ * Column widths shared by the row and its table header (Figma 4032:10040). Status takes the rest,
+ * and the action sits at the right edge.
  */
 const IMAGING_REQUEST_COLUMNS = {
-  patient: 'w-[260px]',
-  exam: 'w-[240px]',
-  requestedBy: 'w-[200px]',
-  status: 'w-[160px]',
+  patient: 'w-[230px]',
+  exam: 'w-[200px]',
+  requestedBy: 'w-[170px]',
+  status: 'min-w-[140px] flex-1',
+  action: 'w-[71px] shrink-0',
 }
 
 type ImagingRequestRowProps = {
   patient: string
-  /** e.g. "ER-2026-00418 · 34 y" */
+  /** e.g. "PT-004182 · ER-2026-00418 · 35 y" */
   visit: string
   exam: string
   /** e.g. "AP + Lateral · Left" */
@@ -33,8 +34,8 @@ type ImagingRequestRowProps = {
 }
 
 /**
- * Radiology Technician — Imaging Requests table row (Figma "Imaging Request Row"). The Figma
- * Priority column is gone: a request has no priority before the AI result (API contract).
+ * Radiology Technician — Imaging Requests table row (Figma "Imaging Request Row"). There is no
+ * priority: a request has none before the AI result (API contract).
  */
 export function ImagingRequestRow({ actionLabel = 'Open', ...p }: ImagingRequestRowProps) {
   const cols = IMAGING_REQUEST_COLUMNS
@@ -49,15 +50,16 @@ export function ImagingRequestRow({ actionLabel = 'Open', ...p }: ImagingRequest
       <Cell shrink className={cols.requestedBy}>
         <TwoLine primary={p.requestedBy} secondary={p.requestedAt} />
       </Cell>
-      <Cell className={cols.status}>
+      {/* Not a `Cell`: it grows to fill the row, and the badge must not be cut. */}
+      <div role="cell" className={cn('flex', cols.status)}>
         <StatusBadge status={p.status} />
-      </Cell>
-      {/* Same minimum in every row (widest label, "Resolve") so columns line up when they shrink. */}
-      <ActionCell className="min-w-[88px]">
-        <Button variant="neutral" className="min-w-[71px]" onClick={p.onOpen}>
+      </div>
+      {/* One width for every label (Open / Status / Resolve). */}
+      <div role="cell" className={cols.action} onClick={(e) => e.stopPropagation()}>
+        <Button variant="neutral" className="w-full px-0!" onClick={p.onOpen}>
           {actionLabel}
         </Button>
-      </ActionCell>
+      </div>
     </RowShell>
   )
 }
@@ -81,10 +83,10 @@ export function ImagingRequestHeader() {
       <span role="columnheader" className={cn(headerCell, 'shrink', cols.requestedBy)}>
         Requested by
       </span>
-      <span role="columnheader" className={cn(headerCell, 'shrink-0', cols.status)}>
+      <span role="columnheader" className={cn(headerCell, cols.status)}>
         Status
       </span>
-      <span role="columnheader" className={cn(headerCell, 'min-w-[88px] flex-1')}>
+      <span role="columnheader" className={cn(headerCell, 'text-right', cols.action)}>
         Action
       </span>
     </div>

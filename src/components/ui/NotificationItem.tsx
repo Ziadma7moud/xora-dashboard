@@ -29,6 +29,7 @@ const kinds: Record<
       box: 'border border-warning-400 bg-warning-100 text-warning-800',
     },
   },
+  activity: { circle: 'bg-primary-50 text-primary-700', Icon: Activity },
   info: { circle: 'bg-green-50 text-green-600', Icon: CircleCheck },
 }
 

@@ -88,14 +88,19 @@ function RequestDetailsCard({ request }: { request: ImagingRequestDetails }) {
         </FieldRow>
         <FieldRow>
           <InfoField label="Side" value={sideOf(request) ?? '—'} />
-          <InfoField label="Body part" value={request.bodyPart} />
+          <InfoField label="Injury location" value={request.bodyPart} />
         </FieldRow>
         <FieldRow>
           <InfoField label="Requested by" value={request.requestedBy} />
           <InfoField label="Requested at" value={shortDate(request.requestedAt)} />
         </FieldRow>
+        {/* Figma's "X-ray request ID" is not in the API contract (docs/figma-issues.md). */}
+        <FieldRow>
+          <InfoField label="Emergency visit ID" value={request.visitCode} />
+          <div />
+        </FieldRow>
       </div>
-      <Note label="Clinical note from doctor" text={request.clinicalNote} />
+      <Note label="Notes for radiology" text={request.clinicalNote} />
       <Note label="Positioning instructions" text={request.positioningNote} />
     </RequestCard>
   )

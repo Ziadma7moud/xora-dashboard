@@ -56,7 +56,7 @@ export function ImagingRequestsPage() {
     view.kind === 'ready' ? view.data.counts : view.kind === 'loading' ? view.counts : undefined
   const updated = list.updatedAt ? formatTime(new Date(list.updatedAt).toISOString()) : null
 
-  let caption = 'Sorted by waiting time'
+  let caption = 'Sorted by request time, oldest first'
   let total: string | null = null
   if (view.kind === 'loading') {
     caption = 'Loading requests...'

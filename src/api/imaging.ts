@@ -1,5 +1,6 @@
 /** Radiology reads. Nothing here has a priority: lists sort by waiting time only. */
 import { eventAt } from '@/lib/visit'
+import type { ImagingStatus } from '@/types/domain'
 import type { AppNotification, ImagingRequest, RadiologyDashboard } from '@/types/models'
 import { request, requestAll, requestPage } from './client'
 import { getVisit } from './visits'
@@ -22,6 +23,8 @@ export type RadiologyStats = {
   /** Order time of the longest-waiting pending request ("Oldest 18 min"). */
   oldestPendingAt: string | null
   aiProcessing: number
+  /** Requests whose analysis failed ("AI failed · Retry or escalate"). */
+  aiFailed: number
   /** Requests whose X-rays were uploaded today ("Completed today · Images uploaded"). */
   uploadedToday: number
 }
@@ -60,14 +63,18 @@ export async function getImagingRequests({
 const getDashboard = () => request<RadiologyDashboard>('GET', '/dashboard/radiology')
 
 export async function getRadiologyStats(): Promise<RadiologyStats> {
-  const [dashboard, processing] = await Promise.all([
+  const countOf = async (status: ImagingStatus) =>
+    (await requestPage<ImagingRequest>('/imaging-requests', { status, limit: 1 })).meta.total
+  const [dashboard, aiProcessing, aiFailed] = await Promise.all([
     getDashboard(),
-    requestPage<ImagingRequest>('/imaging-requests', { status: 'uploaded', limit: 1 }),
+    countOf('uploaded'),
+    countOf('failed'),
   ])
   return {
     pending: dashboard.pendingRequests.length,
     oldestPendingAt: dashboard.pendingRequests.map((r) => r.requestedAt).sort()[0] ?? null,
-    aiProcessing: processing.meta.total,
+    aiProcessing,
+    aiFailed,
     uploadedToday: dashboard.recentUploads.length,
   }
 }

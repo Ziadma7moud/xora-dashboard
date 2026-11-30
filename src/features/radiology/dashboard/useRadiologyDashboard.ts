@@ -15,6 +15,7 @@ const EMPTY_STATS: RadiologyStats = {
   pending: 0,
   oldestPendingAt: null,
   aiProcessing: 0,
+  aiFailed: 0,
   uploadedToday: 0,
 }
 

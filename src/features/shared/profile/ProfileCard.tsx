@@ -63,7 +63,7 @@ export function FormGrid({ children }: { children: ReactNode }) {
   return <div className="grid grid-cols-2 items-start gap-x-6 gap-y-4">{children}</div>
 }
 
-/** Two equal columns that stretch from 1280 to 1920. */
+/** Two equal columns that stretch from 1280 to 1920; each card keeps its own height. */
 export function TwoColumns({ children }: { children: ReactNode }) {
-  return <div className="grid grid-cols-2 items-stretch gap-4">{children}</div>
+  return <div className="grid grid-cols-2 items-start gap-4">{children}</div>
 }

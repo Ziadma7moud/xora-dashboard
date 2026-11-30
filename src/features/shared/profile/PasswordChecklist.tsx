@@ -18,7 +18,7 @@ export function PasswordChecklist({ password, current }: { password: string; cur
           return (
             <li key={rule.id} className={cn('flex items-center gap-2 text-14-regular', tone)}>
               <CircleCheck
-                className={cn('size-5 shrink-0', !evaluated && 'text-gray-500')}
+                className={cn('size-5 shrink-0', !evaluated && 'text-gray-300')}
                 strokeWidth={1.67}
                 aria-hidden
               />

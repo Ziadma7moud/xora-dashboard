@@ -10,7 +10,8 @@ import type { ImagingRequest } from '@/types/models'
 import { examSummary, radiologyPaths, requestPath, waitingMinutes } from '../shared/requestText'
 
 const link = { label: 'View all', to: radiologyPaths.requests }
-const COLS = { patient: 'w-[220px]', exam: 'w-[200px]' }
+/** Figma 4030:9486: Patient 170, Exam fills, Waiting 86. */
+const COLS = { patient: 'w-[170px] shrink-0', exam: 'min-w-0 flex-1', waiting: 'w-[86px] shrink-0' }
 
 /** "Pending requests" — X-rays still to take, longest waiting first (Figma 4030:9486). */
 export function PendingRequestsCard({
@@ -78,7 +79,9 @@ function Body({ view, onRetry }: { view: CardView<ImagingRequest[]>; onRetry: ()
         <span role="columnheader" className={COLS.exam}>
           Exam
         </span>
-        <span role="columnheader">Waiting</span>
+        <span role="columnheader" className={COLS.waiting}>
+          Waiting
+        </span>
       </div>
       {view.data.map((request) => (
         <PendingRow key={request.id} request={request} />
@@ -95,13 +98,13 @@ function PendingRow({ request }: { request: ImagingRequest }) {
       to={requestPath(request)}
       className="flex items-center gap-3 border-b border-gray-50 py-3 pr-4 pl-3 hover:bg-primary-25"
     >
-      <div role="cell" className={cn('min-w-0 shrink-0', COLS.patient)}>
+      <div role="cell" className={cn('min-w-0', COLS.patient)}>
         <TwoLine primary={request.patient.fullName} secondary={request.visitCode} />
       </div>
-      <p role="cell" className={cn('shrink-0 truncate text-14-regular text-gray-700', COLS.exam)}>
+      <p role="cell" className={cn('truncate text-14-regular text-gray-700', COLS.exam)}>
         {examSummary(request)}
       </p>
-      <p role="cell" className="text-14-medium whitespace-nowrap text-gray-600">
+      <p role="cell" className={cn('text-14-medium whitespace-nowrap text-gray-600', COLS.waiting)}>
         {waitingMinutes(request, now)} min
       </p>
     </Link>
