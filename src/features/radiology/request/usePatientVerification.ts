@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import {
+  ApiError,
   confirmPatientIdentity,
   queryKeys,
   reportIdentityMismatch,
@@ -51,6 +52,12 @@ export function usePatientVerification(request: ImagingRequestDetails) {
       saved(details)
       setState({ phase: 'verified', scanned: expected, checks: all(true) })
     },
+    // 409 = the server says the identity does not match: same state as a wrong wristband.
+    onError: (error) => {
+      if (error instanceof ApiError && error.status === 409) {
+        setState((s) => ({ ...s, phase: 'mismatch' }))
+      }
+    },
   })
 
   const report = useMutation({
@@ -67,6 +74,7 @@ export function usePatientVerification(request: ImagingRequestDetails) {
   return {
     ...state,
     expected,
+    matches,
     editable,
     /** Confirm identity needs the right wristband and every check ticked. */
     canConfirm: state.phase === 'idle' && matches && state.checks.every(Boolean),

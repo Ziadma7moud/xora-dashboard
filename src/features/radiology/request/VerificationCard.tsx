@@ -16,7 +16,8 @@ export function VerificationCard({
   request: ImagingRequestDetails
   verification: Verification
 }) {
-  const wrong = v.phase === 'mismatch' || v.phase === 'reported'
+  // A server mismatch (409) can follow a correct wristband: then the field itself is not wrong.
+  const wrong = (v.phase === 'mismatch' || v.phase === 'reported') && !v.matches
   const items = [
     { label: 'Full name matches the wristband', value: request.patient.fullName },
     { label: 'Date of birth matches', value: birthDate(request.patient.dateOfBirth) },

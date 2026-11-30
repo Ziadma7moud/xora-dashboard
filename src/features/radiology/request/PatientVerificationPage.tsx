@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { Alert, Button, Modal } from '@/components/ui'
-import { ApiError, type ImagingRequestDetails } from '@/api'
+import { ApiError, isNetworkError, type ImagingRequestDetails } from '@/api'
 import { useDemoKeys } from '@/demo/useDemoKeys'
 import { formatTime } from '@/lib/dates'
 import { radiologyPaths } from '../shared/requestText'
@@ -34,7 +34,10 @@ function Verification({ request }: { request: ImagingRequestDetails }) {
 
   // "The reception desk and Dr. Karim Adel" — the requesting doctor when the request has one.
   const notified = `The reception desk and ${request.requestedBy}`
-  const saveError = v.confirm.isError || (v.report.isError && !v.confirmOpen)
+  // 409 shows the mismatch state; 501 ("not part of the API yet") is only said in the dialog.
+  const failure = [v.confirm.error, v.confirmOpen ? null : v.report.error].find(
+    (e) => e && !(e instanceof ApiError && (e.status === 409 || e.status === 501)),
+  )
 
   return (
     <div className="flex flex-col gap-4">
@@ -48,7 +51,7 @@ function Verification({ request }: { request: ImagingRequestDetails }) {
       />
       <RequestStepper />
 
-      {saveError && (
+      {failure && (
         <Alert
           type="error"
           title="Could not save"
@@ -57,7 +60,8 @@ function Verification({ request }: { request: ImagingRequestDetails }) {
             v.report.reset()
           }}
         >
-          Check your connection and try again.
+          {/* The connection text only for offline / 5xx; other refusals say why. */}
+          {isNetworkError(failure) ? 'Check your connection and try again.' : failure.message}
         </Alert>
       )}
       <PhaseAlert
