@@ -12,6 +12,8 @@ export type TransportRequest = {
   /** JSON body, or `FormData` for the multipart image upload. */
   body?: unknown
   token: string | null
+  /** Aborts the call, e.g. "Cancel upload". */
+  signal?: AbortSignal
 }
 
 export type Meta = { page: number; limit: number; total: number }

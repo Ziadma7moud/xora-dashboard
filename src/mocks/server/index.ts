@@ -4,6 +4,7 @@
  * Not mocked yet (their screens are not built): admin settings, roles, departments, activity,
  * stats, accept-invite and the patient app.
  */
+import { ApiError } from '@/api/errors'
 import type { Envelope, Transport, TransportRequest } from '@/api/transport/types'
 import { authRoutes } from './auth'
 import { clinicalRoutes } from './clinical'
@@ -59,6 +60,8 @@ const latency = () => new Promise((resolve) => setTimeout(resolve, 600 + Math.ra
 
 export const mockTransport: Transport = async (request) => {
   await latency()
+  // A cancelled call never reaches the "server", as with an aborted fetch.
+  if (request.signal?.aborted) throw new ApiError('The request was cancelled.', 0)
   runDueAnalyses()
   try {
     const { status = 200, data, meta } = handle(request)

@@ -18,8 +18,15 @@ const statuses: Record<BadgeStatus, { box: string; dot: string }> = {
   overdue: { box: 'bg-error-500 text-error-25', dot: 'bg-error-25' },
 }
 
+type StatusBadgeProps = {
+  status: BadgeStatus
+  /** Replaces the text, e.g. "Not uploaded" / "Uploading 62%" on the X-ray Upload view cards. */
+  label?: string
+  className?: string
+}
+
 /** Case, queue and AI-analysis status pill (Figma "Status Badge"). */
-export function StatusBadge({ status, className }: { status: BadgeStatus; className?: string }) {
+export function StatusBadge({ status, label, className }: StatusBadgeProps) {
   const s = statuses[status]
   return (
     <span
@@ -36,7 +43,7 @@ export function StatusBadge({ status, className }: { status: BadgeStatus; classN
       ) : (
         <span className={cn('size-1.5 rounded-full', s.dot)} aria-hidden />
       )}
-      {STATUS_LABEL[status]}
+      {label ?? STATUS_LABEL[status]}
     </span>
   )
 }

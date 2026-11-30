@@ -23,6 +23,10 @@ until the design is updated. Frame IDs are in `docs/figma-index.md`.
 | 13 | Radiology › request header › Waiting Timer | "Waiting 18 min" uses the Almost due style for a **Critical** request. Critical has no maximum wait in Figma; the app assumes 5 min (Open questions). | The timer reads "Waiting N min" while within the allowed wait. Past it, the timer uses the Overdue style and text ("Overdue +04:12"), as the Waiting Timer note says. |
 | 14 | Radiology › Patient Verification › Mismatch (`4033:11594`) | The scanned ID "PT-004128" in the invalid field is drawn in placeholder gray. | The scanned ID is typed text, so it shows in the normal text color. |
 | 15 | Radiology › Patient Verification › Report mismatch (`4033:11758`) | The dialog names Dr. Karim Adel. Requests created at Reception have no requesting doctor yet. | The requesting doctor's name is used when there is one; otherwise "The reception desk and the doctor will be notified…". |
+| 16 | Radiology › X-ray Upload › Single view (PA) (`4546:59657`) | The header line starts with the patient ID ("PT-004189 · ER-2026-00425 · …"). The other X-ray Upload frames start with the visit ID. | Every request uses the visit ID line: "ER-2026-00425 · Hand X-ray · PA · Right". |
+| 17 | Radiology › X-ray Upload › "Before you upload" | The ticks change without a clear rule: "Uploading" ticks "One view per file", "Partial" and "AP replaced" do not, "Upload success" ticks all four. | "Patient identity verified" is always ticked. "JPG or PNG…" is ticked once a valid file is chosen (red after an unsupported or too-large file). The last two are ticked when every view is uploaded. |
+| 18 | Radiology › X-ray Upload › AP replaced (`4268:43740`) | "View analysis status" is disabled although both views are uploaded. It is enabled in the replacement frames before it. | Enabled whenever every view is uploaded and nothing is uploading. |
+| 19 | Radiology › X-ray Upload › Partial (`4204:34899`) | The hint "Finish uploading the other view before replacing this image." sits inside the Upload Area's 32px bottom padding. | The hint uses the normal Upload Area spacing, so the card is about 27px taller. |
 
 ## States missing from Figma
 
@@ -67,6 +71,11 @@ contract changes or does not have. The designer or the back-end team has to clos
 | C13 | Imaging Request Details | Mismatch and upload alerts as their own records. | Upload alerts are unread `system` notifications linked to an imaging request. |
 | C14 | Phone numbers | Masked "01X XXXX XXXX". | The contract needs 11 digits; the seed uses made-up numbers. |
 | C15 | Queue and dashboard counts | "Active 6, awaiting 2". | Every open visit is in the queue, so the seed shows 9 active, 5 awaiting. |
+| C16 | X-ray Upload › Image details | A "Side" select and a "Technician note". `POST /imaging-requests/{id}/images` takes only `image` and `view`. | Both fields are shown and editable but not sent. The side comes from the request. |
+| C17 | X-ray Upload › uploaded views | File name and size of an uploaded view. The radiographer cannot read images back (`GET /visits/{id}/images` is doctor-only). | The browser remembers name, size and a hash of the files it uploaded. Otherwise the card reads "PA view · Uploaded". |
+| C18 | X-ray Upload › Duplicate image | A check that the same image is already uploaded. The contract has no checksum or duplicate error. | Checked in the browser against the images it knows (same bytes, or same name and size). |
+| C19 | X-ray Upload › Replacement (`4268:43740`, `4319:*`) | Replacing a view after the analysis started clears the AI result and starts it again. The contract does not say what a second upload of a view does after `uploaded`, and `DELETE /images/{id}` works only before the analysis. | The mock treats it as a replacement: the image is swapped, the analysis and priority are cleared, and the AI starts again (visit back to `ai_processing`). Allowed only while the visit is `ai_processing` or `waiting_doctor`; otherwise 409. **The back-end must confirm this.** |
+| C20 | X-ray Upload › Uploading 62% | Upload progress. `fetch` reports no upload progress. | The bar moves to 90% while the request runs and fills on success. |
 
 ### Contract points to confirm
 

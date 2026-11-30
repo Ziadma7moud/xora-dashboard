@@ -13,7 +13,7 @@ const transport = API_MODE === 'http' ? httpTransport(API_URL) : mockTransport
 /** Largest page the contract allows ("limit: default 20, max 100"). */
 const MAX_LIMIT = 100
 
-type Options = { query?: Query; body?: unknown }
+type Options = { query?: Query; body?: unknown; signal?: AbortSignal }
 
 /** Demo switches: pretend the connection dropped (key O) or the server failed (key F). */
 function simulatedFailure() {
@@ -24,9 +24,9 @@ function simulatedFailure() {
   if (demo.consumeFailure()) throw new ApiError('The server could not be reached.', 503)
 }
 
-async function send(method: Method, path: string, { query, body }: Options = {}) {
+async function send(method: Method, path: string, { query, body, signal }: Options = {}) {
   const token = useAuthStore.getState().session?.token ?? null
-  const request: TransportRequest = { method, path, query, body, token }
+  const request: TransportRequest = { method, path, query, body, token, signal }
   simulatedFailure()
   const response = await transport(request)
 

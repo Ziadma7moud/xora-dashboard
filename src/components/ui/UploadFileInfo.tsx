@@ -8,6 +8,8 @@ export type UploadFile = {
   type: string
   /** Object URL for the thumbnail; falls back to the gray sample tile. */
   previewUrl?: string
+  /** Replaces the "2.4 MB · JPG" line when size and type are not known. */
+  meta?: string
 }
 
 /** File card inside the Upload Area: preview, name, size · type, optional progress bar. */
@@ -26,7 +28,7 @@ export function UploadFileInfo({ file, progress }: { file: UploadFile; progress?
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <p className="truncate text-14-medium text-gray-800">{file.name}</p>
         <p className="text-12-regular text-gray-500">
-          {file.size} · {file.type}
+          {file.meta ?? `${file.size} · ${file.type}`}
           {uploading && ` · ${progress}% uploaded`}
         </p>
         {uploading && (

@@ -18,7 +18,7 @@ const isEnvelope = (value: unknown): value is Envelope =>
 /** `fetch` against the Node API (or the Prism mock) at `baseUrl`. */
 export function httpTransport(baseUrl: string): Transport {
   return async (request) => {
-    const { method, body, token } = request
+    const { method, body, token, signal } = request
     const multipart = body instanceof FormData
     const headers: Record<string, string> = { Accept: 'application/json' }
     if (token) headers.Authorization = `Bearer ${token}`
@@ -30,9 +30,12 @@ export function httpTransport(baseUrl: string): Transport {
         method,
         headers,
         body: body === undefined ? undefined : multipart ? body : JSON.stringify(body),
-        signal: AbortSignal.timeout(TIMEOUT_MS),
+        signal: signal
+          ? AbortSignal.any([signal, AbortSignal.timeout(TIMEOUT_MS)])
+          : AbortSignal.timeout(TIMEOUT_MS),
       })
     } catch {
+      if (signal?.aborted) throw new ApiError('The request was cancelled.', 0)
       throw new ApiError('The server could not be reached.', 0)
     }
 

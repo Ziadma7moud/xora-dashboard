@@ -65,6 +65,23 @@ function startAnalysis(request: ImagingRow, by: string) {
   })
 }
 
+/**
+ * A view can be replaced after the analysis started (Figma "AP replaced", 4268:43740) while the
+ * case has not been taken for review: the visit is still `ai_processing` or `waiting_doctor`.
+ */
+function canReplace(request: ImagingRow) {
+  const { status } = findVisit(request.visitId)
+  return status === 'ai_processing' || status === 'waiting_doctor'
+}
+
+/** A replaced image clears the previous AI analysis and the priority it set. */
+function clearAnalysis(request: ImagingRow) {
+  useDb.getState().update((d) => ({
+    analyses: d.analyses.filter((a) => a.imagingRequestId !== request.id),
+  }))
+  saveVisit(request.visitId, { priority: null, prioritySetAt: null, dueAt: null })
+}
+
 export const imagingRoutes = [
   route('POST', '/visits/{id}/imaging-requests', ['doctor'], ({ params, body, user }) => {
     const input = body as ImagingRequestInput
@@ -148,17 +165,17 @@ export const imagingRoutes = [
 
   route('POST', '/imaging-requests/{id}/images', ['radiographer'], ({ params, body, user }) => {
     const request = findImaging(params.id!)
-    if (request.status !== 'verified') {
-      throw conflict(
-        request.status === 'pending' ? 'Verify the patient first' : 'The analysis already started',
-      )
-    }
+    if (request.status === 'pending') throw conflict('Verify the patient first')
     const form = body as FormData
     const file = form.get('image')
     const view = form.get('view') as View | null
     if (!(file instanceof File)) throw invalid('Image is required', { image: 'required' })
     if (!view || !request.views.includes(view)) {
       throw invalid('This view was not requested', { view: 'invalid' })
+    }
+    const replacing = request.status !== 'verified'
+    if (replacing && !canReplace(request)) {
+      throw conflict('The doctor already started the review')
     }
     if (!IMAGE_TYPES.includes(file.type)) {
       throw invalid('Only JPG or PNG images are accepted', { image: 'type' })
@@ -185,7 +202,10 @@ export const imagingRoutes = [
       ],
     }))
     const uploaded = db().images.filter((i) => i.imagingRequestId === request.id)
-    if (request.views.every((v) => uploaded.some((i) => i.view === v))) {
+    if (replacing) {
+      clearAnalysis(request)
+      startAnalysis(request, user!.name)
+    } else if (request.views.every((v) => uploaded.some((i) => i.view === v))) {
       startAnalysis(request, user!.name)
     }
     return created(image)

@@ -6,6 +6,7 @@ import { RadiologyDashboardPage } from '@/features/radiology/dashboard/Radiology
 import { ImagingRequestDetailsPage } from '@/features/radiology/request/ImagingRequestDetailsPage'
 import { PatientVerificationPage } from '@/features/radiology/request/PatientVerificationPage'
 import { ImagingRequestsPage } from '@/features/radiology/requests/ImagingRequestsPage'
+import { XrayUploadPage } from '@/features/radiology/upload/XrayUploadPage'
 import { ReceptionDashboardPage } from '@/features/reception/dashboard/ReceptionDashboardPage'
 import { PatientDetailsPage } from '@/features/reception/patients/details/PatientDetailsPage'
 import { EditPatientPage } from '@/features/reception/patients/edit/EditPatientPage'
@@ -75,12 +76,18 @@ const rolePages: Partial<Record<Role, RouteObject[]>> = {
         ],
       } satisfies RouteHandle,
     },
-    // Batches 3–4 (docs/radiology-plan.md): placeholders so links from the list and dashboard resolve.
     {
       path: 'requests/:requestId/upload',
-      element: <PlaceholderPage title="X-ray Upload" />,
-      handle: { breadcrumb: ['Imaging Requests', 'X-ray upload'] } satisfies RouteHandle,
+      element: <XrayUploadPage />,
+      handle: {
+        breadcrumb: (p, labels) => [
+          'Imaging Requests',
+          labels[p.requestId ?? ''] ?? '…',
+          'Upload X-ray',
+        ],
+      } satisfies RouteHandle,
     },
+    // Batch 4 (docs/radiology-plan.md): placeholder so links from the list and dashboard resolve.
     {
       path: 'requests/:requestId/ai',
       element: <PlaceholderPage title="AI Analysis Status" />,

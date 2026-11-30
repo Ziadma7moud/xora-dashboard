@@ -8,14 +8,14 @@ Routes live under `/radiology/*`. All reads and writes go through `src/api` (Tan
 following `docs/api/openapi.yaml`. X-ray orders from the doctor appear here and every Radiology
 action is visible to the Doctor and Admin.
 
-The X-ray Upload page has 57 frames, so it gets a batch of its own. The other six pages are split
+The X-ray Upload page has 51 frames, so it gets a batch of its own. The other six pages are split
 into three batches of 2 pages each, in the order a request moves through the department.
 
 | Batch | Pages | Frames | Main frames (Default) |
 |-------|-------|--------|-----------------------|
 | 1 | Dashboard · Imaging Requests | 5 + 8 = 13 | `4030:9322` · `4032:10040` |
 | 2 | Imaging Request Details · Patient Verification | 1 + 5 = 6 | `4033:11088` · `4033:11267` |
-| 3 | X-ray Upload | 57 | `4034:11677` |
+| 3 | X-ray Upload | 51 | `4034:11677` |
 | 4 | AI Analysis Status · Imaging History | 6 + 10 = 16 | `4035:12781` · `4035:13494` |
 
 Batch 2 has fewer frames, but Patient Verification adds a confirm dialog and the mismatch
@@ -61,25 +61,41 @@ reporting a mismatch yet: the mock only notifies Reception and the Doctor
 (`docs/figma-issues.md`). Demo key **E** on Patient Verification scans another patient's
 wristband.
 
-## Batch 3 — X-ray Upload
+## Batch 3 — X-ray Upload (done)
 
-**X-ray Upload** (`/radiology/requests/:visitId/upload`) — main frame Empty `4034:11677`.
-Before building, group the 57 frames (AP / Lateral × selected, uploading, uploaded, failed,
-unsupported type, too large, duplicate, replacement) into a state machine and review it.
+**X-ray Upload** (`/radiology/requests/:requestId/upload`) — 51 frames, main frame Empty
+`4034:11677`. The page shows one upload slot per view the doctor requested (`request.views`:
+AP, Lateral, PA, Oblique); Figma draws AP + Lateral and one single-view request. Every screen
+state is a combination of per-slot states, so the 51 frames are built as one state machine
+(`src/features/radiology/upload/slots.ts`):
+- First upload: empty → file selected → uploading → uploaded; errors: upload failed (retry),
+  unsupported file type, file too large, duplicate image, required (validation).
+- Replacement, once every view is uploaded: choose file → replacement selected → replacement
+  uploading → replaced (previous AI analysis cleared, re-analysis starts); errors: replacement
+  failed, rejected, duplicate; "Keep current image" with a chosen file asks to discard it.
+
 Key structural frames:
 - Empty — `4034:11677`
 - File selected — `4034:11844`
 - Uploading (progress) — `4034:12025`
 - Upload success — `4034:12197`
 - Upload failed (retry) — `4034:12380`
+- Validation (no file) — `4034:12902`
 - Duplicate image warning — `4034:13068`
 - Partial: AP uploaded, Lateral missing — `4204:34899`
 - Both views selected (ready to upload) — `4241:45703`
 - AP replaced (previous AI analysis cleared) — `4268:43740`
 - AP replacement – choose file (current image kept) — `4308:45672`
 - Discard AP replacement (confirm) — `4319:47850`
+- Single view (PA) — `4546:59657`
 
 All other frames are listed in `docs/figma-index.md` › X-ray Upload.
+
+Data: `GET /imaging-requests/{id}`, then `POST /imaging-requests/{id}/images` once per view
+(`image` + `view`). When the last view is saved the request becomes `uploaded`, the visit
+`ai_processing`, and the AI starts; the mock does the same. An unverified request opens Patient
+Verification instead. Demo keys: **L** loading · **O** offline · **F** next upload fails ·
+**E** required views · **T** file too large · **D** duplicate image.
 
 ## Batch 4 — AI Analysis Status · Imaging History
 

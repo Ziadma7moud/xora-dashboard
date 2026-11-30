@@ -48,13 +48,18 @@ function RequestTimer({ request }: { request: ImagingRequestDetails }) {
   return <WaitingTimer state="normal" label={`Waiting ${waitingMinutes(request, now)} min`} />
 }
 
-/** Patient header: avatar, name, "ER-2026-00418 · 35 years · Female", waiting time, actions. */
+/**
+ * Patient header: avatar, name, "ER-2026-00418 · 35 years · Female", waiting time, actions.
+ * `meta` replaces the line under the name (X-ray Upload shows the exam and a "Verified 10:31" badge).
+ */
 export function RequestHeaderCard({
   request,
   actions,
+  meta,
 }: {
   request: ImagingRequestDetails
   actions: ReactNode
+  meta?: ReactNode
 }) {
   const { patient } = request
   return (
@@ -64,11 +69,15 @@ export function RequestHeaderCard({
         <div className="flex min-w-0 flex-col gap-1.5">
           <h1 className="truncate text-24-semibold text-gray-800">{patient.fullName}</h1>
           <div className="flex flex-wrap items-center gap-2">
-            <p className="text-14-regular whitespace-nowrap text-gray-500">
-              {request.visitCode} · {patient.age} years · {GENDER_LABEL[patient.gender]}
-            </p>
-            <RequestTimer request={request} />
-            {request.verifiedAt && <AccountStatusBadge status="active" label="Verified" />}
+            {meta ?? (
+              <>
+                <p className="text-14-regular whitespace-nowrap text-gray-500">
+                  {request.visitCode} · {patient.age} years · {GENDER_LABEL[patient.gender]}
+                </p>
+                <RequestTimer request={request} />
+                {request.verifiedAt && <AccountStatusBadge status="active" label="Verified" />}
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -77,12 +86,12 @@ export function RequestHeaderCard({
   )
 }
 
-/** Verify patient → Upload X-ray → AI analysis. Both request pages sit on step 1. */
-export function RequestStepper() {
+/** Verify patient → Upload X-ray → AI analysis. Details and verification sit on step 1. */
+export function RequestStepper({ current = 1 }: { current?: number }) {
   return (
     <Stepper
       steps={['Verify patient', 'Upload X-ray', 'AI analysis']}
-      current={1}
+      current={current}
       className="w-[640px] max-w-full"
     />
   )
