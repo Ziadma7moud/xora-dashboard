@@ -2154,9 +2154,11 @@ components:
         arrivalTime: { type: string, format: date-time }
         status: { $ref: '#/components/schemas/VisitStatus' }
         priority:
+          type: string
           nullable: true
-          allOf:
-            - $ref: '#/components/schemas/Priority'
+          enum: [critical, urgent, normal]
+          example: null
+          description: null until the AI result arrives.
         dueAt: { type: string, format: date-time, nullable: true }
         assignedDoctor:
           type: object
@@ -2173,9 +2175,9 @@ components:
             maxWaitMinutes: { type: integer, nullable: true, example: 0 }
             fairnessApplied: { type: boolean }
             disposition:
+              type: string
               nullable: true
-              allOf:
-                - $ref: '#/components/schemas/Disposition'
+              enum: [discharge, discharge_follow_up, admit, refer, surgery]
             completedAt: { type: string, format: date-time, nullable: true }
             cancelReason: { type: string, nullable: true }
             createdBy: { type: string, example: Mona Fathy }

@@ -3725,7 +3725,12 @@ export interface components {
             /** Format: date-time */
             arrivalTime?: string;
             status?: components["schemas"]["VisitStatus"];
-            priority?: components["schemas"]["Priority"] | null;
+            /**
+             * @description null until the AI result arrives.
+             * @example null
+             * @enum {string|null}
+             */
+            priority?: "critical" | "urgent" | "normal" | null;
             /** Format: date-time */
             dueAt?: string | null;
             assignedDoctor?: {
@@ -3740,7 +3745,8 @@ export interface components {
             /** @example 0 */
             maxWaitMinutes?: number | null;
             fairnessApplied?: boolean;
-            disposition?: components["schemas"]["Disposition"] | null;
+            /** @enum {string|null} */
+            disposition?: "discharge" | "discharge_follow_up" | "admit" | "refer" | "surgery" | null;
             /** Format: date-time */
             completedAt?: string | null;
             cancelReason?: string | null;
