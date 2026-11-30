@@ -11,6 +11,12 @@ export function daysAgo(iso: string, now = new Date()): number {
   return Math.round((startOfDay(now) - startOfDay(new Date(iso))) / DAY_MS)
 }
 
+/** Local calendar day as `YYYY-MM-DD` (date inputs and day filters). */
+export function isoDay(value: string | Date = new Date()): string {
+  const d = new Date(value)
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+}
+
 /** "14 Feb 2023" */
 export function formatDate(iso: string): string {
   const d = new Date(iso)

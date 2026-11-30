@@ -4,6 +4,7 @@ import { navigation } from '@/config/navigation'
 import { roles } from '@/config/roles'
 import { AiAnalysisPage } from '@/features/radiology/analysis/AiAnalysisPage'
 import { RadiologyDashboardPage } from '@/features/radiology/dashboard/RadiologyDashboardPage'
+import { ImagingHistoryPage } from '@/features/radiology/history/ImagingHistoryPage'
 import { ImagingRequestDetailsPage } from '@/features/radiology/request/ImagingRequestDetailsPage'
 import { PatientVerificationPage } from '@/features/radiology/request/PatientVerificationPage'
 import { ImagingRequestsPage } from '@/features/radiology/requests/ImagingRequestsPage'
@@ -59,6 +60,7 @@ const rolePages: Partial<Record<Role, RouteObject[]>> = {
   ],
   radiographer: [
     { path: 'requests', element: <ImagingRequestsPage /> },
+    { path: 'history', element: <ImagingHistoryPage /> },
     {
       path: 'requests/:requestId',
       element: <ImagingRequestDetailsPage />,

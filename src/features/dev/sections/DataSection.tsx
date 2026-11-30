@@ -117,7 +117,7 @@ export function DataSection() {
           patient="Mona Said"
           visit="ER-2026-00418"
           exam="Wrist X-ray · AP + Lateral"
-          file="wrist_left_ap.jpg"
+          files={['wrist_left_ap.jpg', 'wrist_left_lat.jpg']}
           status="ai-completed"
           onView={() => {}}
         />

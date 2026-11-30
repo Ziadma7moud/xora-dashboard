@@ -2,7 +2,7 @@ import type { ImagingStatus, Side } from '@/types/domain'
 import { formatTime } from '@/lib/dates'
 import type { ImagingRequest } from '@/types/models'
 
-/** Radiology routes. Imaging History is built in a later batch. */
+/** Radiology routes. */
 export const radiologyPaths = {
   requests: '/radiology/requests',
   history: '/radiology/history',

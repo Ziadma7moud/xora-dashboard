@@ -29,7 +29,11 @@ until the design is updated. Frame IDs are in `docs/figma-index.md`.
 | 19 | Radiology › X-ray Upload › Partial (`4204:34899`) | The hint "Finish uploading the other view before replacing this image." sits inside the Upload Area's 32px bottom padding. | The hint uses the normal Upload Area spacing, so the card is about 27px taller. |
 
 | 20 | Radiology › AI Analysis Status › Completed (`4035:12962`) | The other five frames carry "Decision support only. It does not replace the doctor’s clinical judgment." Completed does not; it has the role note "Only doctors can view and act on AI findings." No frame shows the suspicion, region or model to the technician. | Follows the frame: role note only, no findings. |
-| 21 | Radiology › AI Analysis Status › Missing information (`4225:37484`) | The header action is "Back to history" and the breadcrumb starts at "Imaging Requests". The Sidebar also highlights Imaging Requests. | Built as drawn. "Back to history" opens Imaging History (not built yet). |
+| 21 | Radiology › AI Analysis Status › Missing information (`4225:37484`) | The header action is "Back to history" and the breadcrumb starts at "Imaging Requests". The Sidebar also highlights Imaging Requests. | Built as drawn. "Back to history" opens Imaging History. |
+| 22 | Radiology › Imaging History › Reanalysis required (`4268:44120`) | The search field is the 56px Text Input "Search by patient, visit ID or file". The other nine frames draw a 40px field "Search patients". | The 40px "Search patients" field. It matches the patient name, visit ID and file name. |
+| 23 | Radiology › Imaging History (all list frames) | Rows are newest upload first. The contract sorts `GET /imaging-requests` by waiting time, and Radiology lists sort by waiting time only. | Longest waiting first, so the Date column is not in time order. **Designer must confirm.** |
+| 24 | Radiology › Imaging History (`4035:13494`) | The "Missing Information" and "Reanalysis required" badges are cut off by the 140px AI status column. Karim Fouad's exam reads "Forearm X-ray · 2 views"; other rows list the views. | The badge is shown in full and reaches into the column gap. Every exam lists its views ("AP + Lat"). |
+| 25 | Radiology › Imaging History › Loading, Could not load, Offline | These frames have no filter chips. | Built as drawn. Offline lists every saved upload of the date, whatever chip was selected. |
 
 ## States missing from Figma
 
@@ -45,6 +49,7 @@ until the design is updated. Frame IDs are in `docs/figma-index.md`.
 | 8 | Radiology › Patient Verification | **Confirm identity or Report mismatch could not be saved.** | Error Alert "Could not save" / "Check your connection and try again." (in the dialog for Report mismatch). |
 | 9 | Receptionist, Doctor › Notifications | **The notification sent after a mismatch report** ("The reception desk and Dr. Karim Adel will be notified"). | Needs-attention notification "Identity mismatch reported": "{patient} · {visit}: the wristband does not match the imaging request. Radiology paused the request." |
 | 10 | Radiology › AI Analysis Status | **Loading**, **could not load**, **Retry or Escalate could not be saved**, and **Missing information with no image at all**. | Card skeletons; Empty State (Error) "Could not load this request" + Retry; error Alert "Could not save"; the X-ray Viewer's "No X-ray image yet" state and no "uploaded" timeline row. |
+| 11 | Radiology › Imaging History | **A search or filter chip with no match** while the date has uploads. | Empty State (No results): "No uploads match “…”" + "Clear search", or "No uploads match this filter" + "Show all uploads". |
 
 ## API contract vs Figma
 
@@ -83,6 +88,10 @@ contract changes or does not have. The designer or the back-end team has to clos
 | C21 | AI Analysis Status › Escalate (`4413:47501`) | An endpoint to escalate a failed analysis, and an "escalated" value on `Analysis`. | Mock mode marks the analysis and notifies the administrators. In `http` mode the page says it is not part of the API yet. A retry clears the mark. |
 | C22 | AI Analysis Status › Missing information (`4225:37484`) | A reason why the analysis cannot run ("some required information is missing. Review the missing details with the requesting doctor"). The contract has no such status or field. | Shown when `GET /imaging-requests/{id}/analysis` answers 404 (for example, not every view is uploaded). **Designer / back-end must confirm** what "missing information" means. |
 | C23 | AI Analysis Status › retry rule and timeline | When a retry stops being offered, and the time of each failure. | "Retry analysis" is offered while `attempts` is 1; from 2 only "Escalate to admin". Failure times come from the visit's `ai_failed` timeline events (else `completedAt`, else "—"). `Analysis.error` is not shown: the frames have fixed text. |
+| C24 | Imaging History › File column | File names of the uploaded images. `ImagingRequest` has none and `GET /visits/{id}/images` is doctor-only (see C17). | Names of the files this browser uploaded; otherwise "AP view", "Lateral view" (all seeded uploads). |
+| C25 | Imaging History › Date column and date filter | The upload time, and a date filter. `ImagingRequest` has no upload time and `GET /imaging-requests` no date parameter. | `GET /visits/{id}` per row (timeline `xray_uploaded`, as in C12); filtered in the browser. A partial upload shows its verification time. |
+| C26 | Imaging History › "Missing Information" (`4197:35103`) | The same undefined condition as C22. | Status `verified` with an uploaded view: not every view is uploaded, so there is no analysis record. |
+| C27 | Imaging History › "Reanalysis required" (`4268:44120`) | A status for an analysis that was cleared and not yet restarted. The contract has none. | Shown when the status is `uploaded`, `analysisStatus` is absent and the visit has an `ai_completed` event older than the last upload. The mock restarts the analysis at once (C19), so it never appears there; the chip is hidden at 0. AI Analysis Status would show such a request as "Missing information". **Designer / back-end must confirm.** |
 
 ### Contract points to confirm
 

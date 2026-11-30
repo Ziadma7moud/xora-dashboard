@@ -13,5 +13,6 @@ export const STATUS_LABEL: Record<BadgeStatus, string> = {
   'ai-processing': 'AI Processing',
   'ai-completed': 'AI Completed',
   'ai-failed': 'AI Failed',
+  'reanalysis-required': 'Reanalysis required',
   overdue: 'Overdue',
 }

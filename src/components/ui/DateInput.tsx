@@ -1,8 +1,11 @@
 import { Calendar } from 'lucide-react'
 import { useId, useRef } from 'react'
 import { cn } from '@/lib/cn'
+import { daysAgo } from '@/lib/dates'
 import { FieldLabel, FieldMessage } from './FieldMessage'
 import { fieldBoxClass } from './fieldStyles'
+
+type Display = 'short' | 'numeric' | 'day'
 
 type DateInputProps = {
   /** ISO date `YYYY-MM-DD`. */
@@ -17,8 +20,12 @@ type DateInputProps = {
   /** Latest selectable date, ISO (Figma "Future dates disabled"). */
   max?: string
   min?: string
-  /** `short` = "12 Mar 2026" (default); `numeric` = "12 / 03 / 2026" (date of birth fields). */
-  display?: 'short' | 'numeric'
+  /**
+   * `short` = "12 Mar 2026" (default); `numeric` = "12 / 03 / 2026" (date of birth fields);
+   * `day` = "Today, 12 Mar 2026" (date filters).
+   */
+  display?: Display
+  'aria-label'?: string
   className?: string
   id?: string
 }
@@ -30,10 +37,14 @@ const displayFormat = new Intl.DateTimeFormat('en-GB', {
 })
 
 /** Formats `2026-03-12` as `12 Mar 2026`, or `12 / 03 / 2026` when numeric (Figma date display). */
-function formatDate(iso: string, display: 'short' | 'numeric') {
+function formatDate(iso: string, display: Display) {
   const date = new Date(`${iso}T00:00:00`)
   if (Number.isNaN(date.getTime())) return iso
-  return display === 'numeric' ? iso.split('-').reverse().join(' / ') : displayFormat.format(date)
+  if (display === 'numeric') return iso.split('-').reverse().join(' / ')
+  const text = displayFormat.format(date)
+  if (display !== 'day') return text
+  const days = daysAgo(date.toISOString())
+  return days === 0 ? `Today, ${text}` : days === 1 ? `Yesterday, ${text}` : text
 }
 
 /**
@@ -54,6 +65,7 @@ export function DateInput({
   display = 'short',
   className,
   id,
+  'aria-label': ariaLabel,
 }: DateInputProps) {
   const autoId = useId()
   const fieldId = id ?? autoId
@@ -93,6 +105,7 @@ export function DateInput({
           min={min}
           max={max}
           disabled={disabled}
+          aria-label={ariaLabel}
           aria-invalid={!!error || undefined}
           onChange={(e) => onChange?.(e.target.value)}
           onBlur={onBlur}

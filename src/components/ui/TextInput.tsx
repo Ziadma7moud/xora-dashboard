@@ -21,6 +21,8 @@ type TextInputProps = Omit<ComponentProps<'input'>, 'type'> & {
   labelSize?: 14 | 16
   /** Keep the 16px helper row even when empty, so fields don't jump when a message appears (app forms). */
   reserveMessage?: boolean
+  /** 40px toolbar field with an 18px search icon (Figma Imaging History 4428:57394). */
+  compact?: boolean
 }
 
 /** Single-line input (Figma "Text Input"). Works with React Hook Form via spread `register()`. */
@@ -37,6 +39,7 @@ export function TextInput({
   fieldClassName,
   labelSize,
   reserveMessage,
+  compact,
   id,
   ...props
 }: TextInputProps) {
@@ -57,13 +60,18 @@ export function TextInput({
       )}
       <div
         className={cn(
-          'flex h-14 w-full items-center gap-2 overflow-hidden rounded-lg px-3',
+          'flex w-full items-center gap-2 overflow-hidden rounded-lg',
+          compact ? 'h-10 px-[15px]' : 'h-14 px-3',
           fieldBoxClass({ invalid: !!error || invalid, valid: !!valid, disabled, readOnly }),
           fieldClassName,
         )}
       >
         {isSearch && (
-          <Search className={cn('size-6 shrink-0', iconColor)} strokeWidth={1.5} aria-hidden />
+          <Search
+            className={cn('shrink-0', compact ? 'size-[18px]' : 'size-6', iconColor)}
+            strokeWidth={1.5}
+            aria-hidden
+          />
         )}
         <input
           id={inputId}

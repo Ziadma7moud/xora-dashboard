@@ -15,6 +15,7 @@ const statuses: Record<BadgeStatus, { box: string; dot: string }> = {
   'ai-processing': { box: 'bg-primary-50 text-primary-700', dot: '' },
   'ai-completed': { box: 'bg-green-50 text-green-700', dot: 'bg-green-700' },
   'ai-failed': { box: 'bg-error-50 text-error-600', dot: 'bg-error-600' },
+  'reanalysis-required': { box: 'bg-warning-100 text-warning-800', dot: 'bg-warning-800' },
   overdue: { box: 'bg-error-500 text-error-25', dot: 'bg-error-25' },
 }
 

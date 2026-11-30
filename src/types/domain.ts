@@ -30,6 +30,7 @@ export type BadgeStatus =
   | 'ai-processing'
   | 'ai-completed'
   | 'ai-failed'
+  | 'reanalysis-required'
   | 'overdue'
 
 /** Figma "Account Status Badge"; `locked` is also the "Failed" chip on System Activity. */

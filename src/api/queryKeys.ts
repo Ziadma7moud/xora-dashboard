@@ -1,3 +1,4 @@
+import type { ImagingStatus } from '@/types/domain'
 import type { ImagingListParams } from './imaging'
 import type { PatientListParams } from './patients'
 import type { VisitListParams } from './visitList'
@@ -28,6 +29,7 @@ export const queryKeys = {
     stats: () => ['visits', 'imaging', 'stats'] as const,
     pending: () => ['visits', 'imaging', 'pending'] as const,
     uploads: () => ['visits', 'imaging', 'uploads'] as const,
+    history: (status?: ImagingStatus) => ['visits', 'imaging', 'history', status ?? 'all'] as const,
     detail: (id: string) => ['visits', 'imaging', 'detail', id] as const,
     analysis: (id: string) => ['visits', 'imaging', 'analysis', id] as const,
   },

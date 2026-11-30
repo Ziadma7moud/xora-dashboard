@@ -24,8 +24,11 @@ export function Cell({
   children,
 }: {
   className?: string
-  /** Lets the column narrow below its Figma width on screens under 1440 (text truncates). */
-  shrink?: boolean
+  /**
+   * Lets the column narrow below its Figma width on screens under 1440 (text truncates).
+   * `first`: gives up width four times faster than the other shrinking columns.
+   */
+  shrink?: boolean | 'first'
   children: ReactNode
 }) {
   return (
@@ -33,7 +36,7 @@ export function Cell({
       role="cell"
       className={cn(
         'flex min-w-0 items-start overflow-hidden',
-        shrink ? 'shrink' : 'shrink-0',
+        shrink === 'first' ? 'shrink-4' : shrink ? 'shrink' : 'shrink-0',
         className,
       )}
     >

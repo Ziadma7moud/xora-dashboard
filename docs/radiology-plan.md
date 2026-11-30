@@ -114,7 +114,7 @@ starts (a seeded one starts when its status page is opened), except Karim Fouad
 `ER-2026-00423`, which fails on every retry. Demo keys: **L** loading · **O** offline ·
 **F** next save fails.
 
-**Imaging History** (`/radiology/history`)
+**Imaging History** (`/radiology/history`) (done)
 - Default — `4035:13494`
 - Filtered: AI failed — `4035:13770`
 - Empty — `4035:13904`
@@ -125,3 +125,8 @@ starts (a seeded one starts when its status page is opened), except Karim Fouad
 - Reanalysis required — `4268:44120`
 - AI completed (5) — `4428:57442`
 - Processing (1) — `4428:57576`
+
+Data: `GET /imaging-requests?uploadedBy=me` (a filter chip adds `status`), plus `GET /visits/{id}`
+per row for the upload time. Counts, date and search are computed in the browser. A row opens AI
+Analysis Status. Gaps: `docs/figma-issues.md` C24–C27. Demo keys: **L** loading · **E** error ·
+**0** empty · **O** offline.
