@@ -1,6 +1,6 @@
 import { useNavigate, useParams } from 'react-router'
 import { AccountStatusBadge, Alert, Button } from '@/components/ui'
-import { ApiError, type AnalysisState, type ImagingRequestDetails } from '@/api'
+import type { AnalysisState, ImagingRequestDetails } from '@/api'
 import { formatTime } from '@/lib/dates'
 import {
   RequestError,
@@ -100,9 +100,7 @@ function AiAnalysis({
 
       {saveError && (
         <Alert type="error" title="Could not save" onDismiss={actions.dismissError}>
-          {saveError instanceof ApiError && saveError.status === 501
-            ? saveError.message
-            : 'Check your connection and try again.'}
+          Check your connection and try again.
         </Alert>
       )}
 

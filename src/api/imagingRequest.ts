@@ -1,7 +1,5 @@
 /** One imaging request: order, verification, upload and AI analysis. */
 import { eventAt } from '@/lib/visit'
-import { escalateAnalysisInMock, escalatedAtInMock } from '@/mocks/server/escalation'
-import { reportMismatchInMock } from '@/mocks/server/mismatch'
 import type {
   Analysis,
   ImagingRequest,
@@ -9,8 +7,8 @@ import type {
   TimelineEvent,
   XrayImage,
 } from '@/types/models'
-import type { View } from '@/types/domain'
-import { ApiError, request, simulatedFailure } from './client'
+import type { Side, View } from '@/types/domain'
+import { ApiError, request } from './client'
 import { API_MODE } from './config'
 import { getVisit } from './visits'
 
@@ -63,15 +61,22 @@ export async function confirmPatientIdentity(
 }
 
 /**
- * "Report mismatch" (Figma 4033:11758). The contract has no endpoint for it yet
- * (docs/figma-issues.md), so only the mock can notify reception and the doctor.
+ * POST /imaging-requests/{id}/mismatch — "Report mismatch" (Figma 4033:11758). The request goes
+ * on hold, and reception and the requesting doctor are notified.
  */
-export async function reportIdentityMismatch(id: string): Promise<void> {
-  if (API_MODE === 'http') {
-    throw new ApiError('Reporting a mismatch is not part of the API yet.', 501)
-  }
-  await reportMismatchInMock(id)
+export async function reportIdentityMismatch(
+  r: ImagingRequestDetails,
+  reason: string,
+): Promise<ImagingRequestDetails> {
+  const held = await request<ImagingRequest>('POST', `/imaging-requests/${r.id}/mismatch`, {
+    body: { reason },
+  })
+  const { arrivalTime, uploadedAt, timeline } = r
+  return { ...held, arrivalTime, uploadedAt, timeline }
 }
+
+/** What the technician adds to an image: both optional. */
+export type ImageDetails = { side?: Side; technicianNote?: string }
 
 /**
  * POST /imaging-requests/{id}/images (multipart) — one view, JPG or PNG, max 20 MB.
@@ -82,10 +87,13 @@ export function uploadXray(
   view: View,
   image: File,
   signal?: AbortSignal,
+  details: ImageDetails = {},
 ) {
   const body = new FormData()
   body.set('image', image)
   body.set('view', view)
+  if (details.side) body.set('side', details.side)
+  if (details.technicianNote) body.set('technicianNote', details.technicianNote)
   return request<XrayImage>('POST', `/imaging-requests/${imagingRequestId}/images`, {
     body,
     signal,
@@ -113,9 +121,7 @@ export type AnalysisState = { analysis: Analysis | null; escalatedAt: string | n
 export async function getAnalysisState(imagingRequestId: string): Promise<AnalysisState> {
   try {
     const analysis = await getAnalysis(imagingRequestId)
-    // The contract has no escalation field, so only the mock remembers it.
-    const escalatedAt = API_MODE === 'mock' ? escalatedAtInMock(imagingRequestId) : null
-    return { analysis, escalatedAt }
+    return { analysis, escalatedAt: analysis.escalatedAt ?? null }
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) {
       return { analysis: null, escalatedAt: null }
@@ -125,16 +131,13 @@ export async function getAnalysisState(imagingRequestId: string): Promise<Analys
 }
 
 /**
- * "Escalate to admin" (Figma 4413:47501). The contract has no endpoint for it yet
- * (docs/figma-issues.md), so only the mock can mark the analysis and notify the admin.
+ * POST /imaging-requests/{id}/analysis/escalate — "Escalate to admin" (Figma 4413:47501).
+ * Notifies the requesting doctor and the administrators.
  */
-export async function escalateAnalysis(imagingRequestId: string): Promise<void> {
-  if (API_MODE === 'http') {
-    throw new ApiError('Escalating to the administrator is not part of the API yet.', 501)
-  }
-  simulatedFailure()
-  await escalateAnalysisInMock(imagingRequestId)
-}
+export const escalateAnalysis = (imagingRequestId: string, reason: string) =>
+  request<Analysis>('POST', `/imaging-requests/${imagingRequestId}/analysis/escalate`, {
+    body: { reason },
+  })
 
 /** GET /visits/{id}/images */
 export const getVisitImages = (visitId: string) =>

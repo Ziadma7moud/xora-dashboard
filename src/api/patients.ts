@@ -1,13 +1,15 @@
-import { daysAgo } from '@/lib/dates'
+import { formatDate } from '@/lib/dates'
 import { isOpenStatus } from '@/lib/visit'
 import type {
   Patient,
   PatientInput,
   PatientSummary,
   PatientUpdate,
+  ReceptionDashboard,
   VisitSummary,
 } from '@/types/models'
-import { ApiError, request, requestAll, requestPage } from './client'
+import { ApiError, request, requestAll, requestFile, requestPage } from './client'
+import { API_MODE } from './config'
 
 /** Filter chips on the Patient list (Figma 2447:16228). */
 export type PatientFilter = 'all' | 'incomplete' | 'in-queue' | 'visited-today'
@@ -26,9 +28,13 @@ export type PatientListRow = PatientSummary & { lastVisitAt: string | null }
 export type PatientListPage = { rows: PatientListRow[]; total: number }
 
 /** KPI cards above the Patient list. */
-export type PatientStats = { total: number; registeredToday: number; incomplete: number }
-
-export const isToday = (iso?: string | null) => !!iso && daysAgo(iso) === 0
+export type PatientStats = {
+  total: number
+  registeredToday: number
+  /** Start of the "registered today" window. */
+  todaySince: string | null
+  incomplete: number
+}
 
 /** GET /patients/{id}/visits — newest first. */
 export const getPatientVisits = (id: string) =>
@@ -85,12 +91,19 @@ export async function getPatientList({
   return { rows: await Promise.all(items.map(withLastVisit)), total }
 }
 
-/** Counted from GET /patients (the contract has no patient statistics). */
+/**
+ * Counted from GET /patients (the contract has no patient statistics), except "registered today",
+ * which the dashboard counts from midnight in Cairo.
+ */
 export async function getPatientStats(): Promise<PatientStats> {
-  const patients = await requestAll<PatientSummary>('/patients')
+  const [patients, dashboard] = await Promise.all([
+    requestAll<PatientSummary>('/patients'),
+    request<ReceptionDashboard>('GET', '/dashboard/reception'),
+  ])
   return {
     total: patients.length,
-    registeredToday: patients.filter((p) => isToday(p.createdAt)).length,
+    registeredToday: dashboard.registeredToday,
+    todaySince: dashboard.todaySince,
     incomplete: patients.filter((p) => p.isIncomplete).length,
   }
 }
@@ -120,6 +133,21 @@ export async function getPatientRecord(id: string): Promise<PatientRecord> {
       { id: `${id}-registration`, name: 'Registration form (PDF)', addedAt: patient.createdAt },
     ],
   }
+}
+
+/** GET /patients/{id}/registration-form — a PDF. The mock only has a plain text copy. */
+export async function getRegistrationForm(id: string): Promise<Blob> {
+  if (API_MODE === 'http') return requestFile(`/patients/${id}/registration-form`)
+  const patient = await getPatient(id)
+  const lines = [
+    'Xora — Patient registration form (sample data)',
+    '',
+    `File number: ${patient.patientCode}`,
+    `Registration date: ${formatDate(patient.createdAt)}`,
+    `Full name: ${patient.fullName}`,
+    `Date of birth: ${patient.dateOfBirth}`,
+  ]
+  return new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' })
 }
 
 /** PATCH /patients/{id} */

@@ -66,6 +66,8 @@ Keep a dev-only page `/dev/components` that renders every component and variant.
 ## Mock data & API layer
 - `src/api/` exposes typed functions (`getPatientList`, `createVisit`, `uploadXray`, `getQueue`, …). All of them go through `request()` in `src/api/client.ts`, so mock and http mode share the same code. Keep the function signatures stable and put types in `src/types/`.
 - In mock mode, `src/mocks/server/` answers the contract from the Zustand mock DB (`src/store/db.ts`) with a 600–1200 ms delay, the same status codes, envelopes and role checks. A new endpoint is mocked there with the contract's path. Bump the DB `version` when the seed shape changes.
+- "Today" is the day in Cairo (`cairoMidnight` in `src/lib/dates.ts`). Show server figures such as `registeredToday`; do not count them again in the browser.
+- File endpoints (PDF) answer with the file, not the envelope: use `requestFile` from `src/api/client.ts`.
 - Seed data must reuse the names, IDs and values shown in Figma (e.g. Dr. Karim Adel, Mona Said `ER-2026-00418`, Nour Hassan, Omar Khaled, Adel Ahmed, Youssef Ali, Karim Fouad). Visit IDs look like `ER-2026-00418`.
 - Mock accounts (password for all: `Xora@2026`):
   - `reception@xora.com` → Receptionist

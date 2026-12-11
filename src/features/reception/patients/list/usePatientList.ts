@@ -18,7 +18,12 @@ export type ForcedView = 'loading' | 'error' | 'empty' | null
 
 const FILTERS: PatientFilter[] = ['all', 'incomplete', 'in-queue', 'visited-today']
 const SEARCH_DEBOUNCE_MS = 300
-const EMPTY_STATS: PatientStats = { total: 0, registeredToday: 0, incomplete: 0 }
+const EMPTY_STATS: PatientStats = {
+  total: 0,
+  registeredToday: 0,
+  todaySince: null,
+  incomplete: 0,
+}
 
 export type ListView =
   { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; data: PatientListPage }

@@ -3,7 +3,7 @@ import { mockTransport } from '@/mocks/server'
 import { useAuthStore } from '@/store/authStore'
 import { API_MODE, API_URL } from './config'
 import { ApiError } from './errors'
-import { httpTransport } from './transport/http'
+import { download, httpTransport } from './transport/http'
 import type { Meta, Method, Query, TransportRequest } from './transport/types'
 
 export { ApiError, isNetworkError } from './errors'
@@ -41,6 +41,16 @@ async function send(method: Method, path: string, { query, body, signal }: Optio
     )
   }
   return response.body?.success ? response.body : null
+}
+
+/** A file download. Only the real API has files: the mock builds its own. */
+export async function requestFile(path: string): Promise<Blob> {
+  const token = useAuthStore.getState().session?.token ?? null
+  simulatedFailure()
+  const response = await download(API_URL, path, token)
+  if (response.status === 401 && token) useAuthStore.getState().signOut()
+  if (!response.ok) throw new ApiError('The file could not be opened.', response.status)
+  return response.blob()
 }
 
 /** One call; resolves with the envelope's `data`. */

@@ -1,6 +1,6 @@
 /** Doctor's X-ray order, verification, upload and AI analysis. */
 import { db, useDb } from '@/store/db'
-import type { View } from '@/types/domain'
+import type { Side, View } from '@/types/domain'
 import type { ImagingRequestInput, VerifyInput } from '@/types/models'
 import { newId } from '../ids'
 import type { ImagingRow, XrayImageRow } from '../rows'
@@ -158,7 +158,11 @@ export const imagingRoutes = [
     }
     return ok(
       toImagingRequest(
-        saveImaging(request.id, { status: 'verified', verifiedAt: new Date().toISOString() }),
+        saveImaging(request.id, {
+          status: 'verified',
+          verifiedAt: new Date().toISOString(),
+          hold: null,
+        }),
       ),
     )
   }),
@@ -193,6 +197,8 @@ export const imagingRoutes = [
       uploadedBy: user!.name,
       uploadedAt: new Date().toISOString(),
       reviewedByDoctor: false,
+      side: (form.get('side') as Side | null) ?? undefined,
+      technicianNote: String(form.get('technicianNote') ?? '').trim() || undefined,
     }
     // A second upload of the same view replaces the first.
     useDb.getState().update((d) => ({
@@ -235,6 +241,7 @@ export const imagingRoutes = [
         startedAt: new Date(now).toISOString(),
         error: null,
         escalatedAt: null,
+        escalationReason: null,
         answersAt: new Date(now + AI_ANSWER_MS).toISOString(),
       }
       saveAnalysis(next)

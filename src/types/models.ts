@@ -15,7 +15,7 @@ export type Permission = Schema['Permission']
 /** Staff member (also the signed-in user). */
 export type User = Full<
   Omit<Schema['User'], 'department'>,
-  'phone' | 'lastActiveAt' | 'permissions'
+  'phone' | 'lastActiveAt' | 'permissions' | 'staffId' | 'shift' | 'passwordChangedAt'
 > & { department?: Department }
 
 export type LoginResponse = { token: string; user: User }
@@ -88,14 +88,14 @@ export type QueueFilter = NonNullable<
 export type ImagingRequestInput = Schema['ImagingRequestInput']
 export type ImagingRequest = Full<
   Schema['ImagingRequest'],
-  'clinicalNote' | 'positioningNote' | 'verifiedAt' | 'analysisStatus'
+  'clinicalNote' | 'positioningNote' | 'verifiedAt' | 'analysisStatus' | 'hold'
 > & { patient: PatientLimited }
 export type VerifyInput = { dateOfBirth: string; visitCode: string; bodyPart: string }
 
-export type XrayImage = Full<Schema['XrayImage']>
+export type XrayImage = Full<Schema['XrayImage'], 'side' | 'technicianNote'>
 export type Box = Full<Schema['Box']>
 export type Analysis = Omit<
-  Full<Schema['Analysis'], 'region' | 'error'>,
+  Full<Schema['Analysis'], 'region' | 'error' | 'escalatedAt' | 'escalationReason'>,
   'boxes' | 'completedAt' | 'suspicion'
 > & {
   suspicion: number | null
@@ -163,11 +163,16 @@ export type AppNotification = Full<Schema['Notification'], 'link'>
 export type ReceptionDashboard = {
   recentRegistrations: PatientSummary[]
   queueCounts: QueueCounts
+  /** Start of today in Cairo. */
+  todaySince: string
+  registeredToday: number
 }
 export type RadiologyDashboard = {
   pendingRequests: ImagingRequest[]
   recentUploads: ImagingRequest[]
   alerts: AppNotification[]
+  /** Today's analyses; `null` when there is none. */
+  averageAnalysisSeconds: number | null
 }
 
 /** Signed-in session (stored in localStorage by the auth store). */

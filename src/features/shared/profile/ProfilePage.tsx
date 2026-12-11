@@ -59,8 +59,7 @@ export function ProfilePage() {
           </div>
         </div>
         <div className="flex shrink-0 gap-10">
-          {/* The API has no staff number or shift yet (docs/figma-issues.md). */}
-          <InfoField label="Staff ID" value="—" />
+          <InfoField label="Staff ID" value={user.staffId ?? '—'} />
           <InfoField
             label="Last login"
             value={user.lastActiveAt ? formatDayTime(user.lastActiveAt) : '—'}
@@ -84,7 +83,7 @@ export function ProfilePage() {
             fields={[
               ['Role', jobTitle],
               ['Department', department],
-              ['Shift', '—'],
+              ['Shift', user.shift ?? '—'],
               ['Joined', formatDate(user.createdAt)],
             ]}
           />
@@ -95,7 +94,10 @@ export function ProfilePage() {
       </TwoColumns>
 
       <ProfileCard title="Security" gap={1}>
-        <SecurityRow title="Password" detail="Last changed —">
+        <SecurityRow
+          title="Password"
+          detail={`Last changed ${user.passwordChangedAt ? formatDate(user.passwordChangedAt) : '—'}`}
+        >
           <Button variant="neutral" onClick={() => navigate('password')}>
             Change password
           </Button>

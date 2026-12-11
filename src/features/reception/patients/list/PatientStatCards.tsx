@@ -1,11 +1,27 @@
 import { StatCard, StatCardSkeleton, type StatTone } from '@/components/ui'
 import type { PatientStats } from '@/api'
 import { cn } from '@/lib/cn'
+import { sinceCairo } from '@/lib/dates'
 
-const cards: { key: keyof PatientStats; tone: StatTone; label: string; chip: string }[] = [
-  { key: 'total', tone: 'neutral', label: 'Total patients', chip: 'All registered records' },
-  { key: 'registeredToday', tone: 'neutral', label: 'Registered today', chip: 'Since 08:00' },
-  { key: 'incomplete', tone: 'attention', label: 'Incomplete records', chip: 'Need completion' },
+const cards: {
+  key: Exclude<keyof PatientStats, 'todaySince'>
+  tone: StatTone
+  label: string
+  chip: (stats: PatientStats) => string
+}[] = [
+  { key: 'total', tone: 'neutral', label: 'Total patients', chip: () => 'All registered records' },
+  {
+    key: 'registeredToday',
+    tone: 'neutral',
+    label: 'Registered today',
+    chip: (s) => sinceCairo(s.todaySince),
+  },
+  {
+    key: 'incomplete',
+    tone: 'attention',
+    label: 'Incomplete records',
+    chip: () => 'Need completion',
+  },
 ]
 
 /**
@@ -31,7 +47,7 @@ export function PatientStatCards({
             tone={card.tone}
             value={view.data[card.key]}
             label={card.label}
-            chip={card.chip}
+            chip={card.chip(view.data)}
           />
         ),
       )}

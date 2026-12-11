@@ -16,6 +16,7 @@ export type { ForcedView }
 
 const EMPTY_STATS: ReceptionStats = {
   registeredToday: 0,
+  todaySince: null,
   activeVisits: 0,
   criticalCases: 0,
   completedToday: 0,

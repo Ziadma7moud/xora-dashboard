@@ -1,9 +1,9 @@
 import { CircleCheck, CircleX } from 'lucide-react'
-import { useState } from 'react'
 import { Select, TextArea, type SelectOption } from '@/components/ui'
 import { cn } from '@/lib/cn'
 import type { Side } from '@/types/domain'
 import type { CheckState } from './uploadText'
+import type { ImageDetailsForm } from './useImageDetails'
 
 const card = 'flex min-w-0 flex-col rounded-xl border border-gray-100 bg-gray-25 p-6'
 
@@ -50,23 +50,36 @@ const SIDES: SelectOption[] = [
 ]
 
 /**
- * "Image details": side and technician note. The upload call takes only the image and the view
- * (contract), so these stay on this screen (docs/figma-issues.md).
+ * "Image details": side and technician note, saved with each image. `allSaved` says there is no
+ * upload left to carry a change.
  */
-export function ImageDetailsCard({ side }: { side: Side }) {
-  const [value, setValue] = useState<string | undefined>(side === 'none' ? undefined : side)
-  const [note, setNote] = useState('')
+export function ImageDetailsCard({
+  details,
+  allSaved,
+}: {
+  details: ImageDetailsForm
+  allSaved: boolean
+}) {
+  const unsent = allSaved && details.changed
   return (
     <section className={cn(card, 'gap-4')}>
       <h2 className="text-18-semibold text-gray-800">Image details</h2>
       {/* pb-5.5: the empty 16px helper row (+6px gap) drawn under both fields in Figma. */}
-      <Select label="Side" options={SIDES} value={value} onChange={setValue} className="pb-5.5" />
+      <Select
+        label="Side"
+        options={SIDES}
+        value={details.side}
+        onChange={(side) => details.setSide(side as Side)}
+        className="pb-5.5"
+      />
       <TextArea
         label="Technician note (optional)"
         placeholder="Add positioning notes or image quality remarks…"
-        value={note}
-        onChange={(e) => setNote(e.target.value)}
-        className="pb-5.5"
+        value={details.note}
+        maxLength={500}
+        onChange={(e) => details.setNote(e.target.value)}
+        helper={unsent ? 'Replace an image to save this change.' : undefined}
+        className={unsent ? undefined : 'pb-5.5'}
       />
     </section>
   )

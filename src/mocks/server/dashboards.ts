@@ -1,4 +1,4 @@
-import { daysAgo } from '@/lib/dates'
+import { cairoMidnight, daysAgo } from '@/lib/dates'
 import { db } from '@/store/db'
 import type { ImagingRow } from '../rows'
 import { queueCounts, queueResponse } from './queueRules'
@@ -12,20 +12,36 @@ const uploadedAt = (r: ImagingRow) =>
     .sort()
     .at(-1)
 
+/** Average length of today's analyses, in seconds; `null` when there is none. */
+function averageAnalysisSeconds() {
+  const since = cairoMidnight()
+  const lengths = db().analyses.flatMap((a) =>
+    a.status === 'completed' && a.completedAt && a.completedAt >= since
+      ? [(Date.parse(a.completedAt) - Date.parse(a.startedAt)) / 1000]
+      : [],
+  )
+  if (!lengths.length) return null
+  return Math.round(lengths.reduce((sum, s) => sum + s, 0) / lengths.length)
+}
+
 export const dashboardRoutes = [
-  route('GET', '/dashboard/reception', ['receptionist'], () =>
-    ok({
+  route('GET', '/dashboard/reception', ['receptionist'], () => {
+    const todaySince = cairoMidnight()
+    return ok({
       recentRegistrations: [...db().patients]
         .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
         .slice(0, 4)
         .map(toPatientSummary),
       queueCounts: queueCounts(),
-    }),
-  ),
+      todaySince,
+      registeredToday: db().patients.filter((p) => p.createdAt >= todaySince).length,
+    })
+  }),
 
   route('GET', '/dashboard/radiology', ['radiographer'], ({ user }) => {
     const requests = db().imagingRequests
     return ok({
+      averageAnalysisSeconds: averageAnalysisSeconds(),
       pendingRequests: requests
         .filter((r) => r.status === 'pending' || r.status === 'verified')
         .sort((a, b) => a.requestedAt.localeCompare(b.requestedAt))

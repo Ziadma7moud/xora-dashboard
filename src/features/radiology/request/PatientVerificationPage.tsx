@@ -34,10 +34,9 @@ function Verification({ request }: { request: ImagingRequestDetails }) {
 
   // "The reception desk and Dr. Karim Adel" — the requesting doctor when the request has one.
   const notified = `The reception desk and ${request.requestedBy}`
-  // 409 shows the mismatch state; 501 ("not part of the API yet") is only said in the dialog.
-  const failure = [v.confirm.error, v.confirmOpen ? null : v.report.error].find(
-    (e) => e && !(e instanceof ApiError && (e.status === 409 || e.status === 501)),
-  )
+  // A 409 on confirm shows the mismatch state; a failed report is said in its dialog.
+  const failure =
+    v.confirm.error instanceof ApiError && v.confirm.error.status === 409 ? null : v.confirm.error
 
   return (
     <div className="flex flex-col gap-4">
@@ -52,14 +51,7 @@ function Verification({ request }: { request: ImagingRequestDetails }) {
       <RequestStepper />
 
       {failure && (
-        <Alert
-          type="error"
-          title="Could not save"
-          onDismiss={() => {
-            v.confirm.reset()
-            v.report.reset()
-          }}
-        >
+        <Alert type="error" title="Could not save" onDismiss={() => v.confirm.reset()}>
           {/* The connection text only for offline / 5xx; other refusals say why. */}
           {isNetworkError(failure) ? 'Check your connection and try again.' : failure.message}
         </Alert>
@@ -126,11 +118,11 @@ function Verification({ request }: { request: ImagingRequestDetails }) {
         tone="destructive"
         title="Report identity mismatch?"
         description={
-          v.report.error instanceof ApiError && v.report.error.status === 501
-            ? v.report.error.message
-            : v.report.isError
+          !v.report.error
+            ? `This request will be paused. ${notified} will be notified to resolve the patient record.`
+            : isNetworkError(v.report.error)
               ? 'Could not save. Check your connection and try again.'
-              : `This request will be paused. ${notified} will be notified to resolve the patient record.`
+              : v.report.error.message
         }
         actions={
           <>

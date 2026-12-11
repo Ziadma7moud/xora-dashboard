@@ -51,7 +51,7 @@ npm run lint
   `doctor@xora.com`, `admin@xora.com`.
 - HTTP mode is proven at client level against Prism for the Radiology screens. Prism answers every
   login with role `admin`, so signing in through the UI against Prism does not open Radiology.
-- In HTTP mode, "Report mismatch" and "Escalate to admin" say they are not part of the API yet.
+- The registration form is a real PDF only in HTTP mode; mock mode opens a plain text copy.
 - Demo keys work in dev or with `?demo=1` (the Radiology pages list their keys in a code
   comment). The floating Demo panel described in `CLAUDE.md` does not exist yet.
 
@@ -111,22 +111,21 @@ Numbers refer to `docs/figma-issues.md`.
 | # | Gap |
 | --- | --- |
 | C7 | No wristband patient ID or "verified by" on `verify`. |
-| C8 | Profile: no password-last-changed, language, job title or editable email. (Staff ID and shift: out of scope.) |
+| C8 | Profile: no language, job title or editable email. |
 | C10 | Patient details: no "registered by". |
 | C12 | Lists and queue: "seen after", visit reason and upload time need `GET /visits/{id}` per row. |
-| C13 | No records for mismatch and upload alerts. |
-| C16 | Image upload takes no "side" or "technician note". |
+| C13 | No records for upload alerts. |
 | C18 | No checksum or duplicate-image error. |
 | C19 | Second upload of a view after `uploaded` is undefined. |
 | C20 | Upload progress is simulated (`fetch` reports none; front-end limit, listed for awareness). |
-| C21 | No escalate endpoint and no "escalated" value on `Analysis`. |
 | C22 | No "missing information" status or reason. |
 | C23 | No retry limit and no time for each failure. |
 | C25 | No upload time on `ImagingRequest`, no date filter on `GET /imaging-requests`. |
 | C26 | "Missing Information" history rows rest on the same undefined condition as C22. |
 | C27 | No "reanalysis required" status. |
 
-- Resolved, no action: C6 (report mismatch is mock-only), C9, C11, C17 and C24 (radiographers can
-  read `GET /visits/{id}/images`).
+- Resolved, no action: C6 (report mismatch), C9, C11, C16 (side and technician note), C17 and C24
+  (radiographers can read `GET /visits/{id}/images`), C21 (escalate), C28 ("registered today") and
+  C29 (registration form).
 - Data differences, see the file: C14 (phone numbers), C15 (queue counts).
 - C1–C5 are places where the contract changed the Figma flow: for the designer.

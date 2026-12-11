@@ -27,6 +27,8 @@ export type RadiologyStats = {
   aiFailed: number
   /** Requests whose X-rays were uploaded today ("Completed today · Images uploaded"). */
   uploadedToday: number
+  /** Average AI analysis time today; `null` when nothing was analysed. */
+  averageAnalysisSeconds: number | null
 }
 
 export type RecentUpload = ImagingRequest & { uploadedAt: string | null }
@@ -76,6 +78,7 @@ export async function getRadiologyStats(): Promise<RadiologyStats> {
     aiProcessing,
     aiFailed,
     uploadedToday: dashboard.recentUploads.length,
+    averageAnalysisSeconds: dashboard.averageAnalysisSeconds ?? null,
   }
 }
 

@@ -22,9 +22,14 @@ const saveUser = (next: User) =>
   useDb.getState().update((d) => ({ users: d.users.map((u) => (u.id === next.id ? next : u)) }))
 
 function setPassword(match: (email: string, userId: string) => boolean, password: string) {
-  useDb.getState().update((d) => ({
-    accounts: d.accounts.map((a) => (match(a.email, a.userId) ? { ...a, password } : a)),
-  }))
+  useDb.getState().update((d) => {
+    const changed = d.accounts.filter((a) => match(a.email, a.userId)).map((a) => a.userId)
+    const passwordChangedAt = new Date().toISOString()
+    return {
+      accounts: d.accounts.map((a) => (match(a.email, a.userId) ? { ...a, password } : a)),
+      users: d.users.map((u) => (changed.includes(u.id) ? { ...u, passwordChangedAt } : u)),
+    }
+  })
 }
 
 const ownNotifications = (userId: string) =>

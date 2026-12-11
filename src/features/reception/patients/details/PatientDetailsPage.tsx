@@ -118,7 +118,9 @@ export function PatientDetailsPage() {
             />
           )}
           {tab === 'visits' && <VisitHistoryTab visits={view.record.visits} />}
-          {tab === 'documents' && <DocumentsTab documents={view.record.documents} />}
+          {tab === 'documents' && (
+            <DocumentsTab patientId={patientId} documents={view.record.documents} />
+          )}
         </div>
       )}
     </div>

@@ -15,6 +15,18 @@ function urlOf(base: string, { path, query }: TransportRequest): string {
 const isEnvelope = (value: unknown): value is Envelope =>
   typeof value === 'object' && value !== null && 'success' in value
 
+/** A file (PDF) from the API: the answer is the file itself, not the JSON envelope. */
+export async function download(baseUrl: string, path: string, token: string | null) {
+  try {
+    return await fetch(`${baseUrl.replace(/\/$/, '')}${path}`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    })
+  } catch {
+    throw new ApiError('The server could not be reached.', 0)
+  }
+}
+
 /** `fetch` against the Node API (or the Prism mock) at `baseUrl`. */
 export function httpTransport(baseUrl: string): Transport {
   return async (request) => {

@@ -17,7 +17,9 @@ export function VerificationCard({
   verification: Verification
 }) {
   // A server mismatch (409) can follow a correct wristband: then the field itself is not wrong.
-  const wrong = (v.phase === 'mismatch' || v.phase === 'reported') && !v.matches
+  // A request opened while on hold has nothing scanned.
+  const wrong =
+    (v.phase === 'mismatch' || v.phase === 'reported') && !!v.scanned.trim() && !v.matches
   const items = [
     { label: 'Full name matches the wristband', value: request.patient.fullName },
     { label: 'Date of birth matches', value: birthDate(request.patient.dateOfBirth) },

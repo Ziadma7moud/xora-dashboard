@@ -96,7 +96,6 @@ export const toVisit = (v: VisitRow): Visit => ({
 export function toAnalysis(row: AnalysisRow): Analysis {
   const copy = { ...row }
   delete copy.alwaysFails
-  delete copy.escalatedAt
   return without(copy, 'answersAt')
 }
 
@@ -123,6 +122,7 @@ export function toImagingRequest(r: ImagingRow): ImagingRequest {
       .map((i) => i.view),
     verifiedAt: r.verifiedAt,
     analysisStatus: analysis?.status,
+    hold: r.hold ?? null,
   }
 }
 

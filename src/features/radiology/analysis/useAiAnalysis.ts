@@ -46,8 +46,16 @@ export function useAiAnalysis(requestId: string) {
     onError: reload,
   })
   const escalate = useMutation({
-    mutationFn: () => escalateAnalysis(requestId),
-    onSuccess: reload,
+    // The design has no reason field, so the reason says what happened.
+    mutationFn: () => {
+      const attempts = analysis?.attempts ?? 1
+      const times = attempts > 1 ? ` ${attempts} times` : ''
+      return escalateAnalysis(requestId, `The AI analysis failed${times}.`)
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['notifications'] })
+      return reload()
+    },
   })
 
   return {

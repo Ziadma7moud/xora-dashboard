@@ -6,6 +6,7 @@ import type {
   Analysis,
   AppNotification,
   Diagnosis,
+  ImagingRequest,
   ImagingRequestInput,
   Patient,
   Prescription,
@@ -44,6 +45,8 @@ export type ImagingRow = ImagingRequestInput & {
   requestedById: string
   requestedAt: string
   verifiedAt: string | null
+  /** A reported identity mismatch, until the patient is verified. */
+  hold?: ImagingRequest['hold']
 }
 
 export type XrayImageRow = XrayImage
@@ -57,8 +60,6 @@ export type AnalysisRow = Analysis & {
   answersAt: string | null
   /** Seeded failing request: the pretend AI fails it, on every retry too. */
   alwaysFails?: boolean
-  /** When radiology escalated the failed analysis to the admin. Not in the contract. */
-  escalatedAt?: string | null
 }
 
 export type NotificationRow = AppNotification & { userId: string }

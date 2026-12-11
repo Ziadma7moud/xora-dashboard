@@ -22,8 +22,9 @@ const normalize = (id: string) => id.replace(/\s+/g, '').toUpperCase()
 
 type VerificationState = { phase: VerificationPhase; scanned: string; checks: boolean[] }
 
-/** A reported mismatch is not stored: the API has no field for it yet. */
+/** A request on hold opens as reported; re-scanning the wristband starts verification again. */
 function initialState(request: ImagingRequestDetails): VerificationState {
+  if (request.hold) return { phase: 'reported', scanned: '', checks: all(false) }
   if (request.verifiedAt)
     return { phase: 'verified', scanned: request.patient.patientCode, checks: all(true) }
   return { phase: 'idle', scanned: '', checks: all(false) }
@@ -60,9 +61,16 @@ export function usePatientVerification(request: ImagingRequestDetails) {
     },
   })
 
+  // The design has no reason field, so the reason says what the screen saw.
+  const reason =
+    state.scanned.trim() && !matches
+      ? `Wristband ${state.scanned.trim()} does not match the expected ${expected}.`
+      : 'The patient does not match the imaging request.'
+
   const report = useMutation({
-    mutationFn: () => reportIdentityMismatch(request.id),
-    onSuccess: () => {
+    mutationFn: () => reportIdentityMismatch(request, reason),
+    onSuccess: (details) => {
+      saved(details)
       void queryClient.invalidateQueries({ queryKey: ['notifications'] })
       setConfirmOpen(false)
       setState((s) => ({ ...s, phase: 'reported' }))

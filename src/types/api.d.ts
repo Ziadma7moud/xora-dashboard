@@ -1066,6 +1066,45 @@ export interface paths {
         };
         trace?: never;
     };
+    "/patients/{id}/registration-form": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Registration form as a PDF */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: components["parameters"]["Id"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description PDF */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/pdf": string;
+                    };
+                };
+                404: components["responses"]["NotFound"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/patients/{id}/visits": {
         parameters: {
             query?: never;
@@ -1601,6 +1640,62 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/imaging-requests/{id}/mismatch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Report an identity mismatch and put the request on hold
+         * @description Allowed before the X-ray is fully uploaded. The request goes back to `pending`, and reception and the requesting doctor are notified. A successful verify lifts the hold. Reporting a request that is already on hold changes nothing.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: components["parameters"]["Id"];
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Why the patient does not match
+                         * @example Wristband PT-004128 does not match PT-004182
+                         */
+                        reason: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description On hold */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Success"] & {
+                            data?: components["schemas"]["ImagingRequest"];
+                        };
+                    };
+                };
+                400: components["responses"]["ValidationError"];
+                404: components["responses"]["NotFound"];
+                409: components["responses"]["Conflict"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/imaging-requests/{id}/images": {
         parameters: {
             query?: never;
@@ -1629,6 +1724,9 @@ export interface paths {
                         /** Format: binary */
                         image: string;
                         view: components["schemas"]["View"];
+                        side?: components["schemas"]["Side"];
+                        /** @example Patient could not fully extend the wrist. */
+                        technicianNote?: string;
                     };
                 };
             };
@@ -1725,6 +1823,62 @@ export interface paths {
                         };
                     };
                 };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/imaging-requests/{id}/analysis/escalate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Escalate a failed analysis to the requesting doctor and the admin
+         * @description Escalating twice changes nothing. A retry or a new upload clears the escalation.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: components["parameters"]["Id"];
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Sent to the admin too, so it must not name the patient
+                         * @example The AI analysis failed 2 times
+                         */
+                        reason: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Escalated */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Success"] & {
+                            data?: components["schemas"]["Analysis"];
+                        };
+                    };
+                };
+                400: components["responses"]["ValidationError"];
+                404: components["responses"]["NotFound"];
+                409: components["responses"]["Conflict"];
             };
         };
         delete?: never;
@@ -2206,6 +2360,17 @@ export interface paths {
                             data?: {
                                 recentRegistrations?: components["schemas"]["PatientSummary"][];
                                 queueCounts?: components["schemas"]["QueueCounts"];
+                                /**
+                                 * Format: date-time
+                                 * @description Start of today in Africa/Cairo
+                                 * @example 2026-12-10T22:00:00.000Z
+                                 */
+                                todaySince?: string;
+                                /**
+                                 * @description Patients registered since todaySince
+                                 * @example 12
+                                 */
+                                registeredToday?: number;
                             };
                         };
                     };
@@ -2248,6 +2413,11 @@ export interface paths {
                                 pendingRequests?: components["schemas"]["ImagingRequest"][];
                                 recentUploads?: components["schemas"]["ImagingRequest"][];
                                 alerts?: components["schemas"]["Notification"][];
+                                /**
+                                 * @description Average time of the AI analyses completed today (Africa/Cairo); null when there is none
+                                 * @example 120
+                                 */
+                                averageAnalysisSeconds?: number | null;
                             };
                         };
                     };
@@ -3512,6 +3682,12 @@ export interface components {
             lastActiveAt?: string;
             /** Format: date-time */
             createdAt?: string;
+            /** @example STF-0001 */
+            readonly staffId?: string;
+            /** @example Morning · 08:00–16:00 */
+            shift?: string;
+            /** Format: date-time */
+            readonly passwordChangedAt?: string;
         };
         UserInput: {
             name: string;
@@ -3520,12 +3696,16 @@ export interface components {
             phone?: components["schemas"]["EgyptPhone"];
             role: components["schemas"]["StaffRole"];
             departmentId: string;
+            /** @example Morning · 08:00–16:00 */
+            shift?: string;
         };
         UserUpdate: {
             name?: string;
             phone?: components["schemas"]["EgyptPhone"];
             role?: components["schemas"]["StaffRole"];
             departmentId?: string;
+            /** @description An empty string removes it */
+            shift?: string;
         };
         RoleInfo: {
             key?: components["schemas"]["StaffRole"];
@@ -3860,6 +4040,14 @@ export interface components {
             verifiedAt?: string | null;
             uploadedViews?: components["schemas"]["View"][];
             analysisStatus?: components["schemas"]["AnalysisStatus"];
+            /** @description Set while an identity mismatch is being resolved */
+            hold?: {
+                reason?: string;
+                /** Format: date-time */
+                reportedAt?: string;
+                /** @example Omar Nabil */
+                reportedBy?: string;
+            } | null;
         };
         XrayImage: {
             id?: string;
@@ -3876,6 +4064,9 @@ export interface components {
             /** Format: date-time */
             uploadedAt?: string;
             reviewedByDoctor?: boolean;
+            side?: components["schemas"]["Side"];
+            /** @description Staff only; not sent to the patient app */
+            technicianNote?: string;
         };
         /** @description Fractions of the image width and height (0-1) */
         Box: {
@@ -3909,6 +4100,9 @@ export interface components {
             /** Format: date-time */
             completedAt?: string | null;
             error?: string | null;
+            /** Format: date-time */
+            escalatedAt?: string | null;
+            escalationReason?: string | null;
         };
         DiagnosisCode: {
             /** @example S52.5 */

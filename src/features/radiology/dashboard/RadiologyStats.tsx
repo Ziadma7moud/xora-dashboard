@@ -12,11 +12,19 @@ type Card = {
   /** Chip text; the second form is shown when the figure is 0 (Figma "Empty" 4030:9910). */
   chip: (s: Stats, now: number) => string
   empty: string
+  /** The chip is about more than this figure, so it stays when the figure is 0. */
+  always?: boolean
   to: string
 }
 
 const minutesSince = (iso: string, now: number) =>
   Math.max(0, Math.floor((now - Date.parse(iso)) / 60_000))
+
+/** "Avg. 40 sec" / "Avg. 2 min" over today's analyses; "—" before the first one. */
+function averageText(seconds: number | null) {
+  if (seconds === null) return '—'
+  return seconds < 60 ? `Avg. ${Math.max(1, seconds)} sec` : `Avg. ${Math.round(seconds / 60)} min`
+}
 
 const cards: Card[] = [
   {
@@ -39,9 +47,9 @@ const cards: Card[] = [
     tone: 'attention',
     label: 'AI processing',
     value: (s) => s.aiProcessing,
-    // Figma copy; the mock API has no analysis history to average.
-    chip: () => 'Avg. 2 min',
-    empty: 'Nothing running',
+    chip: (s) => averageText(s.averageAnalysisSeconds),
+    empty: '—',
+    always: true,
     to: radiologyPaths.history,
   },
   {
@@ -76,7 +84,7 @@ export function RadiologyStats({ view }: { view: CardView<Stats> }) {
               tone={card.tone}
               value={value}
               label={card.label}
-              chip={stats && value > 0 ? card.chip(stats, now) : card.empty}
+              chip={stats && (value > 0 || card.always) ? card.chip(stats, now) : card.empty}
             />
           </Link>
         )

@@ -1,6 +1,12 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useReducer, useRef } from 'react'
-import { ApiError, queryKeys, uploadXray, type ImagingRequestDetails } from '@/api'
+import {
+  ApiError,
+  queryKeys,
+  uploadXray,
+  type ImageDetails,
+  type ImagingRequestDetails,
+} from '@/api'
 import type { View } from '@/types/domain'
 import {
   duplicateOf,
@@ -17,7 +23,7 @@ import {
 import { fileBase } from './uploadText'
 import { rememberedImages, rememberImage } from './uploadMemory'
 
-type UploadVars = { view: View; picked: PickedFile; signal: AbortSignal }
+type UploadVars = { view: View; picked: PickedFile; signal: AbortSignal; details: ImageDetails }
 
 /** One slot per requested view. Views already on the server start as uploaded. */
 function initialSlots(request: ImagingRequestDetails): Slot[] {
@@ -61,7 +67,7 @@ async function hashOf(file: File): Promise<string> {
  * X-ray Upload state: the slots, the upload calls (`POST /imaging-requests/{id}/images`, one per
  * view) and the demo states. When the last view is saved the API starts the AI on its own.
  */
-export function useXrayUpload(request: ImagingRequestDetails) {
+export function useXrayUpload(request: ImagingRequestDetails, details: ImageDetails) {
   const queryClient = useQueryClient()
   const [slots, dispatch] = useReducer(slotsReducer, request, initialSlots)
   const slotsRef = useRef(slots)
@@ -89,8 +95,8 @@ export function useXrayUpload(request: ImagingRequestDetails) {
   }, [busy])
 
   const mutation = useMutation({
-    mutationFn: ({ view, picked, signal }: UploadVars) =>
-      uploadXray(request.id, view, picked.file, signal),
+    mutationFn: ({ view, picked, signal, details }: UploadVars) =>
+      uploadXray(request.id, view, picked.file, signal, details),
     onSuccess: (image, { view, picked }) => {
       rememberImage(request.id, view, {
         fileName: image?.fileName ?? picked.file.name,
@@ -165,7 +171,7 @@ export function useXrayUpload(request: ImagingRequestDetails) {
     const controller = new AbortController()
     controllers.current.set(view, controller)
     dispatch({ type: 'start', view })
-    mutation.mutate({ view, picked, signal: controller.signal })
+    mutation.mutate({ view, picked, signal: controller.signal, details })
   }
 
   function cancel(view: View) {

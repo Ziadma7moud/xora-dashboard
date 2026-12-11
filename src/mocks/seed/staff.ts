@@ -24,6 +24,9 @@ export const STAFF_IDS = {
   salma: seedId('user', 322),
 }
 
+const MORNING = 'Morning · 08:00–16:00'
+const EVENING = 'Evening · 16:00–00:00'
+
 const member = (
   id: string,
   name: string,
@@ -32,8 +35,13 @@ const member = (
   role: Role,
   dept: Department,
   joined: string,
+  staffId: string,
+  shift = MORNING,
 ): User => ({
   id,
+  staffId,
+  shift,
+  passwordChangedAt: '2026-09-01T09:00:00.000Z',
   name,
   email: `${handle}@xora-hospital.eg`,
   phone,
@@ -54,6 +62,7 @@ export const seedUsers: User[] = [
     'doctor',
     departments.emergency,
     '2021-01-10',
+    'STF-0315',
   ),
   member(
     STAFF_IDS.mona,
@@ -63,6 +72,7 @@ export const seedUsers: User[] = [
     'receptionist',
     departments.reception,
     '2023-02-14',
+    'STF-1042',
   ),
   member(
     STAFF_IDS.omar,
@@ -72,6 +82,7 @@ export const seedUsers: User[] = [
     'radiographer',
     departments.radiology,
     '2022-09-03',
+    'STF-2087',
   ),
   member(
     STAFF_IDS.sara,
@@ -81,6 +92,7 @@ export const seedUsers: User[] = [
     'admin',
     departments.it,
     '2020-06-01',
+    'STF-0021',
   ),
   // Not a login account — profile values assumed.
   member(
@@ -91,6 +103,8 @@ export const seedUsers: User[] = [
     'doctor',
     departments.emergency,
     '2022-04-17',
+    'STF-0322',
+    EVENING,
   ),
 ]
 

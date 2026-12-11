@@ -17,6 +17,7 @@ const EMPTY_STATS: RadiologyStats = {
   aiProcessing: 0,
   aiFailed: 0,
   uploadedToday: 0,
+  averageAnalysisSeconds: null,
 }
 
 /**

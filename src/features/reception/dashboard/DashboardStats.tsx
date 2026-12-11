@@ -2,40 +2,41 @@ import { Link } from 'react-router'
 import { StatCard, StatCardSkeleton, type StatTone } from '@/components/ui'
 import type { ReceptionStats } from '@/api'
 import type { CardView } from '@/features/shared/dashboard/cardView'
+import { sinceCairo } from '@/lib/dates'
 
 const cards: {
-  key: keyof ReceptionStats
+  key: Exclude<keyof ReceptionStats, 'todaySince'>
   tone: StatTone
   label: string
-  chip: string
+  chip: (stats: ReceptionStats | null) => string
   to: string
 }[] = [
   {
     key: 'registeredToday',
     tone: 'neutral',
     label: 'Registered today',
-    chip: 'Since 08:00',
+    chip: (s) => sinceCairo(s?.todaySince),
     to: '/reception/patients',
   },
   {
     key: 'activeVisits',
     tone: 'attention',
     label: 'Active Visits',
-    chip: 'Currently open visits',
+    chip: () => 'Currently open visits',
     to: '/reception/visits',
   },
   {
     key: 'criticalCases',
     tone: 'critical',
     label: 'Critical cases',
-    chip: 'Need a doctor now',
+    chip: () => 'Need a doctor now',
     to: '/reception/queue?filter=critical',
   },
   {
     key: 'completedToday',
     tone: 'success',
     label: 'Completed today',
-    chip: 'Visits closed',
+    chip: () => 'Visits closed',
     to: '/reception/visits',
   },
 ]
@@ -57,7 +58,7 @@ export function DashboardStats({ view }: { view: CardView<ReceptionStats> }) {
               tone={card.tone}
               value={view.kind === 'ready' ? view.data[card.key] : 0}
               label={card.label}
-              chip={card.chip}
+              chip={card.chip(view.kind === 'ready' ? view.data : null)}
             />
           </Link>
         ),

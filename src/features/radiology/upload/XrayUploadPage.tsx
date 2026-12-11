@@ -18,6 +18,7 @@ import { useRequestImages } from '../shared/useRequestImages'
 import { hasImage, type Slot } from './slots'
 import { ImageDetailsCard, UploadChecklist } from './UploadSidePanel'
 import { actionBarText, checklist, examLine, viewTitle } from './uploadText'
+import { useImageDetails } from './useImageDetails'
 import { useXrayUpload } from './useXrayUpload'
 import { ViewSlot } from './ViewSlot'
 
@@ -46,8 +47,9 @@ type Discard = { view: View; then?: () => void }
 
 function XrayUpload({ request }: { request: ImagingRequestDetails }) {
   const navigate = useNavigate()
-  const u = useXrayUpload(request)
   const images = useRequestImages(request)
+  const details = useImageDetails(request, images.data)
+  const u = useXrayUpload(request, { side: details.side, technicianNote: details.note.trim() })
   const [discard, setDiscard] = useState<Discard | null>(null)
   useDemoKeys({ E: u.requireAll, T: u.demoTooLarge, D: u.demoDuplicate })
 
@@ -117,7 +119,7 @@ function XrayUpload({ request }: { request: ImagingRequestDetails }) {
         </div>
         <div className="flex min-w-0 flex-col gap-4">
           <UploadChecklist items={checklist(u.slots, request.visitCode)} />
-          <ImageDetailsCard side={request.side} />
+          <ImageDetailsCard details={details} allSaved={allSaved} />
         </div>
       </div>
 
