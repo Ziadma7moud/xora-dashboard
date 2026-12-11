@@ -116,18 +116,17 @@ Numbers refer to `docs/figma-issues.md`.
 | C12 | Lists and queue: "seen after", visit reason and upload time need `GET /visits/{id}` per row. |
 | C13 | No records for mismatch and upload alerts. |
 | C16 | Image upload takes no "side" or "technician note". |
-| C17 | Radiographer cannot read back uploaded image names or sizes. |
 | C18 | No checksum or duplicate-image error. |
 | C19 | Second upload of a view after `uploaded` is undefined. |
 | C20 | Upload progress is simulated (`fetch` reports none; front-end limit, listed for awareness). |
 | C21 | No escalate endpoint and no "escalated" value on `Analysis`. |
 | C22 | No "missing information" status or reason. |
 | C23 | No retry limit and no time for each failure. |
-| C24 | No image file names on `ImagingRequest`. |
 | C25 | No upload time on `ImagingRequest`, no date filter on `GET /imaging-requests`. |
 | C26 | "Missing Information" history rows rest on the same undefined condition as C22. |
 | C27 | No "reanalysis required" status. |
 
-- Resolved, no action: C6 (report mismatch is mock-only), C9, C11.
+- Resolved, no action: C6 (report mismatch is mock-only), C9, C11, C17 and C24 (radiographers can
+  read `GET /visits/{id}/images`).
 - Data differences, see the file: C14 (phone numbers), C15 (queue counts).
 - C1–C5 are places where the contract changed the Figma flow: for the designer.

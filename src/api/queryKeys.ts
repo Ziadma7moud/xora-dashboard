@@ -32,6 +32,7 @@ export const queryKeys = {
     history: (status?: ImagingStatus) => ['visits', 'imaging', 'history', status ?? 'all'] as const,
     detail: (id: string) => ['visits', 'imaging', 'detail', id] as const,
     analysis: (id: string) => ['visits', 'imaging', 'analysis', id] as const,
+    images: (id: string) => ['visits', 'imaging', 'images', id] as const,
   },
   queue: () => ['queue'] as const,
   receptionDashboard: {

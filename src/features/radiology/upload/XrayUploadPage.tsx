@@ -14,6 +14,7 @@ import {
 } from '../request/RequestParts'
 import { useImagingRequest } from '../request/useImagingRequest'
 import { radiologyPaths } from '../shared/requestText'
+import { useRequestImages } from '../shared/useRequestImages'
 import { hasImage, type Slot } from './slots'
 import { ImageDetailsCard, UploadChecklist } from './UploadSidePanel'
 import { actionBarText, checklist, examLine, viewTitle } from './uploadText'
@@ -46,6 +47,7 @@ type Discard = { view: View; then?: () => void }
 function XrayUpload({ request }: { request: ImagingRequestDetails }) {
   const navigate = useNavigate()
   const u = useXrayUpload(request)
+  const images = useRequestImages(request)
   const [discard, setDiscard] = useState<Discard | null>(null)
   useDemoKeys({ E: u.requireAll, T: u.demoTooLarge, D: u.demoDuplicate })
 
@@ -99,6 +101,7 @@ function XrayUpload({ request }: { request: ImagingRequestDetails }) {
             <ViewSlot
               key={slot.view}
               slot={slot}
+              saved={images.data?.find((image) => image.view === slot.view)}
               title={viewTitle(request, slot.view)}
               visitCode={request.visitCode}
               canReplace={allSaved && !u.busy}

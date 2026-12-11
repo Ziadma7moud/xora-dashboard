@@ -261,7 +261,7 @@ export const imagingRoutes = [
     return noContent()
   }),
 
-  route('GET', '/visits/{id}/images', ['doctor'], ({ params }) =>
+  route('GET', '/visits/{id}/images', ['doctor', 'radiographer'], ({ params }) =>
     ok(imagesOfVisit(findVisit(params.id!).id)),
   ),
 

@@ -91,7 +91,10 @@ export function XrayViewer({
   const rootRef = useRef<HTMLDivElement>(null)
   const [zoomIndex, setZoomIndex] = useState(2)
   const [overlay, setOverlay] = useState(overlayDefault)
-  const loaded = state === 'loaded'
+  const [brokenSrc, setBrokenSrc] = useState<string>()
+  // A link that does not open (expired, or the file is gone) shows the error state.
+  const shownState = state === 'loaded' && src && src === brokenSrc ? 'error' : state
+  const loaded = shownState === 'loaded'
   const zoom = ZOOM_STEPS[zoomIndex]!
 
   return (
@@ -153,7 +156,12 @@ export function XrayViewer({
         {loaded && (
           <div className="relative shrink-0" style={{ transform: `scale(${zoom / 100})` }}>
             {src ? (
-              <img src={src} alt={alt} className="block max-h-[320px] max-w-[400px] rounded" />
+              <img
+                src={src}
+                alt={alt}
+                onError={() => setBrokenSrc(src)}
+                className="block max-h-[320px] max-w-[400px] rounded"
+              />
             ) : (
               <div className="flex h-[320px] w-[400px] items-center justify-center rounded bg-gray-600 text-12-medium text-gray-100">
                 X-ray image area — sample placeholder
@@ -168,13 +176,13 @@ export function XrayViewer({
             Image quality may be insufficient. Consider requesting a new image.
           </div>
         )}
-        {state === 'loading' && (
+        {shownState === 'loading' && (
           <div role="status" className="flex flex-col items-center gap-2">
             <LoaderCircle className="size-8 animate-spin text-gray-100" aria-hidden />
             <p className="text-14-medium text-gray-100">Loading image…</p>
           </div>
         )}
-        {state === 'missing' && (
+        {shownState === 'missing' && (
           <>
             <Image className="size-8 text-gray-200" aria-hidden />
             <p className="text-16-semibold text-gray-25">No X-ray image yet</p>
@@ -188,7 +196,7 @@ export function XrayViewer({
             )}
           </>
         )}
-        {state === 'error' && (
+        {shownState === 'error' && (
           <>
             <CircleAlert className="size-8 text-error-200" aria-hidden />
             <p className="text-16-semibold text-gray-25">This image cannot be opened</p>
@@ -196,7 +204,13 @@ export function XrayViewer({
               The file may be damaged. You can try again or ask radiology to upload it again.
             </p>
             {onRetry && (
-              <Button variant="neutral" onClick={onRetry}>
+              <Button
+                variant="neutral"
+                onClick={() => {
+                  setBrokenSrc(undefined)
+                  onRetry()
+                }}
+              >
                 Try again
               </Button>
             )}

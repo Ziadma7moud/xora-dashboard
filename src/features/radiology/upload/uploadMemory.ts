@@ -1,7 +1,7 @@
 /**
  * What this browser uploaded per request and view: file name, size, type and a hash of the bytes.
- * The radiographer cannot read image details back (`GET /visits/{id}/images` is doctor-only,
- * docs/figma-issues.md), so the file card and the duplicate check use this after a reload.
+ * The saved images come from `GET /visits/{id}/images`, but the API gives no hash, so the
+ * duplicate check uses this after a reload. It also names a file until the images load.
  * Missing data is fine: the card then shows "<View> view · Uploaded".
  */
 import type { View } from '@/types/domain'

@@ -42,14 +42,19 @@ export function countByFilter(entries: HistoryEntry[]): Record<HistoryFilter, nu
 }
 
 /**
- * One name per uploaded view. The contract gives the radiographer no file names
- * (docs/figma-issues.md), so they come from what this browser uploaded; else "AP view".
+ * One file name per uploaded view. If the images could not be read, the name this browser
+ * uploaded, else "AP view".
  */
 export function historyFiles(entry: HistoryEntry): string[] {
   const memory = rememberedImages(entry.id)
   return entry.views
     .filter((view) => entry.uploadedViews.includes(view))
-    .map((view) => memory[view]?.fileName ?? `${view} view`)
+    .map(
+      (view) =>
+        entry.images.find((image) => image.view === view)?.fileName ??
+        memory[view]?.fileName ??
+        `${view} view`,
+    )
 }
 
 export function matchesSearch(entry: HistoryEntry, search: string): boolean {

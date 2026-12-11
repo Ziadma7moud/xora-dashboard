@@ -12,6 +12,7 @@
  */
 import type { UploadFile } from '@/components/ui'
 import type { View } from '@/types/domain'
+import type { XrayImage } from '@/types/models'
 
 export type SlotPhase =
   | 'empty'
@@ -174,6 +175,20 @@ export function typeLabel(file: Pick<File, 'name' | 'type'>): string {
   if (file.type === 'image/png') return 'PNG'
   const ext = file.name.split('.').pop()?.toUpperCase() ?? ''
   return ext === 'JPEG' ? 'JPG' : ext
+}
+
+/**
+ * The file card of a saved image. A file picked in this visit to the page already has its own
+ * preview; otherwise the name, size and picture come from the server.
+ */
+export function savedFile(info: UploadFile, image?: XrayImage, src?: string): UploadFile {
+  if (!image || info.previewUrl) return info
+  return {
+    name: image.fileName,
+    size: formatSize(image.sizeBytes),
+    type: typeLabel({ name: image.fileName, type: '' }),
+    previewUrl: src,
+  }
 }
 
 /**

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Button, UploadNote } from '@/components/ui'
+import type { XrayImage } from '@/types/models'
 import type { Slot } from './slots'
 
 export type ViewSlotHandlers = {
@@ -14,6 +15,8 @@ export type ViewSlotHandlers = {
 
 export type SlotBodyProps = {
   slot: Slot
+  /** The image the server holds for this view. */
+  saved?: XrayImage
   visitCode: string
   /** Replace file is locked until every view is uploaded and nothing else is uploading. */
   canReplace: boolean

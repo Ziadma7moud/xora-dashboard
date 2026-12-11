@@ -7,7 +7,8 @@ import {
   UploadMessage,
   type UploadState,
 } from '@/components/ui'
-import { hasImage, isUploading, type SlotPhase } from './slots'
+import { imageSrc } from '@/api'
+import { hasImage, isUploading, savedFile, type SlotPhase } from './slots'
 import { SlotFooter, type SlotBodyProps, type ViewSlotHandlers } from './SlotFooter'
 import { chipOf } from './uploadText'
 
@@ -38,6 +39,7 @@ type ViewSlotProps = ViewSlotHandlers &
 /** One requested view: header with its status chip and the Upload Area for its phase. */
 export function ViewSlot({
   slot,
+  saved,
   title,
   visitCode,
   canReplace,
@@ -63,6 +65,7 @@ export function ViewSlot({
       >
         <SlotBody
           slot={slot}
+          saved={saved}
           visitCode={visitCode}
           canReplace={canReplace}
           othersMissing={othersMissing}
@@ -76,13 +79,15 @@ export function ViewSlot({
 
 /** Message-only phases here; phases with a file card end with `SlotFooter`. */
 function SlotBody(props: SlotBodyProps) {
-  const { slot, browse } = props
+  const { slot, saved, browse } = props
   const v = slot.view
   const rejected = slot.rejected
   // A chosen replacement shows the new file; replacement errors show the image still saved.
   const showsPicked =
     !hasImage(slot) || slot.phase === 'replace-selected' || slot.phase === 'replace-uploading'
-  const shown = showsPicked ? slot.picked?.info : slot.current?.info
+  const shown = showsPicked
+    ? slot.picked?.info
+    : slot.current && savedFile(slot.current.info, saved, imageSrc(saved))
 
   switch (slot.phase) {
     case 'empty':

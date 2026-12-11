@@ -140,6 +140,19 @@ export async function escalateAnalysis(imagingRequestId: string): Promise<void> 
 export const getVisitImages = (visitId: string) =>
   request<XrayImage[]>('GET', `/visits/${visitId}/images`)
 
+/** The images of one request, out of all the images of its visit. */
+export async function getRequestImages(
+  r: Pick<ImagingRequest, 'id' | 'visitId'>,
+): Promise<XrayImage[]> {
+  return (await getVisitImages(r.visitId)).filter((image) => image.imagingRequestId === r.id)
+}
+
+/** The mock stores no image files, so in mock mode the screens keep their sample tiles. */
+export const HAS_IMAGE_FILES = API_MODE === 'http'
+
+export const imageSrc = (image: XrayImage | undefined) =>
+  HAS_IMAGE_FILES ? image?.fileUrl : undefined
+
 /** GET /visits/{id}/analysis */
 export const getVisitAnalysis = (visitId: string) =>
   request<Analysis>('GET', `/visits/${visitId}/analysis`)

@@ -2424,6 +2424,8 @@ export interface paths {
                         "application/json": components["schemas"]["Success"] & {
                             data?: {
                                 activationToken?: string;
+                                /** @description Patients on this phone who can be activated. If there is more than one, the user picks one. */
+                                patients?: components["schemas"]["PatientChoice"][];
                             };
                         };
                     };
@@ -2459,6 +2461,8 @@ export interface paths {
                     "application/json": {
                         activationToken: string;
                         password: components["schemas"]["Password"];
+                        /** @description The picked patient. Required when activate/verify returned more than one. */
+                        patientId?: string;
                     };
                 };
             };
@@ -2491,7 +2495,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Patient login with phone and password */
+        /**
+         * Patient login with phone and password
+         * @description If several patients share the phone and patientId is not sent, data holds only "patients" (no token). Send the request again with the picked patientId.
+         */
         post: {
             parameters: {
                 query?: never;
@@ -2504,6 +2511,8 @@ export interface paths {
                     "application/json": {
                         phone: components["schemas"]["EgyptPhone"];
                         password: string;
+                        /** @description The patient to open, when several share the phone. */
+                        patientId?: string;
                     };
                 };
             };
@@ -3477,6 +3486,13 @@ export interface components {
         PatientLoginResponse: {
             token?: string;
             patient?: components["schemas"]["Patient"];
+            /** @description Sent instead of token and patient when the user must pick a patient. */
+            patients?: components["schemas"]["PatientChoice"][];
+        };
+        PatientChoice: {
+            id: string;
+            /** @example Mona Adel */
+            fullName: string;
         };
         User: {
             id?: string;
