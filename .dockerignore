@@ -1,0 +1,13 @@
+# Everything is left out except what the build needs. So .env files, node_modules,
+# dist and .git never reach the image.
+*
+
+!package.json
+!package-lock.json
+!index.html
+!vite.config.ts
+!tsconfig.json
+!tsconfig.app.json
+!tsconfig.node.json
+!src
+!nginx.conf
