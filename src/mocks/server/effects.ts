@@ -1,7 +1,8 @@
 /** Writes shared by several endpoints: visit changes, notifications and the pretend AI. */
+import { PRIORITY_THRESHOLDS } from '@/config/queue'
 import { db, useDb } from '@/store/db'
 import type { NotificationType, Role } from '@/types/domain'
-import type { TimelineEventKey } from '@/types/models'
+import type { Box, TimelineEventKey } from '@/types/models'
 import { newId } from '../ids'
 import { dueAtFor, priorityFor } from '../priority'
 import type { AnalysisRow, ImagingRow, VisitRow } from '../rows'
@@ -87,6 +88,13 @@ function failAnalysis(analysis: AnalysisRow) {
   saveVisit(request.visitId, {}, { key: 'ai_failed', by: SYSTEM, at })
 }
 
+/** A fixed box on the first view when the pretend AI suspects a fracture. */
+function suspectedArea(imagingRequestId: string, suspicion: number): Box[] {
+  const image = db().images.find((i) => i.imagingRequestId === imagingRequestId)
+  if (!image || suspicion < PRIORITY_THRESHOLDS.urgent) return []
+  return [{ imageId: image.id, x: 0.45, y: 0.39, w: 0.375, h: 0.31, score: suspicion / 100 }]
+}
+
 function completeAnalysis(analysis: AnalysisRow) {
   const request = findImaging(analysis.imagingRequestId)
   const visit = findVisit(request.visitId)
@@ -97,6 +105,7 @@ function completeAnalysis(analysis: AnalysisRow) {
     status: 'completed',
     suspicion,
     region: request.bodyPart.toLowerCase(),
+    boxes: suspectedArea(request.id, suspicion),
     completedAt: at,
     answersAt: null,
   })

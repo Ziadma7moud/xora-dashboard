@@ -1,6 +1,7 @@
 import type { Side, View, VisitStatus } from '@/types/domain'
 import { seedId } from '../ids'
 import { dueAtFor, priorityFor } from '../priority'
+import type { Box } from '@/types/models'
 import type { AnalysisRow, ImagingRow, VisitRow, XrayImageRow } from '../rows'
 import { SYSTEM, timelineEvent } from '../timeline'
 import { STAFF_IDS } from './staff'
@@ -31,6 +32,8 @@ export type CaseSpec = {
     verified?: string
     uploaded?: string
     failed?: boolean
+    /** AI boxes, as fractions of the image. */
+    boxes?: Box[]
   }
   /** AI result. Without `xray` it only stands for an earlier, archived analysis. */
   ai?: { at: string; suspicion: number }
@@ -76,7 +79,8 @@ function visitOf(s: CaseSpec): VisitRow {
     completedAt: s.completed ?? null,
     cancelReason: null,
     createdBy: MONA,
-    assignedDoctorId: s.assigned ? STAFF_IDS.karim : null,
+    // Ordering an X-ray assigns the case; the AI result sends it back to the queue.
+    assignedDoctorId: s.assigned || (s.xray && !s.ai) ? STAFF_IDS.karim : null,
     timeline: events.filter((e) => !!e),
   }
 }
@@ -84,7 +88,7 @@ function visitOf(s: CaseSpec): VisitRow {
 export function buildCase(s: CaseSpec): SeededCase {
   const visit = visitOf(s)
   if (!s.xray) return { visit, images: [] }
-  const { requested, verified, uploaded, failed, ...exam } = s.xray
+  const { requested, verified, uploaded, failed, boxes, ...exam } = s.xray
   const imaging: ImagingRow = {
     ...exam,
     id: seedId('imaging', s.n),
@@ -124,7 +128,7 @@ export function buildCase(s: CaseSpec): SeededCase {
     status: failed ? 'failed' : s.ai ? 'completed' : 'processing',
     suspicion: s.ai?.suspicion ?? null,
     region: s.ai ? exam.bodyPart.toLowerCase() : null,
-    boxes: [],
+    boxes: boxes ?? [],
     modelName: 'xora-fracture',
     modelVersion: '1.0',
     attempts: 1,

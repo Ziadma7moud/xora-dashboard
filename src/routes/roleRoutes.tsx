@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Navigate, type RouteObject } from 'react-router'
 import { navigation } from '@/config/navigation'
 import { roles } from '@/config/roles'
+import { DoctorDashboardPage } from '@/features/doctor/dashboard/DoctorDashboardPage'
 import { AiAnalysisPage } from '@/features/radiology/analysis/AiAnalysisPage'
 import { RadiologyDashboardPage } from '@/features/radiology/dashboard/RadiologyDashboardPage'
 import { ImagingHistoryPage } from '@/features/radiology/history/ImagingHistoryPage'
@@ -25,12 +26,14 @@ import { EditProfilePage } from '@/features/shared/profile/EditProfilePage'
 import { ProfilePage } from '@/features/shared/profile/ProfilePage'
 import { AppShell, type RouteHandle } from '@/layouts/AppShell'
 import type { Role } from '@/types/domain'
+import { doctorPages } from './doctorPages'
 import { RequireRole } from './guards'
 
 /** Built role dashboards; the others keep a placeholder until their Figma page is built. */
 const dashboards: Partial<Record<Role, ReactNode>> = {
   receptionist: <ReceptionDashboardPage />,
   radiographer: <RadiologyDashboardPage />,
+  doctor: <DoctorDashboardPage />,
 }
 
 /** Built pages per role. They replace the nav placeholder with the same path. */
@@ -58,6 +61,7 @@ const rolePages: Partial<Record<Role, RouteObject[]>> = {
       handle: { breadcrumb: ['Emergency Visits', 'Visit details'] } satisfies RouteHandle,
     },
   ],
+  doctor: doctorPages,
   radiographer: [
     { path: 'requests', element: <ImagingRequestsPage /> },
     { path: 'history', element: <ImagingHistoryPage /> },

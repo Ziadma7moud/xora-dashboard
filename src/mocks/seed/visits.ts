@@ -1,4 +1,5 @@
 import { buildCase, type CaseSpec, type Exam } from './visitBuilder'
+import { seedId } from '../ids'
 import { minutesAgo, secondsAgo } from './time'
 
 /**
@@ -95,6 +96,8 @@ const specs: CaseSpec[] = [
       requested: secondsAgo(500),
       verified: secondsAgo(470),
       uploaded: secondsAgo(400),
+      // The suspected area drawn in Figma 4042:18869, on the AP view.
+      boxes: [{ imageId: seedId('image', 4180), x: 0.45, y: 0.39, w: 0.375, h: 0.31, score: 0.78 }],
     },
     // Critical is due at once: 252 s ago = "Overdue +04:12".
     ai: { at: secondsAgo(252), suspicion: 78 },

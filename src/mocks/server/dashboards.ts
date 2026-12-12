@@ -1,9 +1,10 @@
+import { READY_STATUSES } from '@/config/queue'
 import { cairoMidnight, daysAgo } from '@/lib/dates'
 import { db } from '@/store/db'
 import type { ImagingRow } from '../rows'
 import { queueCounts, queueResponse } from './queueRules'
 import { ok, route } from './router'
-import { toImagingRequest, toNotification, toPatientSummary } from './views'
+import { findVisit, toImagingRequest, toNotification, toPatientSummary } from './views'
 
 const uploadedAt = (r: ImagingRow) =>
   db()
@@ -73,7 +74,10 @@ export const dashboardRoutes = [
       queueTop: queue.items.slice(0, 5),
       readyForReview: queue.counts.ready,
       pendingReviews: db()
-        .imagingRequests.filter((r) => r.status === 'analyzed')
+        .imagingRequests.filter(
+          // Analyzed X-rays whose case is still open.
+          (r) => r.status === 'analyzed' && READY_STATUSES.includes(findVisit(r.visitId).status),
+        )
         .map(toImagingRequest),
     })
   }),
