@@ -4,6 +4,7 @@ import { navigation } from '@/config/navigation'
 import { roles } from '@/config/roles'
 import { AdminDashboardPage } from '@/features/admin/dashboard/AdminDashboardPage'
 import { AddStaffPage } from '@/features/admin/staff/AddStaffPage'
+import { EditStaffPage } from '@/features/admin/staff/EditStaffPage'
 import { StaffDetailsPage } from '@/features/admin/staff/StaffDetailsPage'
 import { crumbKey } from '@/features/admin/staff/useStaffMember'
 import { UserManagementPage } from '@/features/admin/users/UserManagementPage'
@@ -74,6 +75,17 @@ const rolePages: Partial<Record<Role, RouteObject[]>> = {
       path: 'users/new',
       element: <AddStaffPage />,
       handle: { breadcrumb: ['User Management', 'Add staff member'] } satisfies RouteHandle,
+    },
+    {
+      path: 'users/:userId/edit',
+      element: <EditStaffPage />,
+      handle: {
+        breadcrumb: (p, labels) => [
+          'User Management',
+          labels[crumbKey(p.userId ?? '')] ?? '…',
+          'Edit',
+        ],
+      } satisfies RouteHandle,
     },
     {
       path: 'users/:userId',

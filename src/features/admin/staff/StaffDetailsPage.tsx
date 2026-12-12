@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
-import { Button, EmptyState, Modal, SkeletonList } from '@/components/ui'
+import { Button, EmptyState, SkeletonList } from '@/components/ui'
 import { ApiError } from '@/api'
 import { useDemoStore } from '@/demo/demoStore'
 import { useDemoKeys } from '@/demo/useDemoKeys'
 import { toast } from '@/store/toastStore'
 import { adminPaths, editUserPath } from '../shared/adminText'
 import { PageBanners } from '../shared/PageBanners'
+import { DeactivateDialog } from './DeactivateDialog'
 import { AccountDetailsCard, RolePermissionsCard } from './StaffDetailCards'
 import { StaffHeaderCard } from './StaffHeaderCard'
 import { useSetStatus, useStaffMember } from './useStaffMember'
@@ -78,22 +79,12 @@ export function StaffDetailsPage() {
             <AccountDetailsCard user={user} />
             <RolePermissionsCard user={user} onManage={() => navigate(adminPaths.roles)} />
           </div>
-          <Modal
+          <DeactivateDialog
             open={confirming}
-            tone="destructive"
-            title={`Deactivate ${user.name}?`}
-            description="Takes effect now. The account becomes Inactive and cannot sign in. Records and audit history are kept."
+            name={user.name}
+            busy={status.isPending}
+            onConfirm={deactivate}
             onClose={() => setConfirming(false)}
-            actions={
-              <>
-                <Button variant="neutral" onClick={() => setConfirming(false)}>
-                  Cancel
-                </Button>
-                <Button variant="destructive" loading={status.isPending} onClick={deactivate}>
-                  Deactivate
-                </Button>
-              </>
-            }
           />
         </>
       ) : failed ? (
