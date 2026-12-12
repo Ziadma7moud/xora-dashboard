@@ -193,7 +193,8 @@ export type ActivityLog = Full<Omit<Schema['ActivityLog'], 'user'>> & {
 }
 export type Stats = {
   visitsPerWeek: Required<NonNullable<Schema['Stats']['visitsPerWeek']>[number]>[]
-  averageWaitMinutes: Required<NonNullable<Schema['Stats']['averageWaitMinutes']>>
+  /** A priority nobody waited under is left out. */
+  averageWaitMinutes: NonNullable<Schema['Stats']['averageWaitMinutes']>
 }
 export type Settings = Full<Schema['Settings']>
 export type SettingsUpdate = {

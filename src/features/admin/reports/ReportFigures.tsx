@@ -22,9 +22,13 @@ export function ReportCards({ stats, weeks }: { stats: Stats; weeks: number }) {
       />
       <StatCard
         tone="attention"
-        value={`${wait} min`}
+        value={wait === null ? '—' : `${wait} min`}
         label="Avg. wait"
-        chip={`${wait > WAIT_TARGET ? 'Over' : 'Within'} ${WAIT_TARGET} min target`}
+        chip={
+          wait === null
+            ? 'No waits recorded'
+            : `${wait > WAIT_TARGET ? 'Over' : 'Within'} ${WAIT_TARGET} min target`
+        }
       />
       <StatCard tone="critical" value="—" label="Overdue visits" chip="Not available" />
       <StatCard tone="success" value="—" label="Avg. AI analysis" chip="Not available" />
@@ -51,10 +55,14 @@ export function WaitCard({ stats }: { stats: Stats }) {
             <p
               className={cn(
                 'text-18-semibold',
-                minutes > MAX_WAIT_MINUTES[p.key] ? 'text-error-500' : 'text-green-600',
+                minutes === undefined
+                  ? 'text-gray-500'
+                  : minutes > MAX_WAIT_MINUTES[p.key]
+                    ? 'text-error-500'
+                    : 'text-green-600',
               )}
             >
-              {minutes} min
+              {minutes === undefined ? '—' : `${minutes} min`}
             </p>
           </div>
         )

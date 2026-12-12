@@ -37,15 +37,19 @@ export const visitTotals = (stats: Stats) =>
     { critical: 0, urgent: 0, normal: 0 },
   )
 
-/** Total visits and the mean wait over all of them. */
+/** Total visits and the mean wait over the priorities that have one. */
 export function summary(stats: Stats) {
   const counts = visitTotals(stats)
   const total = counts.critical + counts.urgent + counts.normal
-  const wait = total
-    ? PRIORITIES.reduce((sum, p) => sum + counts[p.key] * stats.averageWaitMinutes[p.key], 0) /
-      total
-    : 0
-  return { total, wait: Math.round(wait) }
+  let minutes = 0
+  let waited = 0
+  for (const p of PRIORITIES) {
+    const wait = stats.averageWaitMinutes[p.key]
+    if (wait === undefined) continue
+    minutes += counts[p.key] * wait
+    waited += counts[p.key]
+  }
+  return { total, wait: waited ? Math.round(minutes / waited) : null }
 }
 
 /** The rows of the exported file: visits per week, then the average waits. */
@@ -57,7 +61,7 @@ export function reportRows(stats: Stats): string[][] {
       String(w.urgent),
       String(w.normal),
     ]),
-    ['Average wait (min)', ...PRIORITIES.map((p) => String(stats.averageWaitMinutes[p.key]))],
+    ['Average wait (min)', ...PRIORITIES.map((p) => String(stats.averageWaitMinutes[p.key] ?? ''))],
   ]
 }
 

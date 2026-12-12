@@ -23,7 +23,9 @@ export function ActivityRow(p: ActivityRowProps) {
         <TwoLine primary={p.user} secondary={p.userRole} />
       </Cell>
       <Cell className="flex-1" shrink>
-        <CellText medium>{p.action}</CellText>
+        <CellText medium title={p.action}>
+          {p.action}
+        </CellText>
       </Cell>
       <Cell className="w-[110px] min-[1440px]:w-[150px]">
         <CellText>{p.module}</CellText>
