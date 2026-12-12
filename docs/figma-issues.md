@@ -108,6 +108,44 @@ contract changes or does not have. The designer or the back-end team has to clos
 - `DiagnosisInput` requires `aiComparison` even for a case with no X-ray. **Resolved:** `aiComparison` is nullable and required only when the visit has an AI result.
 - `priorityThresholds` (70 / 40) are marked "to confirm after testing the model".
 
+## Doctor section
+
+### Figma frames not built
+
+The contract has no endpoint or field for them. **Designer / back-end must decide** whether to add
+one or remove the frame.
+
+| # | Where | Needed by Figma | What the app does now |
+|---|-------|-----------------|-----------------------|
+| D1 | X-ray & AI › Image missing, "Notify radiology" and its confirmation | An endpoint that reminds radiology. | The state is shown without the button. |
+| D2 | X-ray & AI › Low image quality, "Request new image" | A quality flag on an image and an endpoint to ask for a new one. | Not built. |
+| D3 | X-ray & AI › "Request analysis" | An endpoint to start an analysis. It starts by itself after the last upload. | Not built. |
+| D4 | X-ray & AI › AI failed, "Retry analysis" and "Escalate" | The doctor may call them. The contract allows the radiographer and the admin only. | Both buttons are drawn disabled. **The visit stays `ai_processing` after a failure, so the doctor cannot write a diagnosis until radiology or the admin gets a result.** |
+
+### Fields the contract does not have
+
+| # | Where | Figma | What the app does now |
+|---|-------|-------|-----------------------|
+| D5 | Patient information, Medical history | Blood type, current medications, pregnancy status, address, previous surgeries, family history, smoking. | Each field shows "Not recorded". |
+| D6 | Request X-ray | An X-ray request ID after submit. | Left out of the toast. |
+| D7 | Medical report | Four fields. The contract has `findingsAndPlan` and `patientSummary`. | The four fields are saved in `findingsAndPlan` under their headings. `patientSummary` is not drawn, so it is not sent. "Imaging findings" is not required without an X-ray. |
+| D8 | Request X-ray, Prescription | Lists of exams, injured areas, doses, frequencies and durations. The contract has free text. | The lists are in the front end. The exams are limbs only, because Figma asks for Right or Left. **A doctor should review them.** |
+| D9 | Dashboard › "2 new since 09:00" | A shift start. | "N new since 00:00" (Cairo). |
+
+### The flow changed or was not drawn
+
+| # | Where | Issue | What the app does now |
+|---|-------|-------|-----------------------|
+| D10 | Assigned Cases, Priority Queue, dashboard | Cases that wait for an X-ray or the AI have a priority and a timer. | "Priority pending" and "Timer set by system" until the AI answers. |
+| D11 | Priority Queue › Awaiting priority | The hint names only the X-ray and the AI. | "Waiting for the first exam, X-ray or AI analysis. …" |
+| D12 | X-ray & AI | When a view counts as reviewed. | When its image is opened and the AI result exists. "Record diagnosis" is enabled after every view. |
+| D13 | Diagnosis | Severity and Disposition are drawn already filled. | No default. Disposition is required: "Select a disposition." |
+| D14 | Diagnosis, Report, Prescription | Validation messages of most fields, leaving with unsaved entries, and editing after the final save. | Entries are kept while the doctor changes tabs, and the footer says "You have unsaved changes.". They block completion. "Save draft" is disabled after the final save. |
+| D15 | Prescription | No control removes a medication row. | The medication list has a "Remove medication" option. |
+| D16 | Complete case | Only "Medical report" is drawn as missing. | Any missing step uses the same red row. A diagnosis saved before the AI answered must be compared with the result first. |
+| D17 | Complete case › Completed | What a completed case looks like when it is opened again. | Every tab is read-only. |
+| D18 | Assigned Cases › After completion (`4216:36769`) | No "Case completed" message here, but the dashboard and the queue have one. | Follows the frames. |
+
 ## Open questions
 
 - **"Medial" typo:** please confirm the frame it appears in, so we can check the app copy there.

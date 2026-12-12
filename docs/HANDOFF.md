@@ -2,12 +2,12 @@
 
 ## Summary
 
-The Radiology Technician section is fully built, and the Receptionist screens exist from earlier
-work. The Doctor and Admin sections are **not** built by this work: they belong to the other
-front-end teammate. Data goes through `src/api` and follows the contract in
+The Radiology Technician and Doctor sections are fully built, and the Receptionist screens exist
+from earlier work. The Admin section is **not** built: it belongs to the other front-end teammate. Data goes through `src/api` and follows the contract in
 `docs/api/openapi.yaml`, which is the source of truth. By default the app runs on an in-browser
-mock database; HTTP mode points it at Prism or the real back-end and is proven at client level
-against Prism for the Radiology screens. The open design and back-end questions are listed at the
+mock database; HTTP mode points it at Prism or the real back-end. The full patient flow (reception, first exam, X-ray,
+AI result, diagnosis, report, prescription, completion) was run in the browser against the real
+back-end with the AI mock. The open design and back-end questions are listed at the
 end of this file, with details in `docs/figma-issues.md`.
 
 ## 1. Status
@@ -18,7 +18,7 @@ end of this file, with details in `docs/figma-issues.md`.
 | Radiology Technician | **Built:** Dashboard, Imaging Requests, Imaging Request Details, Patient Verification, X-ray Upload, AI Analysis Status, Imaging History. |
 | Receptionist | **Built earlier:** Dashboard, Patient list and search, Register patient, Patient details, Edit patient, Emergency Visits, Create ER visit, Visit details, Priority queue. |
 | Shared (all roles) | Notifications, My Profile, Edit profile, Change password, Account menu, Log out. |
-| Doctor | **Not built** (placeholder pages). Other teammate. |
+| Doctor | **Built:** Dashboard, Priority Queue, patient priority details, Assigned Cases, and the case page: Overview, Patient information, Medical history, Request X-ray, X-ray & AI, Diagnosis, Medical report, Prescription, Complete case. |
 | Admin | **Not built** (placeholder pages). Other teammate. |
 
 ## 2. API contract
@@ -55,13 +55,18 @@ npm run lint
 - Demo keys work in dev or with `?demo=1` (the Radiology pages list their keys in a code
   comment). The floating Demo panel described in `CLAUDE.md` does not exist yet.
 
-## 4. Code map (for the Doctor / Admin teammate)
+- `npm run dev` of the back-end uses `node --watch`. The first completed case after a start loads a
+  PDF library file, and the watcher restarts the server in the middle of the request. The app shows
+  "Could not complete the case"; **Retry** works. `npm start` does not watch. Back-end to fix, for
+  example with `--watch-path=src`.
+
+## 4. Code map (for the Admin teammate)
 
 | What | Where |
 | --- | --- |
-| Routes | `src/routes/roleRoutes.tsx`; guard in `src/routes/guards.tsx` |
+| Routes | `src/routes/roleRoutes.tsx`, `src/routes/doctorPages.tsx`; guard in `src/routes/guards.tsx` |
 | Sidebar items, role settings | `src/config/navigation.ts`, `src/config/roles.ts` |
-| Figma frame IDs | `docs/figma-index.md` — Doctor frames are listed, including the new **Before X-ray flow** |
+| Figma frame IDs | `docs/figma-index.md` |
 | Design tokens | `src/styles/theme.css` |
 | Shared components | `src/components/ui/` (catalogue at `/dev/components`) |
 | Shared features | `src/features/shared/` (dashboard card, notifications, profile, log out) |
@@ -75,7 +80,7 @@ npm run lint
 1. A page component plus a `use…` hook that holds the TanStack Query calls and page state
    (`request/PatientVerificationPage.tsx` + `request/usePatientVerification.ts`). For a large
    state machine, see `upload/`.
-2. Add the page to `rolePages.doctor` (or `.admin`) in `roleRoutes.tsx`. It replaces the
+2. Add the page to `rolePages.admin` in `roleRoutes.tsx`. It replaces the
    placeholder with the same path. Add the dashboard to `dashboards`. Breadcrumbs use
    `handle.breadcrumb`.
 3. Read and write only through `src/api`. Keep files under about 300 lines.
@@ -105,6 +110,10 @@ Numbers refer to `docs/figma-issues.md`.
   Imaging History is sorted longest waiting first, not by date (#23); X-ray Viewer text weight
   (#28).
 - Designer to name the frame with the **"Medial"** typo.
+
+- **Doctor section** (D1–D18): frames with no endpoint (notify radiology, request a new image), the
+  doctor has no way forward after a failed AI analysis (D4), and lists that a doctor should
+  review (D8).
 
 ### Contract gaps for the back-end
 
