@@ -3,6 +3,8 @@ import { Navigate, type RouteObject } from 'react-router'
 import { navigation } from '@/config/navigation'
 import { roles } from '@/config/roles'
 import { AdminDashboardPage } from '@/features/admin/dashboard/AdminDashboardPage'
+import { StaffDetailsPage } from '@/features/admin/staff/StaffDetailsPage'
+import { crumbKey } from '@/features/admin/staff/useStaffMember'
 import { UserManagementPage } from '@/features/admin/users/UserManagementPage'
 import { DoctorDashboardPage } from '@/features/doctor/dashboard/DoctorDashboardPage'
 import { AiAnalysisPage } from '@/features/radiology/analysis/AiAnalysisPage'
@@ -65,7 +67,16 @@ const rolePages: Partial<Record<Role, RouteObject[]>> = {
     },
   ],
   doctor: doctorPages,
-  admin: [{ path: 'users', element: <UserManagementPage /> }],
+  admin: [
+    { path: 'users', element: <UserManagementPage /> },
+    {
+      path: 'users/:userId',
+      element: <StaffDetailsPage />,
+      handle: {
+        breadcrumb: (p, labels) => ['User Management', labels[crumbKey(p.userId ?? '')] ?? '…'],
+      } satisfies RouteHandle,
+    },
+  ],
   radiographer: [
     { path: 'requests', element: <ImagingRequestsPage /> },
     { path: 'history', element: <ImagingHistoryPage /> },
