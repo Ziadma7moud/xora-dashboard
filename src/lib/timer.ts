@@ -24,7 +24,7 @@ export const stoppedTimer = (waitedSeconds: number): Timer => ({
 
 /**
  * Running timer from the seconds waited since arrival, the seconds left until the due time and the
- * allowed wait. Critical patients have no allowed wait, so they are overdue at once.
+ * allowed wait.
  */
 export function getTimer(
   waitedSeconds: number,

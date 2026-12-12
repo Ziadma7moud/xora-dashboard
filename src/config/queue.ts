@@ -6,9 +6,12 @@ import type { Priority, VisitStatus } from '@/types/domain'
  */
 export const PRIORITY_THRESHOLDS = { critical: 70, urgent: 40 } as const
 
-/** Maximum wait per priority, in minutes, counted from the AI result (`dueAt`). */
+/**
+ * Maximum wait per priority, in minutes, counted from the AI result (`dueAt`). A critical patient
+ * needs a doctor at once, but counts as overdue only after 5 minutes.
+ */
 export const MAX_WAIT_MINUTES: Record<Priority, number> = {
-  critical: 0,
+  critical: 5,
   urgent: 15,
   normal: 30,
 }

@@ -62,7 +62,8 @@ export function ResetPasswordPage() {
   const showValid = !isSubmitted
 
   // The back-end refuses the password that is already in use: retrying cannot help.
-  const unchanged = mutation.error instanceof ApiError && !!mutation.error.fields?.newPassword
+  const unchanged =
+    mutation.error instanceof ApiError && mutation.error.fields?.newPassword === 'is unchanged'
 
   const alert = saveFailed ? (
     <Alert

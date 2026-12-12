@@ -81,7 +81,7 @@ export const useDb = create<DbState>()(
       reset: () => set(initialData()),
     }),
     // Bump `version` whenever the seed shape changes: older saved data is replaced by the new seed.
-    { name: 'xora-db', version: 15, migrate: () => initialData() as DbState },
+    { name: 'xora-db', version: 16, migrate: () => initialData() as DbState },
   ),
 )
 

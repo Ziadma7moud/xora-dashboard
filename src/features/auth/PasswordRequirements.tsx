@@ -1,22 +1,20 @@
 import { Circle, CircleAlert, CircleCheck } from 'lucide-react'
 import { cn } from '@/lib/cn'
-import { passwordRules, type PasswordRule } from './passwordRules'
+import { passwordRules } from './passwordRules'
 
 type Props = {
   password: string
   /** False until the new-password field has been left once: every rule shows the neutral circle. */
   evaluated: boolean
-  /** Defaults to the rules of the reset form. */
-  rules?: readonly PasswordRule[]
 }
 
-/** "Password requirements" checklist under the reset form. */
-export function PasswordRequirements({ password, evaluated, rules = passwordRules }: Props) {
+/** "Password requirements" checklist under the reset and invite forms. */
+export function PasswordRequirements({ password, evaluated }: Props) {
   return (
     <div className="flex flex-col gap-2 rounded-lg border border-gray-100 p-3">
       <p className="text-14-regular text-gray-700">Password requirements</p>
       <ul className="flex flex-col gap-2">
-        {rules.map((rule) => {
+        {passwordRules.map((rule) => {
           const state = !evaluated ? 'idle' : rule.test(password) ? 'met' : 'unmet'
           const Icon = state === 'met' ? CircleCheck : state === 'unmet' ? CircleAlert : Circle
           return (

@@ -3885,7 +3885,10 @@ export interface components {
         Route: "oral" | "topical" | "iv" | "im";
         /** @example 01012345678 */
         EgyptPhone: string;
-        /** @example Str0ngPass! */
+        /**
+         * @description At least 8 characters with an uppercase letter, a lowercase letter, a number and a symbol
+         * @example Str0ngPass!
+         */
         Password: string;
         LoginRequest: {
             /**
@@ -4059,7 +4062,7 @@ export interface components {
         };
         Settings: {
             readonly waitMinutes?: {
-                /** @example 0 */
+                /** @example 5 */
                 critical?: number;
                 /** @example 15 */
                 urgent?: number;
@@ -4281,7 +4284,7 @@ export interface components {
         Visit: components["schemas"]["VisitSummary"] & {
             /** Format: date-time */
             prioritySetAt?: string | null;
-            /** @example 0 */
+            /** @example 5 */
             maxWaitMinutes?: number | null;
             fairnessApplied?: boolean;
             /** @enum {string|null} */

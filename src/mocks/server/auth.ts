@@ -1,5 +1,6 @@
 /** Auth, own profile and own notifications. The staff list is in `admin.ts`. */
 import { isDemoMode } from '@/demo/demoMode'
+import { meetsPasswordRules } from '@/features/auth/passwordRules'
 import { db, useDb } from '@/store/db'
 import type { User } from '@/types/models'
 import {
@@ -22,6 +23,15 @@ const PHONE = /^01[0-9]{9}$/
 
 const saveUser = (next: User) =>
   useDb.getState().update((d) => ({ users: d.users.map((u) => (u.id === next.id ? next : u)) }))
+
+/** The contract's password rule, answered as the back-end does. */
+function requireStrong(password: string | undefined, field: 'password' | 'newPassword') {
+  if (password && meetsPasswordRules(password)) return
+  throw invalid(
+    'Use at least 8 characters with an uppercase letter, a lowercase letter, a number and a symbol',
+    { [field]: 'is too weak' },
+  )
+}
 
 function setPassword(match: (email: string, userId: string) => boolean, password: string) {
   useDb.getState().update((d) => {
@@ -82,9 +92,7 @@ export const authRoutes = [
     const user = db().users.find((u) => u.id === userId)
     if (!user)
       throw invalid('This invite link is invalid or has expired.', { inviteToken: 'invalid' })
-    if (!password || password.length < 8) {
-      throw invalid('The password is too short.', { password: 'too short' })
-    }
+    requireStrong(password, 'password')
     const now = new Date().toISOString()
     const next = { ...user, status: 'active' as const, lastActiveAt: now, passwordChangedAt: now }
     useDb.getState().update((d) => {
@@ -120,6 +128,7 @@ export const authRoutes = [
     if (!email) {
       throw invalid('This reset link is invalid or has expired.', { resetToken: 'invalid' })
     }
+    requireStrong(newPassword, 'newPassword')
     if (db().accounts.some((a) => a.email === email && a.password === newPassword)) {
       throw invalid('Choose a different password from your current one', {
         newPassword: 'is unchanged',
@@ -155,9 +164,7 @@ export const authRoutes = [
     if (account?.password !== currentPassword) {
       throw invalid('The current password is incorrect.', { currentPassword: 'incorrect' })
     }
-    if (!newPassword || newPassword.length < 8) {
-      throw invalid('The new password is too short.', { newPassword: 'too short' })
-    }
+    requireStrong(newPassword, 'newPassword')
     setPassword((_, userId) => userId === user!.id, newPassword)
     return ok()
   }),

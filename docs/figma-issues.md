@@ -68,7 +68,7 @@ contract changes or does not have. The designer or the back-end team has to clos
 |---|-------|-------|-----------------------|
 | C1 | Create ER visit (review, result), Priority queue, Visit details | A new visit goes to imaging ("Imaging Pending", "Awaiting imaging and analysis"). | A new visit is `registered` and waits in the doctor queue for a first exam. Copy changed to say so ("Waiting for first exam", "First doctor exam — pending"). |
 | C2 | Radiology › Dashboard, Imaging Requests, request header | Priority column, Priority pending tag, Critical / Urgent / Normal chips, "Critical waiting" card, priority-based timer. | All removed: no priority before the AI result (also the "Critical" chip on Radiology Notifications). Lists sort by waiting time; the header shows "Waiting N min"; four stat cards, with "AI failed" as in the updated frame. |
-| C3 | Priority Badge note | Max wait Critical not given, Urgent ≈ 10–15 min. | 0 / 15 / 30 min counted from the AI result (`dueAt`). A critical case is overdue at once. |
+| C3 | Priority Badge note | Max wait Critical not given, Urgent ≈ 10–15 min. | 5 / 15 / 30 min counted from the AI result (`dueAt`). A critical case needs a doctor at once, and is overdue after 5 minutes without one. |
 | C4 | Create ER visit › "Visit created, queue not updated" (`2549:48506`) | Creating and queueing are two writes. | State removed: `POST /visits` queues the patient itself. |
 | C5 | Status Badge | No "Cancelled" variant; visit status "Missing Information". | Added a gray "Cancelled" badge. No visit status maps to Missing Information. |
 
@@ -169,9 +169,9 @@ The contract wins where it disagrees with Figma. **Designer / back-end to confir
 | A2 | User list, Activity, Departments, Reports | Exports. The contract has no export endpoint. | The browser builds a CSV file. |
 | A3 | Reports & Statistics (`4052:28776`) | A "PDF" format. | Built: the back-end makes it (`GET /stats/pdf`, Arabic and English). CSV stays as the second choice. |
 | A4 | Reports & Statistics | A department filter and a free date range. `GET /stats` takes `weeks` and `departmentId`. | The department filter works: it counts visits a staff member of that department worked on, because a visit has no department. **To confirm.** The range lists the last 4, 8 or 12 weeks. |
-| A5 | Reports & Statistics | "Overdue visits", "Avg. AI analysis" and "+8% vs Sep". | Both cards show real figures. A Critical visit has a 0 min wait, so it is overdue unless taken at once: **to confirm.** No comparison with the month before; "Patients seen" shows "Last N weeks". |
+| A5 | Reports & Statistics | "Overdue visits", "Avg. AI analysis" and "+8% vs Sep". | Both cards show real figures. A Critical visit is overdue after 5 minutes without a doctor; the "immediate" labels stay as drawn. No comparison with the month before; "Patients seen" shows "Last N weeks". |
 | A6 | Reports & Statistics | A priority with no waits (the back-end leaves it out). Not drawn. | "—" (chip: "No waits recorded" when there is none at all). |
-| A7 | Settings (`4053:29304`, `4053:29765`) | Session timeout, lock after N attempts, password expiry and minimum length. **No "Lock duration" field is drawn.** The helper says "Plus mixed case, number and symbol", but the back-end only checks 8 characters. | The first three are real and editable, with the validation state; "Lock duration" was added to the card. Minimum length is fixed at 8. **Helper wording or back-end rule to confirm.** |
+| A7 | Settings (`4053:29304`, `4053:29765`) | Session timeout, lock after N attempts, password expiry and minimum length. **No "Lock duration" field is drawn.** | The first three are real and editable, with the validation state; "Lock duration" was added to the card. Minimum length is fixed at 8, with mixed case, number and symbol, as the back-end checks. |
 | A8 | Settings | "2-step verification for admins" is drawn on. The back-end keeps it off. | Shown off and read-only. The text "Required at every sign-in." stays: **wording to confirm**. |
 | A9 | Settings | A loading and a load-error frame are not drawn. | The shared skeleton and error state. |
 | A10 | Add staff (`4048:25226`) | A Staff ID before saving, and an optional invite checkbox. The contract assigns the ID and always sends the invite. | "Assigned on save"; the checkbox is ticked and disabled. |
@@ -185,11 +185,11 @@ The contract wins where it disagrees with Figma. **Designer / back-end to confir
 | A18 | Dashboard (`4045:23181`) | "System uptime" has no figure. Alert copy differs. | Uptime shows "—"; locked accounts is `lockedAccounts` from the back-end; alert text comes from the notification. |
 | A19 | Notifications (`4053:30414`) | Figma's "Account locked" details (account, role, attempts, "Review account"), and "Urgent" / "Normal" tags on system notifications, have no contract fields. | The shared Notifications page. A locked-account notification opens the staff member, where the details and "Unlock account" are. |
 | A20 | My Profile (`4053:31413`) | Staff ID "EMP-0021", shift "Office · 09:00–17:00". | Contract format "STF-0021"; the seeded shift. |
-| A21 | Accept invite | The back-end emails a `/accept-invite?token=` link. **No page is drawn.** | Built in the style of Login: "Create your password", asking for 8 characters as the back-end does. **Designer to confirm.** |
+| A21 | Accept invite | The back-end emails a `/accept-invite?token=` link. **No page is drawn.** | Built in the style of Login: "Create your password", with the four password requirements of "Reset password". **Designer to confirm.** |
 | A22 | Login | No frame for a locked account or an expired password. | A locked account reads like a wrong password (on purpose). An expired one shows "Your password has expired" and points to "Forget password?". **Designer to confirm.** |
 | A23 | Settings | "Daily summary report … Sent at 07:00 every day." No such email is sent. | The switch is saved only. **Back-end to build or remove.** |
 
 ## Open questions
 
 - **"Medial" typo:** please confirm the frame it appears in, so we can check the app copy there.
-- **Resolved by the API contract:** the fairness quota is **3**; the maximum waits are 0 / 15 / 30 min (`src/config/queue.ts`). Items 8–13 and 15 above describe the data before the contract.
+- **Resolved by the API contract:** the fairness quota is **3**; the maximum waits are 5 / 15 / 30 min (`src/config/queue.ts`). Items 8–13 and 15 above describe the data before the contract.

@@ -96,7 +96,7 @@ Hand-offs in the shared mock DB: visit created → doctor queue → X-ray ordere
 ## Domain rules the UI must respect
 - **No priority exists before the AI answers or fails**: no priority badge on any visit or imaging request until then ("Priority pending" / "Awaiting priority" only). Radiology lists have no priority at all and sort by waiting time only.
 - **Only the AI sets the priority** (the system sets `urgent` when the AI fails); the doctor cannot change it.
-- Priority levels: **Critical (red) · Urgent (yellow/orange) · Normal (green)**. AI suspicion ≥ 70 → critical (max wait 0 min) · ≥ 40 → urgent (15 min) · otherwise normal (30 min).
+- Priority levels: **Critical (red) · Urgent (yellow/orange) · Normal (green)**. AI suspicion ≥ 70 → critical (overdue after 5 min without a doctor) · ≥ 40 → urgent (15 min) · otherwise normal (30 min).
 - The timer counts down to `dueAt`; when it passes, the case shows as **Overdue** (red, `Overdue +mm:ss`) and the doctor sees an overdue alert.
 - Fairness rule: quota **3**. After 3 critical cases in a row, the next slot goes to the longest-waiting case so nobody is starved (see frame "Priority queue / Fairness rule applied").
 - X-rays: the doctor chooses the views (`AP`, `Lateral`, `PA`, `Oblique`); Figma draws **AP** and **Lateral**. Upload, replacement, failure and duplicate rules are drawn in detail under Radiology › X-ray Upload — follow them exactly.

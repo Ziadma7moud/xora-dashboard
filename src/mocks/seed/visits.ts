@@ -91,17 +91,17 @@ const specs: CaseSpec[] = [
     patient: 4182,
     reason: 'Left wrist pain after a fall',
     status: 'waiting_doctor',
-    arrived: secondsAgo(552),
+    arrived: secondsAgo(852),
     xray: {
       ...wrist,
-      requested: secondsAgo(500),
-      verified: secondsAgo(470),
-      uploaded: secondsAgo(400),
+      requested: secondsAgo(800),
+      verified: secondsAgo(770),
+      uploaded: secondsAgo(700),
       // The suspected area drawn in Figma 4042:18869, on the AP view.
       boxes: [{ imageId: seedId('image', 4180), x: 0.45, y: 0.39, w: 0.375, h: 0.31, score: 0.78 }],
     },
-    // Critical is due at once: 252 s ago = "Overdue +04:12".
-    ai: { at: secondsAgo(252), suspicion: 78 },
+    // Critical is due 5 minutes after the result: 552 s ago = "Overdue +04:12".
+    ai: { at: secondsAgo(552), suspicion: 78 },
   },
   {
     n: 419,

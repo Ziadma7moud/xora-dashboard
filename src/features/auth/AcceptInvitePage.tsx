@@ -10,14 +10,14 @@ import { useAuthStore } from '@/store/authStore'
 import { AuthSubmitButton } from './AuthActions'
 import { AuthBannerSlot, AuthCard, AuthHeading, AuthLayout } from './AuthLayout'
 import { PasswordRequirements } from './PasswordRequirements'
-import { invitePasswordRules } from './passwordRules'
+import { meetsPasswordRules } from './passwordRules'
 import { validateOnBlockedEnter } from './validateOnBlockedEnter'
-
-const meetsRules = (password: string) => invitePasswordRules.every((r) => r.test(password))
 
 const schema = z
   .object({
-    password: z.string().refine(meetsRules, 'This password does not meet the requirements.'),
+    password: z
+      .string()
+      .refine(meetsPasswordRules, 'This password does not meet the requirements.'),
     confirm: z.string().min(1, 'This field is required.'),
   })
   .refine((v) => !v.confirm || v.confirm === v.password, {
@@ -56,7 +56,7 @@ export function AcceptInvitePage() {
 
   const { errors, isSubmitted, touchedFields } = formState
   const saving = mutation.isPending
-  const passwordOk = meetsRules(password)
+  const passwordOk = meetsPasswordRules(password)
   const confirmOk = confirm !== '' && confirm === password
 
   const alert = mutation.isError ? (
@@ -107,7 +107,6 @@ export function AcceptInvitePage() {
               {...register('confirm')}
             />
             <PasswordRequirements
-              rules={invitePasswordRules}
               password={password}
               evaluated={!!touchedFields.password || isSubmitted}
             />
