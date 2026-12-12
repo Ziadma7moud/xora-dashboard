@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { isNetworkError } from '@/api'
 import { Alert, Button, EmptyState } from '@/components/ui'
@@ -34,23 +34,26 @@ export function CaseUnavailable({
   headerActions?: ReactNode
 }) {
   const navigate = useNavigate()
+  const [dismissed, setDismissed] = useState(false)
   const retryable = isNetworkError(error)
   const back = () => navigate(doctorPaths.cases)
   return (
     <div className="flex flex-col gap-4">
       <CaseHeaderUnavailable actions={headerActions} />
       {tabs}
-      <Alert
-        type="warning"
-        prominent
-        title="Case details are unavailable"
-        actionLabel="Back to list"
-        onAction={back}
-      >
-        {retryable
-          ? 'We could not reach the server. Check your connection and try again.'
-          : 'No patient information is available for this case.'}
-      </Alert>
+      {!dismissed && (
+        <Alert
+          type="warning"
+          title="Case details are unavailable"
+          actionLabel="Back to list"
+          onAction={back}
+          onDismiss={() => setDismissed(true)}
+        >
+          {retryable
+            ? 'We could not reach the server. Check your connection and try again.'
+            : 'No patient information is available for this case.'}
+        </Alert>
+      )}
       <CaseCard className="items-center py-12">
         <EmptyState
           type="error"

@@ -37,7 +37,7 @@ export function Tab({ label, active, disabled, onClick }: TabProps) {
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        '-mb-px cursor-pointer border-b-2 px-4 py-2.5 whitespace-nowrap transition-colors',
+        'cursor-pointer border-b-2 px-4 py-2.5 whitespace-nowrap transition-colors',
         'focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-primary-200',
         active
           ? 'border-primary-500 text-14-semibold text-primary-600'

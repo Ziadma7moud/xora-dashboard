@@ -6,6 +6,7 @@ export function CaseCard({
   title,
   action,
   tight,
+  flush,
   children,
   className,
 }: {
@@ -14,6 +15,8 @@ export function CaseCard({
   action?: ReactNode
   /** 12px between title and content instead of 16px (step lists and forms). */
   tight?: boolean
+  /** No space under the title (the table of Previous emergency visits, 4041:18697). */
+  flush?: boolean
   children?: ReactNode
   className?: string
 }) {
@@ -21,7 +24,7 @@ export function CaseCard({
     <section
       className={cn(
         'flex min-w-0 flex-col rounded-xl border border-gray-100 bg-gray-25 p-6',
-        tight ? 'gap-3' : 'gap-4',
+        flush ? '' : tight ? 'gap-3' : 'gap-4',
         className,
       )}
     >

@@ -1,8 +1,22 @@
 import type { RouteObject } from 'react-router'
+import { CaseLayout } from '@/features/doctor/case/CaseLayout'
+import { HistoryPage } from '@/features/doctor/case/HistoryPage'
+import { OverviewPage } from '@/features/doctor/case/OverviewPage'
+import { PatientInfoPage } from '@/features/doctor/case/PatientInfoPage'
+import { RequestXrayPage } from '@/features/doctor/case/RequestXrayPage'
 import { AssignedCasesPage } from '@/features/doctor/cases/AssignedCasesPage'
 import { DoctorQueuePage } from '@/features/doctor/queue/DoctorQueuePage'
 import { PriorityDetailsPage } from '@/features/doctor/queue/PriorityDetailsPage'
 import type { RouteHandle } from '@/layouts/AppShell'
+
+/** "Assigned Cases / ER-2026-00418 / Diagnosis" */
+const caseCrumb = (tab?: string): RouteHandle => ({
+  breadcrumb: (p, labels) => [
+    'Assigned Cases',
+    labels[`visit:${p.visitId}`] ?? '…',
+    ...(tab ? [tab] : []),
+  ],
+})
 
 /** Doctor pages under `/doctor`, besides the dashboard and the shared pages. */
 export const doctorPages: RouteObject[] = [
@@ -15,4 +29,14 @@ export const doctorPages: RouteObject[] = [
     } satisfies RouteHandle,
   },
   { path: 'cases', element: <AssignedCasesPage /> },
+  {
+    path: 'cases/:visitId',
+    element: <CaseLayout />,
+    children: [
+      { index: true, element: <OverviewPage />, handle: caseCrumb() },
+      { path: 'patient', element: <PatientInfoPage />, handle: caseCrumb('Patient information') },
+      { path: 'history', element: <HistoryPage />, handle: caseCrumb('Medical history') },
+      { path: 'request-xray', element: <RequestXrayPage />, handle: caseCrumb('Request X-ray') },
+    ],
+  },
 ]

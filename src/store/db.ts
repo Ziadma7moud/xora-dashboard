@@ -15,7 +15,7 @@ import type {
 import { seedNotifications } from '@/mocks/seed/notifications'
 import { seedPatients } from '@/mocks/seed/patients'
 import { seedAccounts, seedUsers } from '@/mocks/seed/staff'
-import { seedCases } from '@/mocks/seed/visits'
+import { seedCases, seedDiagnoses } from '@/mocks/seed/visits'
 import type { User } from '@/types/models'
 
 export type DbData = {
@@ -50,7 +50,7 @@ const initialData = (): DbData => ({
   imagingRequests: seedCases.map((c) => c.imaging).filter(present),
   images: seedCases.flatMap((c) => c.images),
   analyses: seedCases.map((c) => c.analysis).filter(present),
-  diagnoses: [],
+  diagnoses: seedDiagnoses,
   reports: [],
   prescriptions: [],
   notifications: seedNotifications,
@@ -66,7 +66,7 @@ export const useDb = create<DbState>()(
       reset: () => set(initialData()),
     }),
     // Bump `version` whenever the seed shape changes: older saved data is replaced by the new seed.
-    { name: 'xora-db', version: 11, migrate: () => initialData() as DbState },
+    { name: 'xora-db', version: 12, migrate: () => initialData() as DbState },
   ),
 )
 

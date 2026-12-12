@@ -1,5 +1,6 @@
 import { buildCase, type CaseSpec, type Exam } from './visitBuilder'
 import { seedId } from '../ids'
+import type { DiagnosisRow } from '../rows'
 import { minutesAgo, secondsAgo } from './time'
 
 /**
@@ -224,3 +225,22 @@ const specs: CaseSpec[] = [
 ]
 
 export const seedCases = specs.map(buildCase)
+
+/** What the doctor wrote on Mona Said's earlier visits (Doctor › Medical history). */
+const pastDiagnosis = (n: number, code: string, label: string, at: string): DiagnosisRow => ({
+  id: seedId('diagnosis', n),
+  visitId: seedId('visit', n),
+  doctor: 'Dr. Karim Adel',
+  primaryDiagnosis: { code, label },
+  clinicalFindings: 'Pain and swelling, no neurovascular deficit.',
+  severity: 'mild',
+  disposition: 'discharge_follow_up',
+  aiComparison: 'agree',
+  isDraft: false,
+  savedAt: new Date(at).toISOString(),
+})
+
+export const seedDiagnoses: DiagnosisRow[] = [
+  pastDiagnosis(112, 'S50.1', 'Forearm contusion', '2026-03-12T11:50'),
+  pastDiagnosis(301, 'S93.4', 'Ankle sprain', '2026-10-02T16:35'),
+]

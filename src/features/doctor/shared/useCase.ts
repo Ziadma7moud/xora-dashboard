@@ -16,6 +16,8 @@ export function useCase(visitId: string, crumb: 'visit' | 'patient' = 'visit') {
   const query = useQuery({
     queryKey: queryKeys.doctor.case(visitId),
     queryFn: () => getCase(visitId),
+    // New image links on every window focus would reload the pictures.
+    refetchOnWindowFocus: false,
     refetchInterval: ({ state }) => {
       const status = state.data?.visit.status
       return status === 'waiting_xray' || status === 'ai_processing'

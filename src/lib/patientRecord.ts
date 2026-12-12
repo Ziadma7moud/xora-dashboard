@@ -11,6 +11,10 @@ export function ageOf(dateOfBirth: string, now = new Date()): number {
 
 export const GENDER_LABEL: Record<Gender, string> = { female: 'Female', male: 'Male' }
 
+/** True when the record names an allergy; "No known allergies" and the like are none. */
+export const hasAllergy = (allergies: string | undefined) =>
+  !!allergies?.trim() && !/^(no|none|nil|n\/a)\b|^-*$/i.test(allergies.trim())
+
 /** Labels of the details a receptionist still has to collect (Pending tasks, Record incomplete). */
 export const MISSING = {
   phone: 'Contact number',

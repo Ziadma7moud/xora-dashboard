@@ -113,6 +113,25 @@ export async function getDoctorStats(doctorName: string): Promise<DoctorStats> {
   }
 }
 
+export type PreviousVisit = Pick<VisitSummary, 'id' | 'arrivalTime' | 'reasonForVisit'> & {
+  /** The doctor's final diagnosis; `null` when none was saved. */
+  diagnosis: string | null
+}
+
+/** GET /patients/{id}/visits — the completed ones, with the diagnosis from each visit's case. */
+export async function getPreviousVisits(patientId: string): Promise<PreviousVisit[]> {
+  const visits = await request<VisitSummary[]>('GET', `/patients/${patientId}/visits`)
+  return Promise.all(
+    visits
+      .filter((v) => v.status === 'completed')
+      .map(async ({ id, arrivalTime, reasonForVisit }) => {
+        const { diagnosis } = await getCase(id)
+        const label = diagnosis && !diagnosis.isDraft ? diagnosis.primaryDiagnosis?.label : null
+        return { id, arrivalTime, reasonForVisit, diagnosis: label ?? null }
+      }),
+  )
+}
+
 /** When the AI answered, for "AI completed 10:41". */
 export const aiCompletedAt = (c: MyCase) =>
   c.analysis?.completedAt ?? eventAt(c.visit, 'ai_completed')
