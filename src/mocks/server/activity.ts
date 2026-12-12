@@ -14,7 +14,14 @@ export function logActivity(
 ) {
   useDb.getState().update((d) => ({
     activityLogs: [
-      { id: newId(), at: new Date().toISOString(), userId: actor?.id ?? null, module, action, result },
+      {
+        id: newId(),
+        at: new Date().toISOString(),
+        userId: actor?.id ?? null,
+        module,
+        action,
+        result,
+      },
       ...d.activityLogs,
     ],
   }))

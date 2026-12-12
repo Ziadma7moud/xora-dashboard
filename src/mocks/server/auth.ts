@@ -79,7 +79,8 @@ export const authRoutes = [
     const { inviteToken, password } = body as { inviteToken: string; password: string }
     const userId = db().inviteTokens[inviteToken]
     const user = db().users.find((u) => u.id === userId)
-    if (!user) throw invalid('This invite link is invalid or has expired.', { inviteToken: 'invalid' })
+    if (!user)
+      throw invalid('This invite link is invalid or has expired.', { inviteToken: 'invalid' })
     if (!password || password.length < 8) {
       throw invalid('The password is too short.', { password: 'too short' })
     }

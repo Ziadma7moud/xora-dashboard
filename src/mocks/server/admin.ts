@@ -6,16 +6,7 @@ import type { Permission, SettingsUpdate, User, UserInput, UserUpdate } from '@/
 import { newId } from '../ids'
 import { MEDICAL_PERMISSIONS, ROLE_DEFINITIONS, ROLE_ORDER } from '../seed/admin'
 import { logActivity } from './activity'
-import {
-  conflict,
-  created,
-  invalid,
-  notFound,
-  ok,
-  paginate,
-  requireFields,
-  route,
-} from './router'
+import { conflict, created, invalid, notFound, ok, paginate, requireFields, route } from './router'
 import { toActivityLog, toNotification } from './views'
 
 const PHONE = /^01[0-9]{9}$/
@@ -359,4 +350,3 @@ export const adminRoutes = [
     })
   }),
 ]
-

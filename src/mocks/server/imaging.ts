@@ -225,7 +225,11 @@ export const imagingRoutes = [
         startAnalysis(request, user!.name)
       }
     }
-    logActivity(user, 'imaging', `Uploaded the ${view} X-ray of visit ${findVisit(request.visitId).visitCode}`)
+    logActivity(
+      user,
+      'imaging',
+      `Uploaded the ${view} X-ray of visit ${findVisit(request.visitId).visitCode}`,
+    )
     return created(image)
   }),
 

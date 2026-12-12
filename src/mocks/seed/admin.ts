@@ -30,7 +30,8 @@ export const ROLE_DEFINITIONS: Record<
   },
   admin: {
     name: 'Admin',
-    description: 'Manages staff accounts, roles, permissions and system settings. No clinical access.',
+    description:
+      'Manages staff accounts, roles, permissions and system settings. No clinical access.',
     lockedPermissions: ['staff.manage', 'roles.manage'],
     defaults: ['staff.manage', 'roles.manage', 'activity.view', 'settings.manage'],
   },
@@ -101,9 +102,20 @@ const entries: Entry[] = [
   [day(1, 16, 22), STAFF_IDS.mona, 'patients', 'Edited patient PT-004187'],
   [day(1, 15, 58), STAFF_IDS.salma, 'imaging', 'Requested a new AP image for visit ER-2026-00415'],
   [day(1, 15, 10), STAFF_IDS.karim, 'clinical', 'Completed visit ER-2026-00414'],
-  [day(1, 14, 3), STAFF_IDS.omar, 'imaging', 'Reported an identity mismatch on visit ER-2026-00413', 'failed'],
+  [
+    day(1, 14, 3),
+    STAFF_IDS.omar,
+    'imaging',
+    'Reported an identity mismatch on visit ER-2026-00413',
+    'failed',
+  ],
   [day(1, 13, 20), STAFF_IDS.sara, 'users', 'Added staff member Hoda Ali (receptionist)'],
-  [day(1, 11, 45), STAFF_IDS.sara, 'roles', 'Changed the permissions of the Doctor role: +analysis.view'],
+  [
+    day(1, 11, 45),
+    STAFF_IDS.sara,
+    'roles',
+    'Changed the permissions of the Doctor role: +analysis.view',
+  ],
   [day(1, 9, 15), STAFF_IDS.mona, 'visits', 'Cancelled visit ER-2026-00411'],
   [day(1, 8, 4), STAFF_IDS.sara, 'auth', 'Signed in'],
   [day(2, 18, 30), STAFF_IDS.omar, 'auth', 'Signed out'],
@@ -114,9 +126,19 @@ const entries: Entry[] = [
   [day(2, 10, 10), null, 'imaging', 'AI result received for visit ER-2026-00408'],
   [day(3, 16, 50), STAFF_IDS.sara, 'settings', 'Changed settings: ai.retries'],
   [day(3, 15, 15), STAFF_IDS.mona, 'visits', 'Opened visit ER-2026-00407'],
-  [day(3, 11, 20), STAFF_IDS.omar, 'imaging', 'Escalated the failed AI analysis of visit ER-2026-00406'],
+  [
+    day(3, 11, 20),
+    STAFF_IDS.omar,
+    'imaging',
+    'Escalated the failed AI analysis of visit ER-2026-00406',
+  ],
   [day(3, 9, 40), null, 'imaging', 'AI analysis failed for visit ER-2026-00406', 'failed'],
-  [day(4, 17, 25), STAFF_IDS.karim, 'imaging', 'Reminded radiology about the X-ray of visit ER-2026-00405'],
+  [
+    day(4, 17, 25),
+    STAFF_IDS.karim,
+    'imaging',
+    'Reminded radiology about the X-ray of visit ER-2026-00405',
+  ],
   [day(4, 13, 55), STAFF_IDS.mona, 'patients', 'Edited the medical history of patient PT-004180'],
   [day(5, 12, 12), STAFF_IDS.sara, 'users', 'Edited staff member Ahmed Samy'],
 ]
@@ -131,4 +153,3 @@ export const seedActivityLogs: ActivityLogRow[] = entries.map(
     result,
   }),
 )
-

@@ -52,7 +52,9 @@ const member = (name: string, role: Role, dept: Department, options: Options = {
   counter += 1
   const status = options.status ?? 'active'
   const lastActiveAt =
-    options.lastActiveAt === undefined ? minutesAgo(60 * 24 * 2 + counter * 37) : options.lastActiveAt
+    options.lastActiveAt === undefined
+      ? minutesAgo(60 * 24 * 2 + counter * 37)
+      : options.lastActiveAt
   return {
     id: options.id ?? seedId('user', 5000 + counter),
     staffId: options.staffId ?? `STF-${String(3000 + counter).padStart(4, '0')}`,
@@ -60,7 +62,9 @@ const member = (name: string, role: Role, dept: Department, options: Options = {
     passwordChangedAt: '2026-09-01T09:00:00.000Z',
     name,
     email: `${handleOf(name)}@xora-hospital.eg`,
-    phone: options.phone ?? `01${String(10 + (counter % 3))}${String(1000000 + counter * 7919).slice(-7)}`,
+    phone:
+      options.phone ??
+      `01${String(10 + (counter % 3))}${String(1000000 + counter * 7919).slice(-7)}`,
     role,
     department: dept,
     status,
