@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { useNavigate } from 'react-router'
 import {
   ApiError,
@@ -47,9 +47,12 @@ export function AddStaffPage() {
     resolver: zodResolver(staffSchema),
     defaultValues: EMPTY,
   })
-  const { register, handleSubmit, formState, setValue, watch, setError, trigger } = form
+  const { register, handleSubmit, formState, setValue, control, setError, trigger } = form
   const { errors } = formState
-  const [role, departmentId, shift, email] = watch(['role', 'departmentId', 'shift', 'email'])
+  const [role, departmentId, shift, email] = useWatch({
+    control,
+    name: ['role', 'departmentId', 'shift', 'email'],
+  })
   const errorCount = Object.keys(errors).length
 
   // The account that already uses the email, for "View account".
