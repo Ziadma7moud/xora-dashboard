@@ -191,7 +191,10 @@ export type ActivityLog = Full<Omit<Schema['ActivityLog'], 'user'>> & {
   /** `null` for the system's own steps (the AI service, for example). */
   user: { id: string; name: string } | null
 }
-export type Stats = Full<Schema['Stats']>
+export type Stats = {
+  visitsPerWeek: Required<NonNullable<Schema['Stats']['visitsPerWeek']>[number]>[]
+  averageWaitMinutes: Required<NonNullable<Schema['Stats']['averageWaitMinutes']>>
+}
 export type Settings = Full<Schema['Settings']>
 export type SettingsUpdate = {
   ai?: Schema['AiSettings']
