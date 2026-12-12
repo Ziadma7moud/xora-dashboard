@@ -19,6 +19,10 @@ export const failureText = (error: unknown) =>
     ? error.message
     : 'Check your connection and try again.'
 
+/** The footer line after a failed save; a refusal (409) says why. */
+export const saveFailure = (error: unknown, text: string) =>
+  error instanceof ApiError && error.status === 409 ? `Could not save. ${error.message}.` : text
+
 /** "Start review": takes the case for this doctor and opens the review. */
 export function useTakeCase(onTaken?: () => void) {
   const refresh = useRefreshCases()
