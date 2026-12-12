@@ -50,7 +50,7 @@ export function PriorityCard() {
           key={w.priority}
           className="flex items-center gap-6 rounded-lg border border-gray-50 px-3 py-2.5"
         >
-          <div className="w-[84px] shrink-0">
+          <div className="w-[86px] shrink-0">
             <PriorityBadge level={w.priority} />
           </div>
           <p className="text-14-regular text-gray-700">{w.text}</p>

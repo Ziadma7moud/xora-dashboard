@@ -14,7 +14,7 @@ const WAIT_TARGET = 15
 export function ReportCards({ stats, weeks }: { stats: Stats; weeks: number }) {
   const { total, wait } = summary(stats)
   return (
-    <div className="grid grid-cols-4 gap-3">
+    <div className="grid grid-cols-2 gap-3 min-[1440px]:grid-cols-4">
       <StatCard
         value={total.toLocaleString('en-US')}
         label="Patients seen"
@@ -76,7 +76,7 @@ export function ReportSkeleton() {
   return (
     <div role="status" className="flex flex-col gap-3">
       <span className="sr-only">Loading the report…</span>
-      <div className="grid grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 gap-3 min-[1440px]:grid-cols-4">
         {Array.from({ length: 4 }, (_, i) => (
           <StatCardSkeleton key={i} />
         ))}

@@ -34,6 +34,14 @@ function exportCsv(departments: DepartmentOverview[]) {
   })
 }
 
+/** Figma's card order; a department it does not draw goes last, in the back-end's order. */
+const ORDER = ['Emergency', 'Reception', 'Radiology']
+const rank = (d: DepartmentOverview) => {
+  const i = ORDER.indexOf(d.name)
+  return i === -1 ? ORDER.length : i
+}
+const inFigmaOrder = (list: DepartmentOverview[]) => [...list].sort((a, b) => rank(a) - rank(b))
+
 /**
  * Admin › Departments (`/admin/departments`). Figma: Overview 4050:28292, Loading 4238:40954,
  * Empty 4238:41225, Could not load 4238:41431. Demo keys: L · E · 0 · O offline · F failure.
@@ -54,7 +62,7 @@ export function DepartmentsPage() {
   })
 
   const data = forced === 'loading' || forced === 'error' ? undefined : query.data
-  const departments = forced === 'empty' ? [] : data?.departments
+  const departments = forced === 'empty' ? [] : data && inFigmaOrder(data.departments)
   const failed = forced === 'error' || (query.isError && !query.data)
   const retry = () => {
     setForced(null)
