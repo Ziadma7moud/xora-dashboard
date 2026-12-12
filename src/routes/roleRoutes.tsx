@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Navigate, type RouteObject } from 'react-router'
 import { navigation } from '@/config/navigation'
 import { roles } from '@/config/roles'
+import { DoctorDashboardPage } from '@/features/doctor/dashboard/DoctorDashboardPage'
 import { AiAnalysisPage } from '@/features/radiology/analysis/AiAnalysisPage'
 import { RadiologyDashboardPage } from '@/features/radiology/dashboard/RadiologyDashboardPage'
 import { ImagingHistoryPage } from '@/features/radiology/history/ImagingHistoryPage'
@@ -14,7 +15,7 @@ import { PatientDetailsPage } from '@/features/reception/patients/details/Patien
 import { EditPatientPage } from '@/features/reception/patients/edit/EditPatientPage'
 import { PatientListPage } from '@/features/reception/patients/list/PatientListPage'
 import { RegisterPatientPage } from '@/features/reception/patients/register/RegisterPatientPage'
-import { PriorityQueuePage } from '@/features/reception/queue/PriorityQueuePage'
+import { ReceptionQueuePage } from '@/features/reception/queue/ReceptionQueuePage'
 import { CreateVisitPage } from '@/features/reception/visits/create/CreateVisitPage'
 import { VisitDetailsPage } from '@/features/reception/visits/details/VisitDetailsPage'
 import { EmergencyVisitsPage } from '@/features/reception/visits/list/EmergencyVisitsPage'
@@ -25,12 +26,14 @@ import { EditProfilePage } from '@/features/shared/profile/EditProfilePage'
 import { ProfilePage } from '@/features/shared/profile/ProfilePage'
 import { AppShell, type RouteHandle } from '@/layouts/AppShell'
 import type { Role } from '@/types/domain'
+import { doctorPages } from './doctorPages'
 import { RequireRole } from './guards'
 
 /** Built role dashboards; the others keep a placeholder until their Figma page is built. */
 const dashboards: Partial<Record<Role, ReactNode>> = {
   receptionist: <ReceptionDashboardPage />,
   radiographer: <RadiologyDashboardPage />,
+  doctor: <DoctorDashboardPage />,
 }
 
 /** Built pages per role. They replace the nav placeholder with the same path. */
@@ -46,7 +49,7 @@ const rolePages: Partial<Record<Role, RouteObject[]>> = {
     { path: 'patients/:patientId', element: <PatientDetailsPage /> },
     { path: 'patients/:patientId/edit', element: <EditPatientPage /> },
     { path: 'visits', element: <EmergencyVisitsPage /> },
-    { path: 'queue', element: <PriorityQueuePage /> },
+    { path: 'queue', element: <ReceptionQueuePage /> },
     {
       path: 'visits/new',
       element: <CreateVisitPage />,
@@ -58,6 +61,7 @@ const rolePages: Partial<Record<Role, RouteObject[]>> = {
       handle: { breadcrumb: ['Emergency Visits', 'Visit details'] } satisfies RouteHandle,
     },
   ],
+  doctor: doctorPages,
   radiographer: [
     { path: 'requests', element: <ImagingRequestsPage /> },
     { path: 'history', element: <ImagingHistoryPage /> },

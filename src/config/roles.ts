@@ -34,6 +34,7 @@ export const roles: Record<Role, RoleConfig> = {
     label: 'Doctor',
     jobTitle: 'Emergency Physician',
     searchPlaceholder: 'Search cases or patients',
+    searchPath: '/doctor/cases',
   },
   admin: {
     basePath: '/admin',

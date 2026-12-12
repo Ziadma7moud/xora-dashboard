@@ -1,4 +1,4 @@
-/** The doctor's case (screens not built yet). */
+/** The doctor's case. */
 import type {
   CaseBundle,
   Diagnosis,

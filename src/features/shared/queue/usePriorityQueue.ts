@@ -4,8 +4,8 @@ import { getQueue, queryKeys, type PriorityQueue, type QueueEntry } from '@/api'
 import { QUEUE_REFRESH_MS } from '@/config/queue'
 import { useNow } from '@/hooks/useNow'
 import { useOnlineStatus } from '@/hooks/useOnlineStatus'
-import { visitTimer } from '@/lib/visit'
 import type { QueueFilter } from '@/types/models'
+import type { QueueVariant } from './queueVariant'
 
 export type { QueueFilter }
 
@@ -49,7 +49,7 @@ export function visibleReady(queue: PriorityQueue, filter: QueueFilter) {
  * or the connection drops, and freezes the waiting timers while offline (Figma 2558:49706).
  * Filter and selected visit live in the URL (`?filter=&visit=`).
  */
-export function usePriorityQueue(forced: ForcedQueueView) {
+export function usePriorityQueue(forced: ForcedQueueView, variant: QueueVariant) {
   const online = useOnlineStatus()
   const liveNow = useNow()
   const [params, setParams] = useSearchParams()
@@ -76,7 +76,7 @@ export function usePriorityQueue(forced: ForcedQueueView) {
 
   // Timers stop at the time of the last data received while offline.
   const now = online || !query.dataUpdatedAt ? liveNow : query.dataUpdatedAt
-  const timerOf = (visit: QueueEntry) => visitTimer(visit, now)
+  const timerOf = (visit: QueueEntry) => variant.timer(visit, now)
 
   const data = view.kind === 'ready' ? view.data : null
   const overdue = data?.ready.filter((v) => timerOf(v)?.state === 'overdue') ?? []
@@ -99,6 +99,7 @@ export function usePriorityQueue(forced: ForcedQueueView) {
     )
 
   return {
+    variant,
     view,
     /** Data behind the filter-chip counts; kept while the list shows loading rows (Figma 2557:48854). */
     counts: forced === 'empty' ? EMPTY : (query.data ?? null),

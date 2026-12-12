@@ -16,12 +16,24 @@ import { conflict, invalid, ok, requireFields, route } from './router'
 import { findPatient, findVisit, toAnalysis, toImagingRequest, toPatient, toVisit } from './views'
 
 const CODES: DiagnosisCode[] = [
+  { code: 'S42.0', label: 'Clavicle fracture' },
   { code: 'S52.5', label: 'Distal radius fracture' },
+  { code: 'S62.0', label: 'Scaphoid fracture' },
   { code: 'S62.6', label: 'Finger fracture' },
+  { code: 'S63.5', label: 'Wrist sprain' },
   { code: 'S82.6', label: 'Lateral malleolus fracture' },
+  { code: 'S92.3', label: 'Metatarsal fracture' },
   { code: 'S93.4', label: 'Ankle sprain' },
 ]
-const MEDICATIONS = ['Ibuprofen 400 mg tablet', 'Paracetamol 500 mg tablet', 'Diclofenac gel 1%']
+const MEDICATIONS = [
+  // Contains penicillin: the allergy conflict of Mona Said (Figma 4043:22714).
+  'Amoxicillin-clavulanate 625 mg',
+  'Diclofenac gel 1%',
+  'Ibuprofen 400 mg tablet',
+  'Naproxen 250 mg tablet',
+  'Paracetamol 500 mg tablet',
+  'Tramadol 50 mg capsule',
+]
 
 const matching = <T>(items: T[], search: unknown, text: (item: T) => string) => {
   const q = String(search ?? '')
@@ -110,6 +122,8 @@ export const clinicalRoutes = [
     const visit = ownCase(params.id!, user!)
     const diagnosis: DiagnosisRow = {
       ...input,
+      // With no AI result there is nothing to agree or disagree with.
+      aiComparison: hasAiResult(visit.id) ? input.aiComparison : undefined,
       id: ofVisit(db().diagnoses, visit.id)?.id ?? newId(),
       visitId: visit.id,
       doctor: user!.name,
@@ -181,6 +195,10 @@ export const clinicalRoutes = [
     if (!diagnosis || diagnosis.isDraft) missing.diagnosis = 'required'
     if (!report || report.isDraft) missing.report = 'required'
     if (!diagnosis?.disposition) missing.disposition = 'required'
+    // A diagnosis from the first exam was written before the AI answered.
+    if (diagnosis && !diagnosis.isDraft && hasAiResult(visit.id) && !diagnosis.aiComparison) {
+      missing.aiComparison = 'required'
+    }
     if (Object.keys(missing).length) throw invalid('The case is not ready to complete', missing)
     const completedAt = new Date().toISOString()
     const next = saveVisit(

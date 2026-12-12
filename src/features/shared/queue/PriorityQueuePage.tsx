@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Alert, Button, FilterChip, PageTitle } from '@/components/ui'
 import { FAIRNESS_QUOTA } from '@/config/queue'
 import { useDemoStore } from '@/demo/demoStore'
@@ -6,7 +6,7 @@ import { useDemoKeys } from '@/demo/useDemoKeys'
 import { formatTime } from '@/lib/dates'
 import { QueueDetailsPanel } from './QueueDetailsPanel'
 import { QueueList } from './QueueList'
-import { overdueText } from './queueText'
+import type { QueueVariant } from './queueVariant'
 import {
   countFor,
   FILTERS,
@@ -18,7 +18,8 @@ import {
 type Banner = 'offline' | 'failed' | 'fairness' | 'overdue'
 
 /**
- * Receptionist › Priority Queue (`/reception/queue`). Figma: Waiting patients 2554:46854 ·
+ * Priority Queue of the Receptionist and the Doctor. `variant` holds the copy, timers and buttons of
+ * the role. Figma (Receptionist; Doctor 4039:16750): Waiting patients 2554:46854 ·
  * Ready patient selected 2554:47241 · Awaiting-priority patient selected 2554:47675 ·
  * Filtered: Critical 2554:48403 · Filtered: Awaiting priority 2557:48647 · Loading 2557:48854 ·
  * No waiting patients 2557:49094 · Fairness rule applied 2558:49226 · Queue update failed
@@ -26,10 +27,17 @@ type Banner = 'offline' | 'failed' | 'fairness' | 'overdue'
  * Demo keys: L loading · E update failed · F fail the next refresh · 0 empty · O offline ·
  * A show the overdue alert again · R fairness rule.
  */
-export function PriorityQueuePage() {
+export function PriorityQueuePage({
+  variant,
+  notice,
+}: {
+  variant: QueueVariant
+  /** Message of the role above the banners ("Case completed"). */
+  notice?: ReactNode
+}) {
   const [forced, setForced] = useState<ForcedQueueView>(null)
   const [dismissed, setDismissed] = useState<Set<Banner>>(new Set())
-  const queue = usePriorityQueue(forced)
+  const queue = usePriorityQueue(forced, variant)
   const { view } = queue
 
   const toggle = (v: Exclude<ForcedQueueView, null>) => setForced((f) => (f === v ? null : v))
@@ -77,7 +85,7 @@ export function PriorityQueuePage() {
       <PageTitle
         titleTone="gray"
         title="Priority Queue"
-        subtitle="Follow every active visit. Priority and waiting time are set by the system, not by Reception."
+        subtitle={variant.subtitle}
         actions={
           <Button
             variant="neutral"
@@ -92,6 +100,7 @@ export function PriorityQueuePage() {
         className="mb-2"
       />
 
+      {notice}
       {banner && (
         <QueueBanner banner={banner} queue={queue} onRetry={refresh} onDismiss={dismiss(banner)} />
       )}
@@ -160,7 +169,7 @@ function QueueBanner({
       </Alert>
     )
   }
-  const text = overdueText(queue.overdue)
+  const text = queue.variant.overdueText(queue.overdue)
   return (
     <Alert
       banner

@@ -24,9 +24,17 @@ export function SkeletonRow({
 }
 
 /** Accessible loading list: N skeleton rows plus a screen-reader label. */
-export function SkeletonList({ rows = 4, label = 'Loading…' }: { rows?: number; label?: string }) {
+export function SkeletonList({
+  rows = 4,
+  label = 'Loading…',
+  className,
+}: {
+  rows?: number
+  label?: string
+  className?: string
+}) {
   return (
-    <div role="status">
+    <div role="status" className={className}>
       <span className="sr-only">{label}</span>
       {Array.from({ length: rows }, (_, i) => (
         <SkeletonRow key={i} />

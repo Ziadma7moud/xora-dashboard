@@ -1,4 +1,6 @@
 import { buildCase, type CaseSpec, type Exam } from './visitBuilder'
+import { seedId } from '../ids'
+import type { DiagnosisRow } from '../rows'
 import { minutesAgo, secondsAgo } from './time'
 
 /**
@@ -95,6 +97,8 @@ const specs: CaseSpec[] = [
       requested: secondsAgo(500),
       verified: secondsAgo(470),
       uploaded: secondsAgo(400),
+      // The suspected area drawn in Figma 4042:18869, on the AP view.
+      boxes: [{ imageId: seedId('image', 4180), x: 0.45, y: 0.39, w: 0.375, h: 0.31, score: 0.78 }],
     },
     // Critical is due at once: 252 s ago = "Overdue +04:12".
     ai: { at: secondsAgo(252), suspicion: 78 },
@@ -221,3 +225,22 @@ const specs: CaseSpec[] = [
 ]
 
 export const seedCases = specs.map(buildCase)
+
+/** What the doctor wrote on Mona Said's earlier visits (Doctor › Medical history). */
+const pastDiagnosis = (n: number, code: string, label: string, at: string): DiagnosisRow => ({
+  id: seedId('diagnosis', n),
+  visitId: seedId('visit', n),
+  doctor: 'Dr. Karim Adel',
+  primaryDiagnosis: { code, label },
+  clinicalFindings: 'Pain and swelling, no neurovascular deficit.',
+  severity: 'mild',
+  disposition: 'discharge_follow_up',
+  aiComparison: 'agree',
+  isDraft: false,
+  savedAt: new Date(at).toISOString(),
+})
+
+export const seedDiagnoses: DiagnosisRow[] = [
+  pastDiagnosis(112, 'S50.1', 'Forearm contusion', '2026-03-12T11:50'),
+  pastDiagnosis(301, 'S93.4', 'Ankle sprain', '2026-10-02T16:35'),
+]

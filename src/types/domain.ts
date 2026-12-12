@@ -15,6 +15,10 @@ export type UserStatus = Schema['UserStatus']
 export type Gender = Schema['Gender']
 export type View = Schema['View']
 export type Side = Schema['Side']
+export type Severity = Schema['Severity']
+export type Disposition = Schema['Disposition']
+export type AiComparison = Schema['AiComparison']
+export type MedicationRoute = Schema['Route']
 export type ErrorCode = Schema['ErrorResponse']['error']['code']
 export type NotificationType = NonNullable<Schema['Notification']['type']>
 

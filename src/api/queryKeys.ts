@@ -34,6 +34,15 @@ export const queryKeys = {
     analysis: (id: string) => ['visits', 'imaging', 'analysis', id] as const,
     images: (id: string) => ['visits', 'imaging', 'images', id] as const,
   },
+  /** Doctor reads share the `visits` prefix too. */
+  doctor: {
+    cases: (doctorName: string) => ['visits', 'doctor', 'cases', doctorName] as const,
+    stats: (doctorName: string) => ['visits', 'doctor', 'stats', doctorName] as const,
+    case: (visitId: string) => ['visits', 'doctor', 'case', visitId] as const,
+    history: (patientId: string) => ['visits', 'doctor', 'history', patientId] as const,
+  },
+  diagnosisCodes: () => ['diagnosis-codes'] as const,
+  medications: () => ['medications'] as const,
   queue: () => ['queue'] as const,
   receptionDashboard: {
     all: ['reception-dashboard'] as const,

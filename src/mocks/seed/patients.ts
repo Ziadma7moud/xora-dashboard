@@ -85,6 +85,9 @@ const today: Seed[] = [
     dateOfBirth: birthdayYearsAgo(35, 7, 21),
     gender: 'female',
     contact: 'Said Mahmoud', // assumed
+    // Doctor › Patient information and Medical history (4041:18510, 4041:18697).
+    allergies: 'Penicillin — skin rash (2019)',
+    medicalConditions: 'Hypothyroidism (since 2018)',
     createdAt: minutesAgo(70),
   },
   {

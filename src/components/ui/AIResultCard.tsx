@@ -47,6 +47,8 @@ type AIResultCardProps = {
   /** Doctor's own assessment (Available for doctor review). */
   doctorAssessment?: string
   sample?: boolean
+  /** `false` when the AI marked no area: the line about the bounding box is left out. */
+  hasBox?: boolean
   /** Replaces the state's text (the pages word it for their images). */
   message?: string
   /** Replaces the state's buttons. */
@@ -67,6 +69,7 @@ export function AIResultCard({
   progress = 40,
   doctorAssessment,
   sample,
+  hasBox = true,
   message: text,
   actions,
   pending,
@@ -125,9 +128,11 @@ export function AIResultCard({
         {done && (
           <>
             <FractureSuspicionIndicator percent={percent} sample={sample} className="w-full" />
-            <p className="text-14-regular text-gray-500">
-              A bounding box marks the suspected area on the image.
-            </p>
+            {hasBox && (
+              <p className="text-14-regular text-gray-500">
+                A bounding box marks the suspected area on the image.
+              </p>
+            )}
           </>
         )}
         {state === 'completed' && (

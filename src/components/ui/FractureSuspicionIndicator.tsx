@@ -40,7 +40,7 @@ export function FractureSuspicionIndicator({
             Sample value
           </span>
         )}
-        <p className="truncate text-12-regular text-gray-500">
+        <p className="text-12-regular text-gray-500">
           Percentage is AI-estimated suspicion, not a diagnosis.
         </p>
       </div>

@@ -63,7 +63,7 @@ function QueueListBody({ view, queue }: { view: QueueView; queue: PriorityQueueS
           <SectionHeader
             title="Ready for the doctor"
             count={ready.length}
-            note="Imaging and analysis are complete. Priority and the waiting timer are set by the system."
+            note={queue.variant.readyNote}
           />
           <ol className="flex flex-col gap-3">
             {ready.map(({ visit, position }) => (
@@ -79,7 +79,7 @@ function QueueListBody({ view, queue }: { view: QueueView; queue: PriorityQueueS
           <SectionHeader
             title="Awaiting priority"
             count={data.awaiting.length}
-            note="Waiting for the first doctor exam, imaging or analysis. Priority and the waiting timer are set by the system once the analysis is complete."
+            note={queue.variant.awaitingNote}
           />
           <ul className="flex flex-col gap-3">
             {data.awaiting.map((visit) => (

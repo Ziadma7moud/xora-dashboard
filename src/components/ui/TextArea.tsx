@@ -47,7 +47,7 @@ export function TextArea({
           aria-describedby={error || helper ? messageId : undefined}
           className={cn(
             'w-full resize-none bg-transparent px-3 py-2.5 text-14-regular outline-none placeholder:text-gray-400 disabled:cursor-not-allowed',
-            !rows && 'h-24',
+            !rows && 'h-[94px]',
           )}
           {...props}
         />

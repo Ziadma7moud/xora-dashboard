@@ -175,5 +175,12 @@ export type RadiologyDashboard = {
   averageAnalysisSeconds: number | null
 }
 
+export type DoctorDashboard = {
+  queueTop: QueueItem[]
+  readyForReview: number
+  /** Analyzed X-rays whose case is still open, whoever ordered them. */
+  pendingReviews: ImagingRequest[]
+}
+
 /** Signed-in session (stored in localStorage by the auth store). */
 export type Session = { token: string; userId: string; role: Role; startedAt: string }
