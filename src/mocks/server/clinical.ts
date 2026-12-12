@@ -25,7 +25,15 @@ const CODES: DiagnosisCode[] = [
   { code: 'S92.3', label: 'Metatarsal fracture' },
   { code: 'S93.4', label: 'Ankle sprain' },
 ]
-const MEDICATIONS = ['Ibuprofen 400 mg tablet', 'Paracetamol 500 mg tablet', 'Diclofenac gel 1%']
+const MEDICATIONS = [
+  // Contains penicillin: the allergy conflict of Mona Said (Figma 4043:22714).
+  'Amoxicillin-clavulanate 625 mg',
+  'Diclofenac gel 1%',
+  'Ibuprofen 400 mg tablet',
+  'Naproxen 250 mg tablet',
+  'Paracetamol 500 mg tablet',
+  'Tramadol 50 mg capsule',
+]
 
 const matching = <T>(items: T[], search: unknown, text: (item: T) => string) => {
   const q = String(search ?? '')
