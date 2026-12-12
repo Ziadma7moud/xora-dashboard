@@ -1,15 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Circle, CircleCheck, List } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
-import { useNavigate } from 'react-router'
-import {
-  Alert,
-  Button,
-  PendingTag,
-  PriorityBadge,
-  StatusBadge,
-  WaitingTimer,
-} from '@/components/ui'
+import { Alert, PendingTag, PriorityBadge, StatusBadge, WaitingTimer } from '@/components/ui'
 import { getVisit, queryKeys, type QueueEntry } from '@/api'
 import { formatDayTime } from '@/lib/dates'
 import { eventAt, visitBadge } from '@/lib/visit'
@@ -35,7 +27,7 @@ export function QueueDetailsPanel({ queue }: { queue: PriorityQueueState }) {
       ) : visit.priority ? (
         <ReadyDetails key={visit.visitId} visit={visit} queue={queue} />
       ) : (
-        <AwaitingDetails key={visit.visitId} visit={visit} />
+        <AwaitingDetails key={visit.visitId} visit={visit} queue={queue} />
       )}
     </aside>
   )
@@ -60,6 +52,7 @@ function Heading({ visit, children }: { visit: QueueEntry; children: ReactNode }
 }
 
 function ReadyDetails({ visit, queue }: { visit: QueueEntry; queue: PriorityQueueState }) {
+  const { Actions, exceededText } = queue.variant
   const [alertDismissed, setAlertDismissed] = useState(false)
   const details = useQueueVisit(visit.visitId)
   const timer = queue.timerOf(visit)
@@ -78,15 +71,16 @@ function ReadyDetails({ visit, queue }: { visit: QueueEntry; queue: PriorityQueu
       </dl>
       {timer?.state === 'overdue' && !alertDismissed && (
         <Alert type="error" title="Waiting time exceeded" onDismiss={() => setAlertDismissed(true)}>
-          This patient needs immediate attention.
+          {exceededText(visit)}
         </Alert>
       )}
-      <Actions visitId={visit.visitId} patientId={details?.patient.id} />
+      <Actions visit={visit} patientId={details?.patient.id} />
     </>
   )
 }
 
-function AwaitingDetails({ visit }: { visit: QueueEntry }) {
+function AwaitingDetails({ visit, queue }: { visit: QueueEntry; queue: PriorityQueueState }) {
+  const { Actions } = queue.variant
   const [alertDismissed, setAlertDismissed] = useState(false)
   const details = useQueueVisit(visit.visitId)
   const ordered = !!details && !!eventAt(details, 'xray_requested')
@@ -112,7 +106,7 @@ function AwaitingDetails({ visit }: { visit: QueueEntry }) {
           The system sets priority and the waiting timer when imaging and analysis are complete.
         </Alert>
       )}
-      <Actions visitId={visit.visitId} patientId={details?.patient.id} />
+      <Actions visit={visit} patientId={details?.patient.id} />
     </>
   )
 }
@@ -135,28 +129,5 @@ function Step({ label, done }: { label: string; done?: boolean }) {
         {label}
       </span>
     </p>
-  )
-}
-
-function Actions({ visitId, patientId }: { visitId: string; patientId?: string }) {
-  const navigate = useNavigate()
-  return (
-    <div className="flex flex-col gap-4">
-      <Button
-        variant="neutral"
-        className="w-full"
-        onClick={() => navigate(`/reception/visits/${visitId}`)}
-      >
-        View visit details
-      </Button>
-      <Button
-        variant="text"
-        className="w-full"
-        disabled={!patientId}
-        onClick={() => navigate(`/reception/patients/${patientId}`)}
-      >
-        Open patient record
-      </Button>
-    </div>
   )
 }
