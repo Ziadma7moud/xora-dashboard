@@ -37,7 +37,11 @@ export function OverviewPage() {
         <FieldGrid>
           <InfoField label="Reason for visit" value={visit.reasonForVisit} />
           <InfoField label="Arrival" value={formatDayTime(visit.arrivalTime)} />
-          <InfoField label="Triage" value={triageText(bundle)} className="whitespace-nowrap" />
+          <InfoField
+            label="Triage"
+            value={triageText(bundle)}
+            className="min-[1440px]:whitespace-nowrap"
+          />
           {doctor && !mine ? (
             <InfoField label="Assigned to" value={doctor.name} />
           ) : (

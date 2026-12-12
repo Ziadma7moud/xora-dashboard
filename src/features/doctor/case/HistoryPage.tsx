@@ -59,7 +59,8 @@ export function HistoryPage() {
   return (
     <div className="grid grid-cols-[minmax(0,640fr)_minmax(0,428fr)] items-start gap-4">
       {query.data ? (
-        <PreviousVisits visits={query.data.filter((v) => v.id !== visit.id)} />
+        // Seen from an old case, later visits are not "previous".
+        <PreviousVisits visits={query.data.filter((v) => v.arrivalTime < visit.arrivalTime)} />
       ) : (
         <CardSkeleton />
       )}
