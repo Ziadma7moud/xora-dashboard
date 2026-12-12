@@ -1,10 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
-import { getStats, queryKeys } from '@/api'
+import { getDepartments, getStats, getStatsPdf, queryKeys } from '@/api'
 import { Alert, Button, EmptyState, Modal, PageTitle, Select } from '@/components/ui'
 import { useDemoStore } from '@/demo/demoStore'
 import { useDemoKeys } from '@/demo/useDemoKeys'
-import { downloadText, toCsv } from '@/lib/csv'
+import { downloadFile, downloadText, toCsv } from '@/lib/csv'
 import { toast } from '@/store/toastStore'
 import { PageBanners } from '../shared/PageBanners'
 import { ReportCards, ReportSkeleton, WaitCard } from './ReportFigures'
@@ -20,10 +20,20 @@ type Forced = 'loading' | 'error' | 'empty' | null
  */
 export function ReportsPage() {
   const [weeks, setWeeks] = useState(4)
+  const [departmentId, setDepartmentId] = useState('all')
+  const [format, setFormat] = useState<'pdf' | 'csv'>('pdf')
   const [forced, setForced] = useState<Forced>(null)
   const [exporting, setExporting] = useState(false)
   const [exportFailed, setExportFailed] = useState(false)
-  const query = useQuery({ queryKey: queryKeys.admin.stats(weeks), queryFn: () => getStats(weeks) })
+  const department = departmentId === 'all' ? undefined : departmentId
+  const query = useQuery({
+    queryKey: queryKeys.admin.stats(weeks, department),
+    queryFn: () => getStats(weeks, department),
+  })
+  const departments = useQuery({
+    queryKey: queryKeys.admin.departments(),
+    queryFn: getDepartments,
+  })
 
   const toggle = (view: Exclude<Forced, null>) => setForced((v) => (v === view ? null : view))
   useDemoKeys({
@@ -47,11 +57,17 @@ export function ReportsPage() {
     setExportFailed(false)
     setExporting(true)
     try {
-      const data = await getStats(weeks)
-      downloadText(
-        `xora-report-${fileStamp()}.csv`,
-        toCsv(['Week starting', 'Critical', 'Urgent', 'Normal'], reportRows(data)),
-      )
+      if (format === 'pdf') {
+        const file = await getStatsPdf(weeks, department)
+        const extension = file.type === 'application/pdf' ? 'pdf' : 'txt'
+        downloadFile(`xora-report-${fileStamp()}.${extension}`, file)
+      } else {
+        const data = await getStats(weeks, department)
+        downloadText(
+          `xora-report-${fileStamp()}.csv`,
+          toCsv(['Week starting', 'Critical', 'Urgent', 'Normal'], reportRows(data)),
+        )
+      }
       toast({ type: 'success', title: 'Report exported', message: 'The report was downloaded.' })
     } catch {
       setExportFailed(true)
@@ -102,21 +118,25 @@ export function ReportsPage() {
           onChange={(v) => setWeeks(Number(v))}
           options={RANGES.map((n) => ({ value: String(n), label: rangeText(n) }))}
         />
-        {/* `/stats` has no department filter and there is no PDF endpoint. */}
         <Select
           aria-label="Department"
           className="w-[200px] shrink-0"
-          disabled
-          value="all"
-          onChange={() => {}}
-          options={[{ value: 'all', label: 'All departments' }]}
+          value={departmentId}
+          onChange={setDepartmentId}
+          options={[
+            { value: 'all', label: 'All departments' },
+            ...(departments.data ?? []).map((d) => ({ value: d.id, label: d.name })),
+          ]}
         />
         <Select
           aria-label="Format"
           className="w-[120px] shrink-0"
-          value="csv"
-          onChange={() => {}}
-          options={[{ value: 'csv', label: 'CSV' }]}
+          value={format}
+          onChange={(v) => setFormat(v as 'pdf' | 'csv')}
+          options={[
+            { value: 'pdf', label: 'PDF' },
+            { value: 'csv', label: 'CSV' },
+          ]}
         />
       </div>
 
@@ -150,7 +170,7 @@ export function ReportsPage() {
         open={exporting}
         tone="loading"
         title="Preparing your report..."
-        description={`Generating the CSV for ${range}. This can take up to a minute.`}
+        description={`Generating the ${format.toUpperCase()} for ${range}. This can take up to a minute.`}
         actions={
           <>
             <Button variant="neutral" disabled>

@@ -19,7 +19,7 @@ end of this file, with details in `docs/figma-issues.md`.
 | Receptionist | **Built earlier:** Dashboard, Patient list and search, Register patient, Patient details, Edit patient, Emergency Visits, Create ER visit, Visit details, Priority queue. |
 | Shared (all roles) | Notifications, My Profile, Edit profile, Change password, Account menu, Log out. |
 | Doctor | **Built:** Dashboard, Priority Queue, patient priority details, Assigned Cases, and the case page: Overview, Patient information, Medical history, Request X-ray, X-ray & AI, Diagnosis, Medical report, Prescription, Complete case. |
-| Admin | **Built:** Dashboard, User Management, Staff details, Add and Edit staff, Roles & Permissions, Departments, System Activity, Reports & Statistics, Settings. No accept-invite page (A21). |
+| Admin | **Built:** Dashboard, User Management, Staff details, Add and Edit staff, Roles & Permissions, Departments, System Activity, Reports & Statistics, Settings, and the accept-invite page. |
 
 ## 2. API contract
 
@@ -57,7 +57,8 @@ npm run lint
 - To see a case without the AI in mock mode, open Karim Fouad (`ER-2026-00423`) as the doctor. In
   HTTP mode, stop the AI service before the last view is uploaded.
 - Mock mode logs sign-ins, admin actions and completed visits; other activity lines are seeded. It
-  prints invite links in the browser console.
+  prints invite links in the browser console. Lockout works in mock mode; session timeout and
+  password expiry only in HTTP mode.
 - The Admin flow (add staff, accept invite, log in, change role and shift, deactivate, activity log)
   was run in the browser against the real back-end.
 

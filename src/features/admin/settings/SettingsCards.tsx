@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react'
-import { PriorityBadge, Select, Switch, TextInput } from '@/components/ui'
+import { PriorityBadge, Switch } from '@/components/ui'
 import type { Priority } from '@/types/domain'
 
 /** A white settings section with an 18/semibold title. */
-function Card({ title, children }: { title: string; children: ReactNode }) {
+export function Card({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-3 rounded-xl border border-gray-100 bg-gray-25 p-6">
       <h2 className="text-18-semibold text-gray-800">{title}</h2>
@@ -21,7 +21,7 @@ type ToggleProps = {
 }
 
 /** Title, explanation and switch with a divider under them. */
-function ToggleRow({ title, note, checked, disabled, onChange }: ToggleProps) {
+export function ToggleRow({ title, note, checked, disabled, onChange }: ToggleProps) {
   return (
     <div className="flex items-center justify-between gap-6 border-b border-gray-50 pb-3">
       <div className="flex flex-col gap-0.5">
@@ -86,44 +86,6 @@ export function AiCard({
         note={`After ${retries} automatic ${retries === 1 ? 'retry' : 'retries'}.`}
         checked={escalate}
         onChange={onEscalate}
-      />
-    </Card>
-  )
-}
-
-const fixed = (value: string) => ({ value, onChange: () => {}, disabled: true })
-
-/**
- * Figma draws session, lock and expiry rules that the contract has no fields for: they are shown
- * as not available. Two-step verification is read-only (the back-end keeps it off).
- */
-export function SecurityCard({ twoStep }: { twoStep: boolean }) {
-  return (
-    <Card title="Security">
-      <div className="grid grid-cols-2 items-start gap-x-4 gap-y-3">
-        <Select
-          label="Session timeout"
-          {...fixed('na')}
-          options={[{ value: 'na', label: 'Not available' }]}
-        />
-        <TextInput label="Lock account after" value="Not available" readOnly />
-        <Select
-          label="Password expiry"
-          {...fixed('na')}
-          options={[{ value: 'na', label: 'Not available' }]}
-        />
-        <Select
-          label="Minimum password length"
-          {...fixed('8')}
-          options={[{ value: '8', label: '8 characters' }]}
-          helper="Plus mixed case, number and symbol"
-        />
-      </div>
-      <ToggleRow
-        title="2-step verification for admins"
-        note="Required at every sign-in."
-        checked={twoStep}
-        disabled
       />
     </Card>
   )

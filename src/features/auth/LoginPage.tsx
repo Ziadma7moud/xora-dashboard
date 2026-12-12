@@ -2,9 +2,9 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
-import { Link, useNavigate } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { z } from 'zod'
-import { isNetworkError, login, queryKeys } from '@/api'
+import { ApiError, isNetworkError, login, queryKeys } from '@/api'
 import { Alert, TextInput } from '@/components/ui'
 import { dashboardPath } from '@/config/roles'
 import { useDemoStore } from '@/demo/demoStore'
@@ -23,7 +23,12 @@ const schema = z.object({
 })
 type FormValues = z.infer<typeof schema>
 
-type Banner = 'invalid' | 'server' | null
+type Banner = 'invalid' | 'server' | 'expired' | null
+
+const bannerFor = (error: unknown): Banner => {
+  if (isNetworkError(error)) return 'server'
+  return error instanceof ApiError && error.fields?.password === 'expired' ? 'expired' : 'invalid'
+}
 
 /** Figma "login" (2102:6720) and its states. */
 export function LoginPage() {
@@ -33,6 +38,11 @@ export function LoginPage() {
   const online = useOnlineStatus()
   const [banner, setBanner] = useState<Banner>(null)
   const [offlineDismissed, setOfflineDismissed] = useState(false)
+  const location = useLocation()
+  /** Arrived from Accept invite. */
+  const [passwordSet, setPasswordSet] = useState(
+    () => !!(location.state as { passwordSet?: boolean } | null)?.passwordSet,
+  )
   const [wasOnline, setWasOnline] = useState(online)
   if (wasOnline !== online) {
     // Connection changed: show the offline banner again the next time it drops.
@@ -53,11 +63,12 @@ export function LoginPage() {
       signIn({ token, userId: user.id, role: user.role, startedAt: new Date().toISOString() })
       navigate(dashboardPath(user.role), { replace: true })
     },
-    onError: (error) => setBanner(isNetworkError(error) ? 'server' : 'invalid'),
+    onError: (error) => setBanner(bannerFor(error)),
   })
 
   const submit = handleSubmit((values) => {
     setBanner(null)
+    setPasswordSet(false)
     mutation.mutate(values)
   })
 
@@ -85,6 +96,12 @@ export function LoginPage() {
         password?&quot;.
       </Alert>
     )
+  } else if (banner === 'expired') {
+    alert = (
+      <Alert type="warning" title="Your password has expired" onDismiss={() => setBanner(null)}>
+        Select &quot;Forget password?&quot; to set a new one.
+      </Alert>
+    )
   } else if (banner === 'server') {
     alert = (
       <Alert
@@ -96,6 +113,12 @@ export function LoginPage() {
         onDismiss={() => setBanner(null)}
       >
         Check your internet connection and try again.
+      </Alert>
+    )
+  } else if (passwordSet) {
+    alert = (
+      <Alert type="success" title="Password set" onDismiss={() => setPasswordSet(false)}>
+        Log in with your email and new password.
       </Alert>
     )
   }

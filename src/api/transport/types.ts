@@ -12,6 +12,8 @@ export type TransportRequest = {
   /** JSON body, or `FormData` for the multipart image upload. */
   body?: unknown
   token: string | null
+  /** Made on its own while nobody is at the screen: it must not keep the session alive. */
+  idle?: boolean
   /** Aborts the call, e.g. "Cancel upload". */
   signal?: AbortSignal
 }

@@ -13,7 +13,8 @@ import type {
   UserInput,
   UserUpdate,
 } from '@/types/models'
-import { request, requestAll, requestPage, type Page } from './client'
+import { request, requestAll, requestFile, requestPage, type Page } from './client'
+import { API_MODE } from './config'
 
 export type StaffSort = 'name' | '-name' | 'lastActiveAt' | '-lastActiveAt'
 
@@ -49,6 +50,9 @@ export const updateStaffMember = (id: string, input: UserUpdate) =>
 export const setStaffStatus = (id: string, status: 'active' | 'inactive') =>
   request<User>('PATCH', `/users/${id}/status`, { body: { status } })
 
+/** POST /users/{id}/unlock */
+export const unlockStaffMember = (id: string) => request<User>('POST', `/users/${id}/unlock`)
+
 /** GET /roles */
 export const getRoles = () => request<RoleInfo[]>('GET', '/roles')
 
@@ -61,10 +65,7 @@ export const getDepartments = () => request<Department[]>('GET', '/departments')
 
 /** GET /departments/overview */
 export const getDepartmentOverview = () =>
-  request<{ updatedAt: string; departments: DepartmentOverview[] }>(
-    'GET',
-    '/departments/overview',
-  )
+  request<{ updatedAt: string; departments: DepartmentOverview[] }>('GET', '/departments/overview')
 
 export type ActivityParams = {
   userId?: string
@@ -85,7 +86,16 @@ export const getAllActivity = (params: Omit<ActivityParams, 'page' | 'limit'> = 
   requestAll<ActivityLog>('/activity-logs', { ...params })
 
 /** GET /stats */
-export const getStats = (weeks = 4) => request<Stats>('GET', '/stats', { query: { weeks } })
+export const getStats = (weeks = 4, departmentId?: string) =>
+  request<Stats>('GET', '/stats', { query: { weeks, departmentId } })
+
+/** GET /stats/pdf — made by the back-end. The mock only has a plain text copy. */
+export async function getStatsPdf(weeks: number, departmentId?: string): Promise<Blob> {
+  if (API_MODE === 'http') return requestFile('/stats/pdf', { weeks, departmentId })
+  const stats = await getStats(weeks, departmentId)
+  const lines = ['Xora — Reports & Statistics (sample data)', JSON.stringify(stats, null, 2)]
+  return new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' })
+}
 
 /** GET /settings */
 export const getSettings = () => request<Settings>('GET', '/settings')

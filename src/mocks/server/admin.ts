@@ -2,10 +2,11 @@
 import { isDemoMode } from '@/demo/demoMode'
 import { db, useDb } from '@/store/db'
 import type { Role, UserStatus } from '@/types/domain'
-import type { Permission, SettingsUpdate, User, UserInput, UserUpdate } from '@/types/models'
+import type { Permission, User, UserInput, UserUpdate } from '@/types/models'
 import { newId } from '../ids'
 import { MEDICAL_PERMISSIONS, ROLE_DEFINITIONS, ROLE_ORDER } from '../seed/admin'
 import { logActivity } from './activity'
+import { lockOf, releaseExpiredLocks, unlockAccount } from './lockout'
 import { conflict, created, invalid, notFound, ok, paginate, requireFields, route } from './router'
 import { toActivityLog, toNotification } from './views'
 
@@ -122,7 +123,11 @@ const SORTS: Record<string, (a: User, b: User) => number> = {
   '-lastActiveAt': (a, b) => (b.lastActiveAt ?? '').localeCompare(a.lastActiveAt ?? ''),
 }
 
-const withPermissions = (user: User): User => ({ ...user, permissions: permissionsOf(user.role) })
+const withPermissions = (user: User): User => ({
+  ...user,
+  permissions: permissionsOf(user.role),
+  lock: lockOf(user.id),
+})
 
 export const adminRoutes = [
   route('GET', '/users', ['admin'], ({ query }) => {
@@ -144,7 +149,16 @@ export const adminRoutes = [
     return paginate(items.map(withPermissions), query)
   }),
 
-  route('GET', '/users/{id}', ['admin'], ({ params }) => ok(withPermissions(findUser(params.id!)))),
+  route('GET', '/users/{id}', ['admin'], ({ params }) => {
+    releaseExpiredLocks()
+    return ok(withPermissions(findUser(params.id!)))
+  }),
+
+  route('POST', '/users/{id}/unlock', ['admin'], ({ params, user: admin }) => {
+    const user = findUser(params.id!)
+    unlockAccount(user.id, admin!)
+    return ok(withPermissions(user))
+  }),
 
   route('POST', '/users', ['admin'], ({ body, user }) => {
     const input = body as UserInput
@@ -192,13 +206,24 @@ export const adminRoutes = [
     if (JSON.stringify(next) === JSON.stringify(user)) return ok(withPermissions(user))
     saveUser(next)
     if (roleChanges && user.role === 'doctor') releaseCases(user.id)
-    logActivity(
-      admin,
-      'users',
-      roleChanges
-        ? `Changed the role of ${next.name} from ${user.role} to ${next.role}`
-        : `Edited staff member ${next.name}`,
-    )
+    const profileChanges =
+      next.name !== user.name ||
+      next.phone !== user.phone ||
+      next.department?.id !== user.department?.id
+    if (roleChanges) {
+      logActivity(
+        admin,
+        'users',
+        `Changed the role of ${next.name} from ${user.role} to ${next.role}`,
+      )
+    } else if (profileChanges) {
+      logActivity(admin, 'users', `Edited staff member ${next.name}`)
+    }
+    // A shift change always has its own line.
+    if ((next.shift ?? '') !== (user.shift ?? '')) {
+      const change = `from ${user.shift || 'none'} to ${next.shift || 'none'}`
+      logActivity(admin, 'users', `Changed the shift of ${next.name} ${change}`)
+    }
     return ok(withPermissions(next))
   }),
 
@@ -295,45 +320,6 @@ export const adminRoutes = [
     return paginate(items.map(toActivityLog), query)
   }),
 
-  route('GET', '/settings', ['admin'], () => ok(db().settings)),
-
-  route('PATCH', '/settings', ['admin'], ({ body, user: admin }) => {
-    const input = body as SettingsUpdate
-    const { retries } = input.ai ?? {}
-    if (retries !== undefined && (!Number.isInteger(retries) || retries < 0 || retries > 5)) {
-      throw invalid('ai.retries must be a whole number from 0 to 5', { 'ai.retries': 'invalid' })
-    }
-    const at = input.notifications?.dailySummaryAt
-    if (at !== undefined && !/^([01]\d|2[0-3]):[0-5]\d$/.test(at)) {
-      throw invalid('notifications.dailySummaryAt must be a time like 07:00', {
-        'notifications.dailySummaryAt': 'invalid',
-      })
-    }
-    const current = db().settings
-    const editable = [
-      'ai.autoStart',
-      'ai.retries',
-      'ai.escalateToAdmins',
-      'notifications.lockedAccountEmail',
-      'notifications.dailySummary',
-      'notifications.dailySummaryAt',
-    ] as const
-    const next = structuredClone(current)
-    const changed: string[] = []
-    for (const path of editable) {
-      const [section, field] = path.split('.') as ['ai' | 'notifications', string]
-      const value = (input[section] as Record<string, unknown> | undefined)?.[field]
-      const target = next[section] as Record<string, unknown>
-      if (value === undefined || value === target[field]) continue
-      target[field] = value
-      changed.push(path)
-    }
-    // Two-step sign-in was postponed by the team: it stays off, whatever is sent.
-    useDb.getState().update(() => ({ settings: next }))
-    if (changed.length) logActivity(admin, 'settings', `Changed settings: ${changed.join(', ')}`)
-    return ok(next)
-  }),
-
   route('GET', '/dashboard/admin', ['admin'], ({ user }) => {
     const count = (role: Role) => db().users.filter((u) => u.role === role).length
     return ok({
@@ -343,6 +329,7 @@ export const adminRoutes = [
         .slice(0, 5)
         .map(toNotification),
       staffByRole: Object.fromEntries(ROLE_ORDER.map((role) => [role, count(role)])),
+      lockedAccounts: db().users.filter((u) => lockOf(u.id)).length,
       recentActivity: [...db().activityLogs]
         .sort((a, b) => b.at.localeCompare(a.at))
         .slice(0, 3)

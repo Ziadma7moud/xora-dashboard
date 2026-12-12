@@ -12,11 +12,14 @@ type Full<T, O extends keyof T = never> = Required<Omit<T, O>> & Partial<Pick<T,
 export type Department = Full<Schema['Department']>
 export type Permission = Schema['Permission']
 
+/** Sent only while an account is locked after too many wrong passwords. */
+export type AccountLock = Full<NonNullable<Schema['User']['lock']>>
+
 /** Staff member (also the signed-in user). */
 export type User = Full<
-  Omit<Schema['User'], 'department'>,
+  Omit<Schema['User'], 'department' | 'lock'>,
   'phone' | 'lastActiveAt' | 'permissions' | 'staffId' | 'shift' | 'passwordChangedAt'
-> & { department?: Department }
+> & { department?: Department; lock?: AccountLock }
 
 export type LoginResponse = { token: string; user: User }
 
@@ -195,6 +198,9 @@ export type Stats = {
   visitsPerWeek: Required<NonNullable<Schema['Stats']['visitsPerWeek']>[number]>[]
   /** A priority nobody waited under is left out. */
   averageWaitMinutes: NonNullable<Schema['Stats']['averageWaitMinutes']>
+  overdueVisits: number
+  averageAnalysisSeconds: number | null
+  analysisCompletedPercent: number | null
 }
 export type Settings = Full<Schema['Settings']>
 export type SettingsUpdate = {
@@ -206,6 +212,7 @@ export type AdminDashboard = {
   alerts: AppNotification[]
   staffByRole: Record<Role, number>
   recentActivity: ActivityLog[]
+  lockedAccounts: number
 }
 
 export type ReceptionDashboard = {

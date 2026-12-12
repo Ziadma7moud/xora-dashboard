@@ -9,10 +9,12 @@ import { formatTime } from '@/lib/dates'
 import { toast } from '@/store/toastStore'
 import type { Settings } from '@/types/models'
 import { PageBanners } from '../shared/PageBanners'
-import { AiCard, NotificationsCard, PriorityCard, SecurityCard } from './SettingsCards'
+import { SecurityCard } from './SecurityCard'
+import { securityOf, thresholdError, type SecurityDraft } from './securityDraft'
+import { AiCard, NotificationsCard, PriorityCard } from './SettingsCards'
 
-/** The switches the admin may change; the rest of `Settings` is read-only. */
-type Draft = {
+/** What the admin may change; the rest of `Settings` is read-only. */
+type Draft = SecurityDraft & {
   autoStart: boolean
   escalateToAdmins: boolean
   lockedAccountEmail: boolean
@@ -20,6 +22,7 @@ type Draft = {
 }
 
 const draftOf = (s: Settings): Draft => ({
+  ...securityOf(s),
   autoStart: !!s.ai?.autoStart,
   escalateToAdmins: !!s.ai?.escalateToAdmins,
   lockedAccountEmail: !!s.notifications?.lockedAccountEmail,
@@ -90,10 +93,12 @@ function SettingsForm({ settings }: { settings: Settings }) {
     (k) => draft[k] !== saved[k],
   ).length
 
-  const set = (key: keyof Draft) => (on: boolean) => {
-    setEdits((e) => ({ ...e, [key]: on }))
+  const change = <K extends keyof Draft>(key: K, value: Draft[K]) => {
+    setEdits((e) => ({ ...e, [key]: value }))
     setSavedBy(null)
   }
+  const set = (key: keyof Draft) => (on: boolean) => change(key, on)
+  const error = thresholdError(draft.lockoutThreshold)
 
   const save = useMutation({
     mutationFn: () =>
@@ -102,6 +107,12 @@ function SettingsForm({ settings }: { settings: Settings }) {
           ...settings.ai,
           autoStart: draft.autoStart,
           escalateToAdmins: draft.escalateToAdmins,
+        },
+        security: {
+          sessionTimeoutMinutes: draft.sessionTimeoutMinutes,
+          lockoutThreshold: Number(draft.lockoutThreshold),
+          lockoutMinutes: draft.lockoutMinutes,
+          passwordExpiryDays: draft.passwordExpiryDays,
         },
         notifications: {
           ...settings.notifications,
@@ -123,6 +134,11 @@ function SettingsForm({ settings }: { settings: Settings }) {
 
   return (
     <div className="flex flex-col gap-4">
+      {error && (
+        <Alert type="error" prominent title="Settings not saved">
+          Fix the highlighted field and save again.
+        </Alert>
+      )}
       {save.isError && (
         <Alert
           type="error"
@@ -147,7 +163,13 @@ function SettingsForm({ settings }: { settings: Settings }) {
           />
         </div>
         <div className="flex flex-col gap-4">
-          <SecurityCard twoStep={!!settings.security?.adminTwoStep} />
+          <SecurityCard
+            draft={draft}
+            error={error}
+            twoStep={!!settings.security?.adminTwoStep}
+            // The card only ever changes its own fields.
+            onChange={(key, value) => change(key, value as Draft[typeof key])}
+          />
           <NotificationsCard
             email={me?.email ?? '—'}
             lockedEmail={draft.lockedAccountEmail}
@@ -176,7 +198,11 @@ function SettingsForm({ settings }: { settings: Settings }) {
           >
             Discard
           </Button>
-          <Button disabled={!changes} loading={save.isPending} onClick={() => save.mutate()}>
+          <Button
+            disabled={!changes || !!error}
+            loading={save.isPending}
+            onClick={() => save.mutate()}
+          >
             {save.isPending ? 'Saving' : 'Save settings'}
           </Button>
         </div>

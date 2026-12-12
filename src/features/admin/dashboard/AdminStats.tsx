@@ -12,8 +12,7 @@ type Props = {
 
 /**
  * The four KPI cards (Figma "Stat Card v4": Total staff, Locked accounts, Pending invites, System
- * uptime). Accounts are never locked in the contract, so "Locked accounts" counts the unread
- * "Account locked" alerts. There is no uptime figure in the contract: it shows "—".
+ * uptime). There is no uptime figure in the contract: it shows "—".
  */
 export function AdminStats({ view, invited }: Props) {
   if (view.kind === 'loading') {
@@ -30,7 +29,7 @@ export function AdminStats({ view, invited }: Props) {
   }
   const data = view.kind === 'ready' ? view.data : null
   const total = data ? Object.values(data.staffByRole).reduce((sum, n) => sum + n, 0) : null
-  const locked = data ? data.alerts.filter((a) => a.type === 'account_locked').length : null
+  const locked = data ? data.lockedAccounts : null
   const unavailable = 'Unavailable'
   return (
     <div className="grid grid-cols-2 gap-5 py-1 @min-[1060px]:grid-cols-4">
@@ -42,7 +41,7 @@ export function AdminStats({ view, invited }: Props) {
           chip={total === null ? unavailable : 'Across 4 roles'}
         />
       </Link>
-      <Link to={adminPaths.activity} className="rounded-2xl">
+      <Link to={adminPaths.users} className="rounded-2xl">
         <StatCard
           tone="critical"
           value={locked ?? '—'}

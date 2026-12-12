@@ -7,6 +7,7 @@ import { ApiError } from '@/api/errors'
 import type { Envelope, Transport, TransportRequest } from '@/api/transport/types'
 import { adminRoutes } from './admin'
 import { adminReportRoutes } from './adminReports'
+import { adminSettingsRoutes } from './adminSettings'
 import { authRoutes } from './auth'
 import { clinicalRoutes } from './clinical'
 import { dashboardRoutes } from './dashboards'
@@ -22,6 +23,7 @@ const allRoutes = (): Route[] => [
   ...authRoutes,
   ...adminRoutes,
   ...adminReportRoutes,
+  ...adminSettingsRoutes,
   ...patientRoutes,
   ...visitRoutes,
   ...imagingRoutes,

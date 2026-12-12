@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
-import { getStaffMember, queryKeys, setStaffStatus } from '@/api'
+import { getStaffMember, queryKeys, setStaffStatus, unlockStaffMember } from '@/api'
 import { useCrumbStore } from '@/store/crumbStore'
 import type { User } from '@/types/models'
 
@@ -27,6 +27,12 @@ export function useRefreshStaff() {
     queryClient.setQueryData(queryKeys.admin.staffMember(user.id), user)
     void queryClient.invalidateQueries({ queryKey: ['admin'] })
   }
+}
+
+/** POST /users/{id}/unlock */
+export function useUnlock(id: string) {
+  const refresh = useRefreshStaff()
+  return useMutation({ mutationFn: () => unlockStaffMember(id), onSuccess: refresh })
 }
 
 /** PATCH /users/{id}/status */

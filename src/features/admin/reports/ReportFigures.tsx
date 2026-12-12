@@ -2,17 +2,16 @@ import { SkeletonRow, StatCard, StatCardSkeleton } from '@/components/ui'
 import { MAX_WAIT_MINUTES } from '@/config/queue'
 import { cn } from '@/lib/cn'
 import type { Stats } from '@/types/models'
-import { PRIORITIES, summary } from './reportText'
+import { analysisTime, PRIORITIES, summary } from './reportText'
 
 /** The wait the department aims for overall (Figma chip "Over 15 min target"). */
 const WAIT_TARGET = 15
 
-/**
- * The four figures. `/stats` carries visits and waits only: overdue visits and AI analysis time
- * have no figure in the contract, so those two cards say so.
- */
+/** The four figures. */
 export function ReportCards({ stats, weeks }: { stats: Stats; weeks: number }) {
   const { total, wait } = summary(stats)
+  const overdue = total ? ((stats.overdueVisits / total) * 100).toFixed(1) : '0.0'
+  const { averageAnalysisSeconds: seconds, analysisCompletedPercent: completed } = stats
   return (
     <div className="grid grid-cols-2 gap-3 min-[1440px]:grid-cols-4">
       <StatCard
@@ -30,8 +29,18 @@ export function ReportCards({ stats, weeks }: { stats: Stats; weeks: number }) {
             : `${wait > WAIT_TARGET ? 'Over' : 'Within'} ${WAIT_TARGET} min target`
         }
       />
-      <StatCard tone="critical" value="—" label="Overdue visits" chip="Not available" />
-      <StatCard tone="success" value="—" label="Avg. AI analysis" chip="Not available" />
+      <StatCard
+        tone="critical"
+        value={`${overdue}%`}
+        label="Overdue visits"
+        chip={`${stats.overdueVisits.toLocaleString('en-US')} of ${total.toLocaleString('en-US')}`}
+      />
+      <StatCard
+        tone="success"
+        value={analysisTime(seconds)}
+        label="Avg. AI analysis"
+        chip={completed === null ? 'No analyses yet' : `${completed}% completed`}
+      />
     </div>
   )
 }

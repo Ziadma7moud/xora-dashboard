@@ -23,6 +23,8 @@ export type RouteHandle = {
   breadcrumb?: string[] | ((params: Params, labels: Record<string, string>) => string[])
 }
 
+const SESSION_CHECK_MS = 60_000
+
 /** Sidebar + App Header + scrolling content area (Figma 4039:15691). Same shell for every role. */
 export function AppShell({ role }: { role: Role }) {
   const userId = useAuthStore((s) => s.session?.userId) ?? ''
@@ -46,6 +48,9 @@ export function AppShell({ role }: { role: Role }) {
     queryKey: queryKeys.me(userId),
     queryFn: getCurrentUser,
     enabled: !!userId,
+    // Keeps the session alive while somebody is at the screen, and notices when it has ended.
+    refetchInterval: SESSION_CHECK_MS,
+    refetchIntervalInBackground: true,
   })
   const { unread } = useNotifications()
 

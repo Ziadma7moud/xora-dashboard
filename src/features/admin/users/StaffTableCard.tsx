@@ -94,7 +94,7 @@ function Body({ view, emptyTitle, onClear, onRetry, onView }: Props) {
           email={u.email}
           role={roleLabel(u.role)}
           department={departmentName(u)}
-          status={u.status}
+          status={u.lock ? 'locked' : u.status}
           lastActive={lastActiveText(u.lastActiveAt)}
           onView={() => onView(u.id)}
         />

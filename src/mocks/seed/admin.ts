@@ -61,7 +61,13 @@ export const seedSettings: Settings = {
   fairnessQuota: 3,
   priorityThresholds: { critical: 70, urgent: 40 },
   ai: { autoStart: true, retries: 1, escalateToAdmins: true },
-  security: { adminTwoStep: false },
+  security: {
+    adminTwoStep: false,
+    sessionTimeoutMinutes: 30,
+    lockoutThreshold: 5,
+    lockoutMinutes: 15,
+    passwordExpiryDays: 90,
+  },
   notifications: { lockedAccountEmail: true, dailySummary: false, dailySummaryAt: '07:00' },
 }
 

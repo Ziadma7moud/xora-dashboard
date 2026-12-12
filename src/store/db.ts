@@ -19,7 +19,7 @@ import { seedNotifications } from '@/mocks/seed/notifications'
 import { seedPatients } from '@/mocks/seed/patients'
 import { seedAccounts, seedUsers } from '@/mocks/seed/staff'
 import { seedCases, seedDiagnoses } from '@/mocks/seed/visits'
-import type { Settings, User } from '@/types/models'
+import type { AccountLock, Settings, User } from '@/types/models'
 
 export type DbData = {
   users: User[]
@@ -40,6 +40,8 @@ export type DbData = {
   resetTokens: Record<string, string>
   /** Staff invite links that were sent: token -> user id. */
   inviteTokens: Record<string, string>
+  /** Wrong passwords since the last good login, by user id, and the lock they caused. */
+  loginFailures: Record<string, AccountLock>
 }
 
 type DbState = DbData & {
@@ -67,6 +69,7 @@ const initialData = (): DbData => ({
   settings: seedSettings,
   resetTokens: {},
   inviteTokens: {},
+  loginFailures: {},
 })
 
 /** Shared mock database, persisted to localStorage so every role sees the same data. */
@@ -78,7 +81,7 @@ export const useDb = create<DbState>()(
       reset: () => set(initialData()),
     }),
     // Bump `version` whenever the seed shape changes: older saved data is replaced by the new seed.
-    { name: 'xora-db', version: 14, migrate: () => initialData() as DbState },
+    { name: 'xora-db', version: 15, migrate: () => initialData() as DbState },
   ),
 )
 

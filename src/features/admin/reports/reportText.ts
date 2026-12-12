@@ -52,7 +52,13 @@ export function summary(stats: Stats) {
   return { total, wait: waited ? Math.round(minutes / waited) : null }
 }
 
-/** The rows of the exported file: visits per week, then the average waits. */
+/** "45 sec" / "2.3 min" / "—" */
+export function analysisTime(seconds: number | null): string {
+  if (seconds === null) return '—'
+  return seconds < 60 ? `${seconds} sec` : `${(seconds / 60).toFixed(1)} min`
+}
+
+/** The rows of the CSV file: visits per week, then the other figures. */
 export function reportRows(stats: Stats): string[][] {
   return [
     ...stats.visitsPerWeek.map((w) => [
@@ -62,6 +68,8 @@ export function reportRows(stats: Stats): string[][] {
       String(w.normal),
     ]),
     ['Average wait (min)', ...PRIORITIES.map((p) => String(stats.averageWaitMinutes[p.key] ?? ''))],
+    ['Overdue visits', String(stats.overdueVisits)],
+    ['Average AI analysis (sec)', String(stats.averageAnalysisSeconds ?? '')],
   ]
 }
 

@@ -7,6 +7,7 @@ const EMPTY: AdminDashboard = {
   alerts: [],
   staffByRole: { doctor: 0, receptionist: 0, radiographer: 0, admin: 0 },
   recentActivity: [],
+  lockedAccounts: 0,
 }
 
 /** The reads behind the Admin dashboard: `GET /dashboard/admin` and the invited-staff count. */

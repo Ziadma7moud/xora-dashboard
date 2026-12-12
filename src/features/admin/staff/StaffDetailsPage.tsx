@@ -7,14 +7,15 @@ import { useDemoKeys } from '@/demo/useDemoKeys'
 import { toast } from '@/store/toastStore'
 import { adminPaths, editUserPath } from '../shared/adminText'
 import { PageBanners } from '../shared/PageBanners'
+import { LockedBanner, UnlockDialog } from './AccountLock'
 import { DeactivateDialog } from './DeactivateDialog'
 import { AccountDetailsCard, RolePermissionsCard } from './StaffDetailCards'
 import { StaffHeaderCard } from './StaffHeaderCard'
-import { useSetStatus, useStaffMember } from './useStaffMember'
+import { useSetStatus, useStaffMember, useUnlock } from './useStaffMember'
 
 /**
  * Admin › Staff details (`/admin/users/:userId`). Figma: Default 4048:25019, Deactivate confirm
- * 4268:43316, Deactivated 4268:43391. Demo keys: L loading · E load error · O offline · F failure.
+ * 4268:43316, Deactivated 4268:43391, Unlock 4419:51680 / 4419:51740. Demo keys: L loading · E load error · O offline · F failure.
  */
 export function StaffDetailsPage() {
   const { userId = '' } = useParams()
@@ -23,6 +24,10 @@ export function StaffDetailsPage() {
   const [confirming, setConfirming] = useState(false)
   const query = useStaffMember(userId)
   const status = useSetStatus(userId)
+  const unlock = useUnlock(userId)
+  const [unlocking, setUnlocking] = useState(false)
+  /** The lock whose warning was closed: a new lock shows it again. */
+  const [dismissedLock, setDismissedLock] = useState<string | null>(null)
 
   const toggle = (view: 'loading' | 'error') => setForced((v) => (v === view ? null : view))
   useDemoKeys({
@@ -60,6 +65,22 @@ export function StaffDetailsPage() {
       },
     })
 
+  const confirmUnlock = () =>
+    unlock.mutate(undefined, {
+      onSuccess: (updated) => {
+        setUnlocking(false)
+        toast({
+          type: 'success',
+          title: 'Account unlocked',
+          message: `${updated.name} is now Active and can sign in.`,
+        })
+      },
+      onError: (error) => {
+        setUnlocking(false)
+        toast({ type: 'error', title: 'Could not unlock the account', message: error.message })
+      },
+    })
+
   return (
     <div className="flex flex-col gap-4">
       <PageBanners
@@ -74,6 +95,20 @@ export function StaffDetailsPage() {
             user={user}
             onDeactivate={() => setConfirming(true)}
             onEdit={() => navigate(editUserPath(user.id))}
+            onUnlock={() => setUnlocking(true)}
+          />
+          {user.lock && dismissedLock !== user.lock.lockedAt && (
+            <LockedBanner
+              lock={user.lock}
+              onDismiss={() => setDismissedLock(user.lock!.lockedAt)}
+            />
+          )}
+          <UnlockDialog
+            open={unlocking}
+            name={user.name}
+            busy={unlock.isPending}
+            onConfirm={confirmUnlock}
+            onClose={() => setUnlocking(false)}
           />
           <div className="grid grid-cols-[minmax(0,560fr)_minmax(0,508fr)] items-start gap-4">
             <AccountDetailsCard user={user} />

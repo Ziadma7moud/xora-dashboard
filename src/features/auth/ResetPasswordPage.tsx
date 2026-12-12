@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { useNavigate, useSearchParams } from 'react-router'
 import { z } from 'zod'
-import { resetPassword } from '@/api'
+import { ApiError, resetPassword } from '@/api'
 import { Alert, Button, TextInput } from '@/components/ui'
 import { useDemoStore } from '@/demo/demoStore'
 import { useDemoKeys } from '@/demo/useDemoKeys'
@@ -61,16 +61,21 @@ export function ResetPasswordPage() {
   // Green "valid" markers only while editing; the Saving / Save failed frames show plain fields.
   const showValid = !isSubmitted
 
+  // The back-end refuses the password that is already in use: retrying cannot help.
+  const unchanged = mutation.error instanceof ApiError && !!mutation.error.fields?.newPassword
+
   const alert = saveFailed ? (
     <Alert
       type="error"
-      title="Could not save"
-      actionLabel="Retry"
+      title={unchanged ? 'Password not changed' : 'Could not save'}
+      actionLabel={unchanged ? undefined : 'Retry'}
       prominent
       onAction={() => void submit()}
       onDismiss={() => setSaveFailed(false)}
     >
-      Check your connection and try again.
+      {unchanged
+        ? 'Choose a different password from your current one.'
+        : 'Check your connection and try again.'}
     </Alert>
   ) : null
 

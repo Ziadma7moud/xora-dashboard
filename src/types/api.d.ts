@@ -13,7 +13,14 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Staff login */
+        /**
+         * Staff login
+         * @description After `security.lockoutThreshold` wrong passwords in a row the account is locked for
+         *     `security.lockoutMinutes`, or until the admin unlocks it. A locked account gets the same
+         *     401 as a wrong password. When the password is right but older than
+         *     `security.passwordExpiryDays`, the 401 has `error.fields.password: expired`; the person
+         *     sets a new one with forgot-password.
+         */
         post: {
             parameters: {
                 query?: never;
@@ -597,6 +604,50 @@ export interface paths {
         };
         trace?: never;
     };
+    "/users/{id}/unlock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Unlock a locked account
+         * @description Unlocking an account that is not locked changes nothing.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: components["parameters"]["Id"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The account, no longer locked */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Success"] & {
+                            data?: components["schemas"]["User"];
+                        };
+                    };
+                };
+                404: components["responses"]["NotFound"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/roles": {
         parameters: {
             query?: never;
@@ -820,6 +871,8 @@ export interface paths {
             parameters: {
                 query?: {
                     weeks?: number;
+                    /** @description Only visits a staff member of this department worked on */
+                    departmentId?: string;
                 };
                 header?: never;
                 path?: never;
@@ -838,6 +891,47 @@ export interface paths {
                         };
                     };
                 };
+                400: components["responses"]["ValidationError"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/stats/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Reports & Statistics as a PDF */
+        get: {
+            parameters: {
+                query?: {
+                    weeks?: number;
+                    departmentId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description PDF */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/pdf": string;
+                    };
+                };
+                400: components["responses"]["ValidationError"];
             };
         };
         put?: never;
@@ -2670,6 +2764,11 @@ export interface paths {
                                     admin?: number;
                                 };
                                 recentActivity?: components["schemas"]["ActivityLog"][];
+                                /**
+                                 * @description Accounts locked right now
+                                 * @example 1
+                                 */
+                                lockedAccounts?: number;
                             };
                         };
                     };
@@ -3846,6 +3945,17 @@ export interface components {
             shift?: string;
             /** Format: date-time */
             readonly passwordChangedAt?: string;
+            /** @description Sent only while the account is locked after too many wrong passwords */
+            readonly lock?: {
+                /** Format: date-time */
+                lockedAt?: string;
+                /** Format: date-time */
+                until?: string;
+                /** @example 5 */
+                failedAttempts?: number;
+                /** Format: date-time */
+                firstFailedAt?: string;
+            };
         };
         UserInput: {
             name: string;
@@ -3931,6 +4041,21 @@ export interface components {
                 /** @example 34 */
                 normal?: number;
             };
+            /**
+             * @description Visits of the period whose wait ran past dueAt before a doctor took them
+             * @example 40
+             */
+            overdueVisits?: number;
+            /**
+             * @description Average time of the completed AI analyses of the period; null when there is none
+             * @example 138
+             */
+            averageAnalysisSeconds?: number | null;
+            /**
+             * @description Completed analyses out of the completed and failed ones; null when there is none
+             * @example 98
+             */
+            analysisCompletedPercent?: number | null;
         };
         Settings: {
             readonly waitMinutes?: {
@@ -3965,6 +4090,26 @@ export interface components {
         SecuritySettings: {
             /** @example true */
             adminTwoStep?: boolean;
+            /**
+             * @description A staff session ends after this long without use
+             * @example 30
+             */
+            sessionTimeoutMinutes?: number;
+            /**
+             * @description Wrong passwords in a row that lock an account
+             * @example 5
+             */
+            lockoutThreshold?: number;
+            /**
+             * @description How long a lock lasts
+             * @example 15
+             */
+            lockoutMinutes?: number;
+            /**
+             * @description 0 means passwords never expire
+             * @example 90
+             */
+            passwordExpiryDays?: number;
         };
         NotificationSettings: {
             /** @example true */

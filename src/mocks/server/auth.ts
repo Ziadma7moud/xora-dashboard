@@ -15,6 +15,7 @@ import {
   tokenFor,
 } from './router'
 import { logActivity } from './activity'
+import { clearFailures, countFailedLogin, lockOf, releaseExpiredLocks } from './lockout'
 import { toNotification } from './views'
 
 const PHONE = /^01[0-9]{9}$/
@@ -48,21 +49,21 @@ export const authRoutes = [
   route('POST', '/auth/login', 'public', ({ body }) => {
     const input = body as { email: string; password: string }
     requireFields(input, ['email', 'password'])
+    releaseExpiredLocks()
     const { accounts, users } = db()
     const account = accounts.find((a) => a.email.toLowerCase() === input.email.trim().toLowerCase())
-    if (!account || account.password !== input.password) {
-      logActivity(
-        users.find((u) => u.id === account?.userId) ?? null,
-        'auth',
-        'Failed sign-in',
-        'failed',
-      )
+    const owner = users.find((u) => u.id === account?.userId)
+    const locked = !!owner && !!lockOf(owner.id)
+    if (!account || account.password !== input.password || locked) {
+      logActivity(owner ?? null, 'auth', 'Failed sign-in', 'failed')
+      if (owner?.status === 'active' && !locked) countFailedLogin(owner)
       throw new HttpError('UNAUTHORIZED', 'Invalid email or password')
     }
     const user = users.find((u) => u.id === account.userId)
     if (!user || user.status !== 'active') {
       throw new HttpError('FORBIDDEN', 'This account is not active')
     }
+    clearFailures(user.id)
     const next = { ...user, lastActiveAt: new Date().toISOString() }
     saveUser(next)
     logActivity(user, 'auth', 'Signed in')
@@ -118,6 +119,11 @@ export const authRoutes = [
     const email = db().resetTokens[resetToken]
     if (!email) {
       throw invalid('This reset link is invalid or has expired.', { resetToken: 'invalid' })
+    }
+    if (db().accounts.some((a) => a.email === email && a.password === newPassword)) {
+      throw invalid('Choose a different password from your current one', {
+        newPassword: 'is unchanged',
+      })
     }
     setPassword((e) => e === email, newPassword)
     db().update(({ resetTokens }) => {

@@ -19,7 +19,7 @@ export async function exportStaffCsv(params: StaffListParams) {
       u.phone ?? '',
       roleLabel(u.role),
       u.department?.name ?? '',
-      STATUS_LABEL[u.status],
+      u.lock ? 'Locked' : STATUS_LABEL[u.status],
       u.shift ?? '',
       lastActiveText(u.lastActiveAt),
     ]),

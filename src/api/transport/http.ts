@@ -1,9 +1,9 @@
 import { ApiError } from '../errors'
-import type { Envelope, Transport, TransportRequest } from './types'
+import type { Envelope, Query, Transport } from './types'
 
 const TIMEOUT_MS = 15_000
 
-function urlOf(base: string, { path, query }: TransportRequest): string {
+function urlOf(base: string, { path, query }: { path: string; query?: Query }): string {
   const params = new URLSearchParams()
   for (const [key, value] of Object.entries(query ?? {})) {
     if (value !== undefined && value !== '') params.set(key, String(value))
@@ -17,9 +17,9 @@ const isEnvelope = (value: unknown): value is Envelope =>
   typeof value === 'object' && value !== null && 'success' in value
 
 /** A file (PDF) from the API: the answer is the file itself, not the JSON envelope. */
-export async function download(baseUrl: string, path: string, token: string | null) {
+export async function download(baseUrl: string, path: string, token: string | null, query?: Query) {
   try {
-    return await fetch(`${baseUrl.replace(/\/$/, '')}${path}`, {
+    return await fetch(urlOf(baseUrl, { path, query }), {
       headers: token ? { Authorization: `Bearer ${token}` } : {},
       signal: AbortSignal.timeout(TIMEOUT_MS),
     })
@@ -35,6 +35,7 @@ export function httpTransport(baseUrl: string): Transport {
     const multipart = body instanceof FormData
     const headers: Record<string, string> = { Accept: 'application/json' }
     if (token) headers.Authorization = `Bearer ${token}`
+    if (request.idle) headers['X-Xora-Idle'] = '1'
     if (body !== undefined && !multipart) headers['Content-Type'] = 'application/json'
 
     let response: Response

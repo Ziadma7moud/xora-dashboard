@@ -1,4 +1,5 @@
 import { createBrowserRouter, type RouteObject } from 'react-router'
+import { AcceptInvitePage } from '@/features/auth/AcceptInvitePage'
 import { ForgotPasswordPage } from '@/features/auth/ForgotPasswordPage'
 import { LoginPage } from '@/features/auth/LoginPage'
 import { ResetPasswordPage } from '@/features/auth/ResetPasswordPage'
@@ -19,6 +20,8 @@ const devRoutes: RouteObject[] = import.meta.env.DEV
 
 export const router = createBrowserRouter([
   ...devRoutes,
+  // Open also when somebody is signed in: the invite is for another person.
+  { path: '/accept-invite', element: <AcceptInvitePage /> },
   {
     element: <GuestOnly />,
     children: [

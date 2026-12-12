@@ -62,7 +62,8 @@ export const queryKeys = {
     departments: () => ['admin', 'departments'] as const,
     departmentOverview: () => ['admin', 'departments', 'overview'] as const,
     activity: (params: ActivityParams) => ['admin', 'activity', params] as const,
-    stats: (weeks: number) => ['admin', 'stats', weeks] as const,
+    stats: (weeks: number, departmentId?: string) =>
+      ['admin', 'stats', weeks, departmentId ?? 'all'] as const,
     settings: () => ['admin', 'settings'] as const,
   },
 }

@@ -19,6 +19,14 @@ export type PasswordResetRequest = { email: string }
 export const requestPasswordReset = ({ email }: PasswordResetRequest) =>
   request('POST', '/auth/forgot-password', { body: { email: email.trim() } })
 
+export type AcceptInviteInput = { token: string; password: string }
+
+/** POST /auth/accept-invite — the page sends the person to login, so the session is not kept. */
+export const acceptInvite = ({ token, password }: AcceptInviteInput) =>
+  request<LoginResponse>('POST', '/auth/accept-invite', {
+    body: { inviteToken: token, password },
+  })
+
 export type ResetPasswordInput = { token: string | null; password: string }
 
 /** POST /auth/reset-password */

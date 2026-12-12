@@ -165,13 +165,13 @@ The contract wins where it disagrees with Figma. **Designer / back-end to confir
 
 | # | Where | Issue | What the app does now |
 |---|-------|-------|-----------------------|
-| A1 | User list, Staff Details (`4419:51680`, `4419:51740`) | A "Locked" status and "Unlock account". The contract has no locked status and no unlock endpoint. | No Locked badge or unlock. |
+| A1 | User list, Staff Details (`4419:51680`, `4419:51740`) | A "Locked" status and "Unlock account". | Built: `User.lock` shows a Locked badge, the banner and the unlock dialog; `POST /users/{id}/unlock`. The status filter has no "Locked" (`UserStatus` has none). |
 | A2 | User list, Activity, Departments, Reports | Exports. The contract has no export endpoint. | The browser builds a CSV file. |
-| A3 | Reports & Statistics (`4052:28776`) | A "PDF" format. | CSV only. |
-| A4 | Reports & Statistics | A department filter and a free date range. `GET /stats` takes `weeks` only. | The range lists the last 4, 8 or 12 weeks. "All departments" is disabled. |
-| A5 | Reports & Statistics | "Overdue visits", "Avg. AI analysis" and "+8% vs Sep" have no figure in the contract. | The two cards show "—" and "Not available". "Patients seen" shows "Last N weeks". |
+| A3 | Reports & Statistics (`4052:28776`) | A "PDF" format. | Built: the back-end makes it (`GET /stats/pdf`, Arabic and English). CSV stays as the second choice. |
+| A4 | Reports & Statistics | A department filter and a free date range. `GET /stats` takes `weeks` and `departmentId`. | The department filter works: it counts visits a staff member of that department worked on, because a visit has no department. **To confirm.** The range lists the last 4, 8 or 12 weeks. |
+| A5 | Reports & Statistics | "Overdue visits", "Avg. AI analysis" and "+8% vs Sep". | Both cards show real figures. A Critical visit has a 0 min wait, so it is overdue unless taken at once: **to confirm.** No comparison with the month before; "Patients seen" shows "Last N weeks". |
 | A6 | Reports & Statistics | A priority with no waits (the back-end leaves it out). Not drawn. | "—" (chip: "No waits recorded" when there is none at all). |
-| A7 | Settings (`4053:29304`, `4053:29765`) | Session timeout, lock after N attempts, password expiry and minimum length have no contract fields. The validation error state is therefore unreachable. | The fields are disabled: "Not available" ("8 characters" for the length). |
+| A7 | Settings (`4053:29304`, `4053:29765`) | Session timeout, lock after N attempts, password expiry and minimum length. **No "Lock duration" field is drawn.** The helper says "Plus mixed case, number and symbol", but the back-end only checks 8 characters. | The first three are real and editable, with the validation state; "Lock duration" was added to the card. Minimum length is fixed at 8. **Helper wording or back-end rule to confirm.** |
 | A8 | Settings | "2-step verification for admins" is drawn on. The back-end keeps it off. | Shown off and read-only. The text "Required at every sign-in." stays: **wording to confirm**. |
 | A9 | Settings | A loading and a load-error frame are not drawn. | The shared skeleton and error state. |
 | A10 | Add staff (`4048:25226`) | A Staff ID before saving, and an optional invite checkbox. The contract assigns the ID and always sends the invite. | "Assigned on save"; the checkbox is ticked and disabled. |
@@ -182,10 +182,12 @@ The contract wins where it disagrees with Figma. **Designer / back-end to confir
 | A15 | Departments (`4050:28292`) | "Uptime (30 d)", "Open alerts" and the card notes ("All records complete except 2", "Maintenance Friday 02:00") have no data. | Each card shows staff on shift and the two or three figures the back-end sends; the note shows overdue work only. |
 | A16 | System Activity (`4052:27872`) | The API has no text search and no user role. | Search filters the day's entries in the browser; the role is looked up in the staff list. Module `auth` is labelled "Security". |
 | A17 | System Activity | Long actions from the back-end ("Changed the role of … from receptionist to doctor") do not fit one line. | Cut off with "…"; the full text shows on hover. |
-| A18 | Dashboard (`4045:23181`) | "System uptime" and locked accounts have no figure. Alert copy differs. | Uptime shows "—"; locked accounts counts unread `account_locked` alerts; alert text comes from the notification. |
-| A19 | Notifications (`4053:30414`) | Figma's "Account locked" details (account, role, attempts, "Review account"), and "Urgent" / "Normal" tags on system notifications, have no contract fields. | The shared Notifications page with each notification's own type and text. |
+| A18 | Dashboard (`4045:23181`) | "System uptime" has no figure. Alert copy differs. | Uptime shows "—"; locked accounts is `lockedAccounts` from the back-end; alert text comes from the notification. |
+| A19 | Notifications (`4053:30414`) | Figma's "Account locked" details (account, role, attempts, "Review account"), and "Urgent" / "Normal" tags on system notifications, have no contract fields. | The shared Notifications page. A locked-account notification opens the staff member, where the details and "Unlock account" are. |
 | A20 | My Profile (`4053:31413`) | Staff ID "EMP-0021", shift "Office · 09:00–17:00". | Contract format "STF-0021"; the seeded shift. |
-| A21 | Accept invite | The contract has `POST /auth/accept-invite` and the back-end emails a `/accept-invite?token=` link. **No page is drawn**, so a new staff member cannot set a password in the app. | No page. The link redirects to login. |
+| A21 | Accept invite | The back-end emails a `/accept-invite?token=` link. **No page is drawn.** | Built in the style of Login: "Create your password", asking for 8 characters as the back-end does. **Designer to confirm.** |
+| A22 | Login | No frame for a locked account or an expired password. | A locked account reads like a wrong password (on purpose). An expired one shows "Your password has expired" and points to "Forget password?". **Designer to confirm.** |
+| A23 | Settings | "Daily summary report … Sent at 07:00 every day." No such email is sent. | The switch is saved only. **Back-end to build or remove.** |
 
 ## Open questions
 

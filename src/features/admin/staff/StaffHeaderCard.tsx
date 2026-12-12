@@ -6,10 +6,11 @@ type Props = {
   user: User
   onDeactivate: () => void
   onEdit: () => void
+  onUnlock: () => void
 }
 
 /** Name, contact line, status and actions of Staff Details (Figma "Staff header", 4048:25138). */
-export function StaffHeaderCard({ user, onDeactivate, onEdit }: Props) {
+export function StaffHeaderCard({ user, onDeactivate, onEdit, onUnlock }: Props) {
   return (
     <section className="flex items-center justify-between gap-6 rounded-xl border border-gray-100 bg-gray-25 px-6 py-4">
       <div className="flex min-w-0 items-center gap-4">
@@ -20,7 +21,7 @@ export function StaffHeaderCard({ user, onDeactivate, onEdit }: Props) {
             <p className="truncate text-14-regular text-gray-500">
               {user.email} · {roleLabel(user.role)} · {departmentName(user)}
             </p>
-            <AccountStatusBadge status={user.status} />
+            <AccountStatusBadge status={user.lock ? 'locked' : user.status} />
           </div>
         </div>
       </div>
@@ -31,6 +32,7 @@ export function StaffHeaderCard({ user, onDeactivate, onEdit }: Props) {
         <Button variant="neutral" onClick={onEdit}>
           Edit staff
         </Button>
+        {user.lock && <Button onClick={onUnlock}>Unlock account</Button>}
       </div>
     </section>
   )
