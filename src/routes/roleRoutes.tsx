@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Navigate, type RouteObject } from 'react-router'
 import { navigation } from '@/config/navigation'
 import { roles } from '@/config/roles'
+import { AdminDashboardPage } from '@/features/admin/dashboard/AdminDashboardPage'
 import { DoctorDashboardPage } from '@/features/doctor/dashboard/DoctorDashboardPage'
 import { AiAnalysisPage } from '@/features/radiology/analysis/AiAnalysisPage'
 import { RadiologyDashboardPage } from '@/features/radiology/dashboard/RadiologyDashboardPage'
@@ -34,6 +35,7 @@ const dashboards: Partial<Record<Role, ReactNode>> = {
   receptionist: <ReceptionDashboardPage />,
   radiographer: <RadiologyDashboardPage />,
   doctor: <DoctorDashboardPage />,
+  admin: <AdminDashboardPage />,
 }
 
 /** Built pages per role. They replace the nav placeholder with the same path. */
