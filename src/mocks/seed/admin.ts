@@ -62,7 +62,7 @@ export const seedSettings: Settings = {
   priorityThresholds: { critical: 70, urgent: 40 },
   ai: { autoStart: true, retries: 1, escalateToAdmins: true },
   security: { adminTwoStep: false },
-  notifications: { lockedAccountEmail: true, dailySummary: true, dailySummaryAt: '07:00' },
+  notifications: { lockedAccountEmail: true, dailySummary: false, dailySummaryAt: '07:00' },
 }
 
 type Entry = [
