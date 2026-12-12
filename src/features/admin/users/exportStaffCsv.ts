@@ -9,8 +9,8 @@ const STATUS_LABEL = { active: 'Active', inactive: 'Inactive', invited: 'Pending
 
 /** "Export CSV": every staff member that matches the filters, not only the visible page. */
 export async function exportStaffCsv(params: StaffListParams) {
-  const { page: _page, limit: _limit, ...filters } = params
-  const staff = await requestAll<User>('/users', { ...filters })
+  const { search, role, departmentId, status, sort } = params
+  const staff = await requestAll<User>('/users', { search, role, departmentId, status, sort })
   const csv = toCsv(
     ['Name', 'Email', 'Phone', 'Role', 'Department', 'Status', 'Shift', 'Last active'],
     staff.map((u) => [
