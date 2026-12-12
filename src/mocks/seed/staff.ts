@@ -69,7 +69,12 @@ const member = (name: string, role: Role, dept: Department, options: Options = {
   }
 }
 
-const yesterday = () => minutesAgo(60 * 28)
+/** Yesterday afternoon, so it reads "Yesterday" whatever the time of day is now. */
+const yesterday = () => {
+  const d = new Date(todayAt(15, 20))
+  d.setDate(d.getDate() - 1)
+  return d.toISOString()
+}
 
 /**
  * 48 staff: 24 doctors, 12 receptionists, 8 radiology technicians and 4 admins, as on the Admin

@@ -3,6 +3,7 @@ import { Navigate, type RouteObject } from 'react-router'
 import { navigation } from '@/config/navigation'
 import { roles } from '@/config/roles'
 import { AdminDashboardPage } from '@/features/admin/dashboard/AdminDashboardPage'
+import { UserManagementPage } from '@/features/admin/users/UserManagementPage'
 import { DoctorDashboardPage } from '@/features/doctor/dashboard/DoctorDashboardPage'
 import { AiAnalysisPage } from '@/features/radiology/analysis/AiAnalysisPage'
 import { RadiologyDashboardPage } from '@/features/radiology/dashboard/RadiologyDashboardPage'
@@ -64,6 +65,7 @@ const rolePages: Partial<Record<Role, RouteObject[]>> = {
     },
   ],
   doctor: doctorPages,
+  admin: [{ path: 'users', element: <UserManagementPage /> }],
   radiographer: [
     { path: 'requests', element: <ImagingRequestsPage /> },
     { path: 'history', element: <ImagingHistoryPage /> },

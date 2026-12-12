@@ -15,6 +15,8 @@ type SelectProps = {
   onBlur?: () => void
   name?: string
   label?: string
+  /** Accessible name for a select without a visible label (table toolbars). */
+  'aria-label'?: string
   placeholder?: string
   helper?: string
   error?: string
@@ -31,6 +33,7 @@ export function Select({
   onBlur,
   name,
   label,
+  'aria-label': ariaLabel,
   placeholder = 'Select',
   helper,
   error,
@@ -81,6 +84,7 @@ export function Select({
         name={name}
         type="button"
         disabled={disabled}
+        aria-label={ariaLabel}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-invalid={!!error || undefined}
