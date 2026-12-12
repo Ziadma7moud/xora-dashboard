@@ -59,7 +59,7 @@ function DiagnosisForm() {
   const { errors } = form.formState
   const final = !!saved && !saved.isDraft
 
-  const keep = useKeptForm(visit.id, 'diagnosis', form)
+  const keep = useKeptForm(visit.id, 'diagnosis', form, toDiagnosisValues(saved))
   const save = useCaseSave(visit, (input: DiagnosisInput) => saveDiagnosis(visit.id, input))
   const run = (values: DiagnosisValues, isDraft: boolean) => {
     setAlertClosed(false)

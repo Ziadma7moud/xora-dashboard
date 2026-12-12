@@ -44,9 +44,8 @@ export function notificationAction(link: string | undefined, role: Role): Action
   if (role === 'radiographer' && resource === 'imaging-requests') {
     return { label: 'Open request', to: `/radiology/requests/${id}` }
   }
-  // The doctor case page is not built yet.
   if (role === 'doctor' && resource === 'cases') {
-    return { label: 'Open case', to: '/doctor/cases' }
+    return { label: 'Open case', to: `/doctor/cases/${id}` }
   }
   if (role === 'admin' && resource === 'users') {
     return { label: 'Review account', to: '/admin/users' }

@@ -10,6 +10,7 @@ import { useNow } from '@/hooks/useNow'
 import { useOnlineStatus } from '@/hooks/useOnlineStatus'
 import { formatTime } from '@/lib/dates'
 import { dashboardOverdue } from '../shared/overdue'
+import { CompletedAlert } from '../shared/CompletedAlert'
 import { doctorPaths } from '../shared/caseText'
 import { DoctorStatCards } from './DoctorStatCards'
 import { PendingReviewsCard } from './PendingReviewsCard'
@@ -94,6 +95,7 @@ export function DoctorDashboardPage() {
         }
       />
 
+      <CompletedAlert page="dashboard" />
       {banner === 'offline' && !dismissed.has('offline') && (
         <Alert
           type="warning"

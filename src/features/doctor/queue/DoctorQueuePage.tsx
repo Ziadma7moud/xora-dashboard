@@ -5,6 +5,7 @@ import { useCurrentUser } from '@/features/shared/profile/useCurrentUser'
 import { PriorityQueuePage } from '@/features/shared/queue/PriorityQueuePage'
 import type { QueueVariant } from '@/features/shared/queue/queueVariant'
 import { doctorPaths } from '../shared/caseText'
+import { CompletedAlert } from '../shared/CompletedAlert'
 import { doctorTimer } from '../shared/caseTimer'
 import { queueOverdue } from '../shared/overdue'
 import { useTakeCase } from '../shared/useTakeCase'
@@ -24,7 +25,7 @@ const variant: QueueVariant = {
 
 /** Doctor › Priority Queue (`/doctor/queue`), Figma 4039:16750. */
 export function DoctorQueuePage() {
-  return <PriorityQueuePage variant={variant} />
+  return <PriorityQueuePage variant={variant} notice={<CompletedAlert page="queue" />} />
 }
 
 function Actions({ visit }: { visit: QueueEntry }) {

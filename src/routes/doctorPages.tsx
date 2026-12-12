@@ -1,5 +1,6 @@
 import type { RouteObject } from 'react-router'
 import { CaseLayout } from '@/features/doctor/case/CaseLayout'
+import { CompleteCasePage } from '@/features/doctor/case/CompleteCasePage'
 import { DiagnosisPage } from '@/features/doctor/case/DiagnosisPage'
 import { HistoryPage } from '@/features/doctor/case/HistoryPage'
 import { OverviewPage } from '@/features/doctor/case/OverviewPage'
@@ -44,6 +45,7 @@ export const doctorPages: RouteObject[] = [
       { path: 'diagnosis', element: <DiagnosisPage />, handle: caseCrumb('Diagnosis') },
       { path: 'report', element: <ReportPage />, handle: caseCrumb('Medical report') },
       { path: 'prescription', element: <PrescriptionPage />, handle: caseCrumb('Prescription') },
+      { path: 'complete', element: <CompleteCasePage />, handle: caseCrumb('Complete case') },
       { path: 'request-xray', element: <RequestXrayPage />, handle: caseCrumb('Request X-ray') },
     ],
   },

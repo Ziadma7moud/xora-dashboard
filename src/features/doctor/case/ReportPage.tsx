@@ -34,7 +34,7 @@ function ReportForm() {
     resolver: zodResolver(reportSchema(hasXray)),
     defaultValues: initial,
   })
-  const keep = useKeptForm(visit.id, 'report', form)
+  const keep = useKeptForm(visit.id, 'report', form, toReportValues(saved))
   const save = useCaseSave(visit, (input: ReportInput) => saveReport(visit.id, input))
   const final = !!saved && !saved.isDraft
   const savingDraft = save.isPending && save.variables.isDraft

@@ -14,32 +14,35 @@ useAuthStore.subscribe((state) => {
 const keyOf = (visitId: string, form: string) =>
   `${useAuthStore.getState().session?.userId}/${visitId}/${form}`
 
+/** Entries of this case that were typed but not saved ("report", "prescription"). */
+export const hasUnsaved = (visitId: string, form: string) => kept.has(keyOf(visitId, form))
+
 /** Start values of a case form: what was typed before, or else what the server has. */
 export const keptValues = <T extends FieldValues>(visitId: string, form: string, saved: T): T =>
   (kept.get(keyOf(visitId, form)) as T | undefined) ?? saved
 
 /**
  * Keeps the entries of a case form while the doctor moves between tabs. `unsaved` = something
- * changed since `markSaved`.
+ * differs from `saved`, the values the server has.
  */
 export function useKeptForm<T extends FieldValues>(
   visitId: string,
   name: string,
   form: UseFormReturn<T>,
+  saved: T,
 ) {
   const key = keyOf(visitId, name)
   const [unsaved, setUnsaved] = useState(() => kept.has(key))
   const { subscribe } = form
+  const changed = useEffectEvent((values: T) => {
+    const same = JSON.stringify(values) === JSON.stringify(saved)
+    if (same) kept.delete(key)
+    else kept.set(key, structuredClone(values))
+    setUnsaved(!same)
+  })
 
   useEffect(
-    () =>
-      subscribe({
-        formState: { values: true },
-        callback: ({ values }) => {
-          kept.set(key, structuredClone(values))
-          setUnsaved(true)
-        },
-      }),
+    () => subscribe({ formState: { values: true }, callback: ({ values }) => changed(values) }),
     [subscribe, key],
   )
 

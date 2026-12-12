@@ -49,7 +49,7 @@ function PrescriptionForm() {
     resolver: zodResolver(prescriptionSchema) as never,
     defaultValues: initial,
   })
-  const keep = useKeptForm(visit.id, 'prescription', form)
+  const keep = useKeptForm(visit.id, 'prescription', form, toPrescriptionValues(saved))
   const list = useFieldArray({ control: form.control, name: 'medications' })
   const rows = useWatch({ control: form.control, name: 'medications' })
   const save = useCaseSave(visit, (input: PrescriptionInput) => savePrescription(visit.id, input))

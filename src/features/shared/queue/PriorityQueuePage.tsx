@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Alert, Button, FilterChip, PageTitle } from '@/components/ui'
 import { FAIRNESS_QUOTA } from '@/config/queue'
 import { useDemoStore } from '@/demo/demoStore'
@@ -27,7 +27,14 @@ type Banner = 'offline' | 'failed' | 'fairness' | 'overdue'
  * Demo keys: L loading · E update failed · F fail the next refresh · 0 empty · O offline ·
  * A show the overdue alert again · R fairness rule.
  */
-export function PriorityQueuePage({ variant }: { variant: QueueVariant }) {
+export function PriorityQueuePage({
+  variant,
+  notice,
+}: {
+  variant: QueueVariant
+  /** Message of the role above the banners ("Case completed"). */
+  notice?: ReactNode
+}) {
   const [forced, setForced] = useState<ForcedQueueView>(null)
   const [dismissed, setDismissed] = useState<Set<Banner>>(new Set())
   const queue = usePriorityQueue(forced, variant)
@@ -93,6 +100,7 @@ export function PriorityQueuePage({ variant }: { variant: QueueVariant }) {
         className="mb-2"
       />
 
+      {notice}
       {banner && (
         <QueueBanner banner={banner} queue={queue} onRetry={refresh} onDismiss={dismiss(banner)} />
       )}
