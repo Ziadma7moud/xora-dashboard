@@ -181,6 +181,29 @@ export type CaseBundle = {
 
 export type AppNotification = Full<Schema['Notification'], 'link'>
 
+export type UserInput = Schema['UserInput']
+export type UserUpdate = Schema['UserUpdate']
+export type RoleInfo = Full<Schema['RoleInfo']>
+export type DepartmentOverview = Full<Schema['DepartmentOverview'], 'note'> & {
+  load: 'normal' | 'high'
+}
+export type ActivityLog = Full<Omit<Schema['ActivityLog'], 'user'>> & {
+  /** `null` for the system's own steps (the AI service, for example). */
+  user: { id: string; name: string } | null
+}
+export type Stats = Full<Schema['Stats']>
+export type Settings = Full<Schema['Settings']>
+export type SettingsUpdate = {
+  ai?: Schema['AiSettings']
+  security?: Schema['SecuritySettings']
+  notifications?: Schema['NotificationSettings']
+}
+export type AdminDashboard = {
+  alerts: AppNotification[]
+  staffByRole: Record<Role, number>
+  recentActivity: ActivityLog[]
+}
+
 export type ReceptionDashboard = {
   recentRegistrations: PatientSummary[]
   queueCounts: QueueCounts

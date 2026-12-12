@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import type {
   AccountRow,
+  ActivityLogRow,
   AnalysisRow,
   DiagnosisRow,
   ImagingRow,
@@ -9,14 +10,16 @@ import type {
   PatientRow,
   PrescriptionRow,
   ReportRow,
+  RoleRow,
   VisitRow,
   XrayImageRow,
 } from '@/mocks/rows'
+import { seedActivityLogs, seedRoles, seedSettings } from '@/mocks/seed/admin'
 import { seedNotifications } from '@/mocks/seed/notifications'
 import { seedPatients } from '@/mocks/seed/patients'
 import { seedAccounts, seedUsers } from '@/mocks/seed/staff'
 import { seedCases, seedDiagnoses } from '@/mocks/seed/visits'
-import type { User } from '@/types/models'
+import type { Settings, User } from '@/types/models'
 
 export type DbData = {
   users: User[]
@@ -30,8 +33,13 @@ export type DbData = {
   reports: ReportRow[]
   prescriptions: PrescriptionRow[]
   notifications: NotificationRow[]
+  activityLogs: ActivityLogRow[]
+  roles: RoleRow[]
+  settings: Settings
   /** Password-reset links that were sent: token -> account email. */
   resetTokens: Record<string, string>
+  /** Staff invite links that were sent: token -> user id. */
+  inviteTokens: Record<string, string>
 }
 
 type DbState = DbData & {
@@ -54,7 +62,11 @@ const initialData = (): DbData => ({
   reports: [],
   prescriptions: [],
   notifications: seedNotifications,
+  activityLogs: seedActivityLogs,
+  roles: seedRoles,
+  settings: seedSettings,
   resetTokens: {},
+  inviteTokens: {},
 })
 
 /** Shared mock database, persisted to localStorage so every role sees the same data. */
@@ -66,7 +78,7 @@ export const useDb = create<DbState>()(
       reset: () => set(initialData()),
     }),
     // Bump `version` whenever the seed shape changes: older saved data is replaced by the new seed.
-    { name: 'xora-db', version: 13, migrate: () => initialData() as DbState },
+    { name: 'xora-db', version: 14, migrate: () => initialData() as DbState },
   ),
 )
 

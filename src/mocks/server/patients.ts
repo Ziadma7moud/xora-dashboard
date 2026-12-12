@@ -4,6 +4,7 @@ import { newId } from '../ids'
 import type { PatientRow } from '../rows'
 import { created, HttpError, invalid, ok, paginate, requireFields, route } from './router'
 import { findPatient, toPatient, toPatientSummary, toVisitSummary } from './views'
+import { logActivity } from './activity'
 
 const NATIONAL_ID = /^[0-9]{14}$/
 const PHONE = /^01[0-9]{9}$/
@@ -58,7 +59,7 @@ export const patientRoutes = [
     return paginate(rows.map(toPatientSummary), query)
   }),
 
-  route('POST', '/patients', ['receptionist'], ({ body }) => {
+  route('POST', '/patients', ['receptionist'], ({ body, user }) => {
     const input = body as PatientInput
     requireFields(input, [
       'nationalId',
@@ -87,6 +88,7 @@ export const patientRoutes = [
       createdAt: new Date().toISOString(),
     }
     useDb.getState().update((d) => ({ patients: [...d.patients, patient] }))
+    logActivity(user, 'patients', `Registered patient ${patient.patientCode}`)
     return created(toPatient(patient))
   }),
 
@@ -94,7 +96,7 @@ export const patientRoutes = [
     ok(viewFor(user!.role, findPatient(params.id!))),
   ),
 
-  route('PATCH', '/patients/{id}', ['receptionist'], ({ params, body }) => {
+  route('PATCH', '/patients/{id}', ['receptionist'], ({ params, body, user }) => {
     const input = body as PatientUpdate
     checkPhones(input)
     const current = findPatient(params.id!)
@@ -113,11 +115,12 @@ export const patientRoutes = [
     useDb
       .getState()
       .update((d) => ({ patients: d.patients.map((p) => (p.id === next.id ? next : p)) }))
+    logActivity(user, 'patients', `Edited patient ${next.patientCode}`)
     return ok(toPatient(next))
   }),
 
   // The doctor's part of the record. An empty value clears the field.
-  route('PATCH', '/patients/{id}/medical-history', ['doctor'], ({ params, body }) => {
+  route('PATCH', '/patients/{id}/medical-history', ['doctor'], ({ params, body, user }) => {
     const input = body as MedicalHistoryInput
     const current = findPatient(params.id!)
     const sent = MEDICAL_HISTORY.filter((key) => input[key] !== undefined)
@@ -132,6 +135,7 @@ export const patientRoutes = [
     useDb
       .getState()
       .update((d) => ({ patients: d.patients.map((p) => (p.id === next.id ? next : p)) }))
+    logActivity(user, 'patients', `Edited the medical history of patient ${next.patientCode}`)
     return ok(toPatient(next, { clinical: true }))
   }),
 

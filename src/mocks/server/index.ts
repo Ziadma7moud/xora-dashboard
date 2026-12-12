@@ -1,11 +1,11 @@
 /**
  * The mock back-end: the contract (`docs/api/openapi.yaml`) answered in the browser from the
  * Zustand database, with the same paths, status codes and envelopes as the real API.
- * Not mocked yet (their screens are not built): admin settings, roles, departments, activity,
- * stats, accept-invite and the patient app.
+ * Not mocked: the patient app.
  */
 import { ApiError } from '@/api/errors'
 import type { Envelope, Transport, TransportRequest } from '@/api/transport/types'
+import { adminRoutes } from './admin'
 import { authRoutes } from './auth'
 import { clinicalRoutes } from './clinical'
 import { dashboardRoutes } from './dashboards'
@@ -19,6 +19,7 @@ import { visitRoutes } from './visits'
 
 const allRoutes = (): Route[] => [
   ...authRoutes,
+  ...adminRoutes,
   ...patientRoutes,
   ...visitRoutes,
   ...imagingRoutes,

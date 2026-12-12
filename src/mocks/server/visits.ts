@@ -8,6 +8,7 @@ import { notify, saveVisit } from './effects'
 import { queueResponse } from './queueRules'
 import { conflict, created, ok, paginate, requireFields, route } from './router'
 import { findPatient, findVisit, isOpenVisit, toVisit, toVisitSummary } from './views'
+import { logActivity } from './activity'
 
 export const visitRoutes = [
   route('GET', '/visits', ['receptionist', 'doctor'], ({ query, user }) => {
@@ -54,6 +55,7 @@ export const visitRoutes = [
       timeline: [timelineEvent('visit_created', now, user!.name)],
     }
     useDb.getState().update((d) => ({ visits: [...d.visits, visit] }))
+    logActivity(user, 'visits', `Opened visit ${visit.visitCode}`)
     return created(toVisit(visit))
   }),
 
@@ -66,6 +68,7 @@ export const visitRoutes = [
     const visit = findVisit(params.id!)
     if (!isOpenVisit(visit)) throw conflict('The visit is already closed')
     const cancelReason = (body as { reason: string }).reason
+    logActivity(user, 'visits', `Cancelled visit ${visit.visitCode}`)
     return ok(
       toVisit(
         saveVisit(

@@ -1,4 +1,4 @@
-/** Auth, own profile, own notifications and the staff list. */
+/** Auth, own profile and own notifications. The staff list is in `admin.ts`. */
 import { isDemoMode } from '@/demo/demoMode'
 import { db, useDb } from '@/store/db'
 import type { User } from '@/types/models'
@@ -14,6 +14,7 @@ import {
   route,
   tokenFor,
 } from './router'
+import { logActivity } from './activity'
 import { toNotification } from './views'
 
 const PHONE = /^01[0-9]{9}$/
@@ -50,6 +51,12 @@ export const authRoutes = [
     const { accounts, users } = db()
     const account = accounts.find((a) => a.email.toLowerCase() === input.email.trim().toLowerCase())
     if (!account || account.password !== input.password) {
+      logActivity(
+        users.find((u) => u.id === account?.userId) ?? null,
+        'auth',
+        'Failed sign-in',
+        'failed',
+      )
       throw new HttpError('UNAUTHORIZED', 'Invalid email or password')
     }
     const user = users.find((u) => u.id === account.userId)
@@ -58,10 +65,38 @@ export const authRoutes = [
     }
     const next = { ...user, lastActiveAt: new Date().toISOString() }
     saveUser(next)
+    logActivity(user, 'auth', 'Signed in')
     return ok({ token: tokenFor(user.id), user: next })
   }),
 
-  route('POST', '/auth/logout', ALL_STAFF, () => noContent()),
+  route('POST', '/auth/logout', ALL_STAFF, ({ user }) => {
+    logActivity(user, 'auth', 'Signed out')
+    return noContent()
+  }),
+
+  // A new staff member sets a password from the invite link and is signed in.
+  route('POST', '/auth/accept-invite', 'public', ({ body }) => {
+    const { inviteToken, password } = body as { inviteToken: string; password: string }
+    const userId = db().inviteTokens[inviteToken]
+    const user = db().users.find((u) => u.id === userId)
+    if (!user) throw invalid('This invite link is invalid or has expired.', { inviteToken: 'invalid' })
+    if (!password || password.length < 8) {
+      throw invalid('The password is too short.', { password: 'too short' })
+    }
+    const now = new Date().toISOString()
+    const next = { ...user, status: 'active' as const, lastActiveAt: now, passwordChangedAt: now }
+    useDb.getState().update((d) => {
+      const rest = { ...d.inviteTokens }
+      delete rest[inviteToken]
+      return {
+        users: d.users.map((u) => (u.id === next.id ? next : u)),
+        accounts: [...d.accounts, { userId: next.id, email: next.email, password }],
+        inviteTokens: rest,
+      }
+    })
+    logActivity(next, 'auth', 'Accepted the invite and signed in')
+    return ok({ token: tokenFor(next.id), user: next })
+  }),
 
   // Always 200, so nobody learns which emails exist. No mail server: the link goes to the console.
   route('POST', '/auth/forgot-password', 'public', ({ body }) => {
@@ -137,26 +172,5 @@ export const authRoutes = [
     }
     markRead((id) => id === params.id)
     return ok()
-  }),
-
-  route('GET', '/users', ['admin'], ({ query }) => {
-    const q = String(query.search ?? '')
-      .trim()
-      .toLowerCase()
-    const items = db()
-      .users.filter(
-        (u) =>
-          (!q || u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q)) &&
-          (!query.role || u.role === query.role) &&
-          (!query.status || u.status === query.status),
-      )
-      .sort((a, b) => a.name.localeCompare(b.name))
-    return paginate(items, query)
-  }),
-
-  route('GET', '/users/{id}', ['admin'], ({ params }) => {
-    const user = db().users.find((u) => u.id === params.id)
-    if (!user) throw notFound('Staff member')
-    return ok(user)
   }),
 ]

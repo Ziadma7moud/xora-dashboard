@@ -14,6 +14,7 @@ import type { DiagnosisRow, PrescriptionRow, ReportRow, VisitRow } from '../rows
 import { notify, saveVisit } from './effects'
 import { conflict, invalid, ok, requireFields, route } from './router'
 import { findPatient, findVisit, toAnalysis, toImagingRequest, toPatient, toVisit } from './views'
+import { logActivity } from './activity'
 
 const CODES: DiagnosisCode[] = [
   { code: 'S42.0', label: 'Clavicle fracture' },
@@ -215,6 +216,7 @@ export const clinicalRoutes = [
         link: `/visits/${visit.id}`,
       },
     )
+    logActivity(user, 'clinical', `Completed visit ${visit.visitCode}`)
     return ok(toVisit(next))
   }),
 ]
