@@ -11,6 +11,7 @@ import { clinicalRoutes } from './clinical'
 import { dashboardRoutes } from './dashboards'
 import { runDueAnalyses } from './effects'
 import { imagingRoutes } from './imaging'
+import { imagingDoctorRoutes } from './imagingDoctor'
 import { imagingProblemRoutes } from './imagingProblems'
 import { patientRoutes } from './patients'
 import { HttpError, userOfToken, type Route } from './router'
@@ -22,6 +23,7 @@ const allRoutes = (): Route[] => [
   ...visitRoutes,
   ...imagingRoutes,
   ...imagingProblemRoutes,
+  ...imagingDoctorRoutes,
   ...clinicalRoutes,
   ...dashboardRoutes,
 ]

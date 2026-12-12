@@ -132,6 +132,7 @@ function ReadyRow({
       timer={queue.timerOf(visit)!}
       status={visitBadge(visit.status)}
       fairness={visit.fairnessApplied}
+      aiUnavailable={visit.aiUnavailable}
       selected={queue.selected?.visitId === visit.visitId}
       onClick={() => queue.select(visit.visitId)}
     />

@@ -1,5 +1,5 @@
 import { db, useDb } from '@/store/db'
-import type { PatientInput, PatientUpdate } from '@/types/models'
+import type { MedicalHistoryInput, PatientInput, PatientUpdate } from '@/types/models'
 import { newId } from '../ids'
 import type { PatientRow } from '../rows'
 import { created, HttpError, invalid, ok, paginate, requireFields, route } from './router'
@@ -7,6 +7,16 @@ import { findPatient, toPatient, toPatientSummary, toVisitSummary } from './view
 
 const NATIONAL_ID = /^[0-9]{14}$/
 const PHONE = /^01[0-9]{9}$/
+
+const MEDICAL_HISTORY = [
+  'bloodType',
+  'currentMedications',
+  'pregnancyStatus',
+  'address',
+  'pastSurgeries',
+  'familyHistory',
+  'smoking',
+] as const
 
 function checkPhones(input: PatientUpdate) {
   const fields: Record<string, string> = {}
@@ -34,7 +44,7 @@ function matches(p: PatientRow, search: string) {
 
 /** Radiographers get the limited fields only. */
 function viewFor(role: string, p: PatientRow) {
-  const full = toPatient(p)
+  const full = toPatient(p, { clinical: role === 'doctor' })
   if (role !== 'radiographer') return full
   const { id, patientCode, fullName, dateOfBirth, age, gender } = full
   return { id, patientCode, fullName, dateOfBirth, age, gender }
@@ -98,11 +108,31 @@ export const patientRoutes = [
       emergencyContact: input.emergencyContact ?? current.emergencyContact,
       allergies: input.allergies ?? current.allergies,
       medicalConditions: input.medicalConditions ?? current.medicalConditions,
+      address: (input.address ?? current.address) || undefined,
     }
     useDb
       .getState()
       .update((d) => ({ patients: d.patients.map((p) => (p.id === next.id ? next : p)) }))
     return ok(toPatient(next))
+  }),
+
+  // The doctor's part of the record. An empty value clears the field.
+  route('PATCH', '/patients/{id}/medical-history', ['doctor'], ({ params, body }) => {
+    const input = body as MedicalHistoryInput
+    const current = findPatient(params.id!)
+    const sent = MEDICAL_HISTORY.filter((key) => input[key] !== undefined)
+    if (!sent.length) throw invalid('Send at least one field', {})
+    if (input.pregnancyStatus && current.gender === 'male') {
+      throw invalid('pregnancyStatus does not apply to this patient', {
+        pregnancyStatus: 'invalid',
+      })
+    }
+    const changes = Object.fromEntries(sent.map((key) => [key, input[key]?.trim() || undefined]))
+    const next = { ...current, ...changes } as PatientRow
+    useDb
+      .getState()
+      .update((d) => ({ patients: d.patients.map((p) => (p.id === next.id ? next : p)) }))
+    return ok(toPatient(next, { clinical: true }))
   }),
 
   route('GET', '/patients/{id}/visits', ['receptionist', 'doctor'], ({ params }) => {

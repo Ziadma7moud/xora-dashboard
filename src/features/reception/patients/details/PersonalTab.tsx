@@ -33,6 +33,11 @@ export function PersonalTab({ patient, record }: { patient: Patient; record: Pat
             <Detail label="Emergency contact" value={contact?.name || 'Not provided'} />
             <Detail label="Emergency phone" value={formatPhone(contact?.phone) || 'Not provided'} />
           </DetailRow>
+          {patient.address && (
+            <DetailRow>
+              <Detail label="Address" value={patient.address} />
+            </DetailRow>
+          )}
         </DetailCard>
       </div>
 

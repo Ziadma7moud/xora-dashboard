@@ -12,6 +12,7 @@ import {
   RequestSkeleton,
   RequestStepper,
 } from '../request/RequestParts'
+import { RetakeNotice } from '../request/RetakeNotice'
 import { useImagingRequest } from '../request/useImagingRequest'
 import { radiologyPaths } from '../shared/requestText'
 import { useRequestImages } from '../shared/useRequestImages'
@@ -96,6 +97,7 @@ function XrayUpload({ request }: { request: ImagingRequestDetails }) {
         }
       />
       <RequestStepper current={2} />
+      <RetakeNotice request={request} />
 
       <div className="grid grid-cols-[minmax(0,640fr)_minmax(0,428fr)] items-start gap-4">
         <div className="flex min-w-0 flex-col gap-4">

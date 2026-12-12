@@ -1,13 +1,19 @@
 import { InfoField } from '@/components/ui'
 import { formatDate } from '@/lib/dates'
-import { formatPhone, GENDER_LABEL, hasAllergy } from '@/lib/patientRecord'
+import {
+  formatPhone,
+  GENDER_LABEL,
+  hasAllergy,
+  NOT_RECORDED,
+  PREGNANCY_LABEL,
+} from '@/lib/patientRecord'
 import { CaseCard, FieldGrid } from '../shared/CaseCard'
 import { useCaseContext } from './caseContext'
 
-/** Figma fields the patient record does not have (see `docs/figma-issues.md`). */
-const NOT_RECORDED = 'Not recorded'
-
-/** Case Details › Patient information (Figma 4041:18510). */
+/**
+ * Case Details › Patient information (Figma 4041:18510). The doctor fills in the optional fields on
+ * Medical history.
+ */
 export function PatientInfoPage() {
   const { patient } = useCaseContext().bundle
   const contact = patient.emergencyContact
@@ -23,7 +29,7 @@ export function PatientInfoPage() {
             value={`${formatDate(patient.dateOfBirth)} (${patient.age} y)`}
           />
           <InfoField label="Gender" value={GENDER_LABEL[patient.gender]} />
-          <InfoField label="Blood type" value={NOT_RECORDED} />
+          <InfoField label="Blood type" value={patient.bloodType || NOT_RECORDED} />
         </FieldGrid>
       </CaseCard>
       <div className="flex min-w-0 flex-col gap-4">
@@ -37,9 +43,17 @@ export function PatientInfoPage() {
             <InfoField label="Allergy" value={patient.allergies || NOT_RECORDED} />
           )}
           <div className="flex flex-col gap-5">
-            <InfoField label="Current medications" value={NOT_RECORDED} />
+            <InfoField
+              label="Current medications"
+              value={patient.currentMedications || NOT_RECORDED}
+            />
             {patient.gender === 'female' && (
-              <InfoField label="Pregnancy status" value={NOT_RECORDED} />
+              <InfoField
+                label="Pregnancy status"
+                value={
+                  patient.pregnancyStatus ? PREGNANCY_LABEL[patient.pregnancyStatus] : NOT_RECORDED
+                }
+              />
             )}
           </div>
         </CaseCard>
@@ -51,7 +65,7 @@ export function PatientInfoPage() {
               label="Emergency phone"
               value={formatPhone(contact?.phone) || NOT_RECORDED}
             />
-            <InfoField label="Address" value={NOT_RECORDED} />
+            <InfoField label="Address" value={patient.address || NOT_RECORDED} />
           </FieldGrid>
         </CaseCard>
       </div>

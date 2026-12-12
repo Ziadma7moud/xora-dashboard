@@ -15,6 +15,8 @@ const PRIORITY_NAME = { critical: 'Critical', urgent: 'Urgent', normal: 'Normal'
 
 function triageText({ visit, imagingRequests }: CaseBundle): string {
   const { priority, prioritySetAt } = visit
+  if (priority && visit.aiUnavailable)
+    return `${PRIORITY_NAME[priority]} by default · AI unavailable`
   if (priority) {
     return `${PRIORITY_NAME[priority]} · set by system${prioritySetAt ? ` ${formatTime(prioritySetAt)}` : ''}`
   }

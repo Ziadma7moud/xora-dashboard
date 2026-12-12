@@ -113,6 +113,7 @@ export function RegisterPatientForm({
               phone: '010 0000 0000',
               emergencyName: 'Hany Said',
               emergencyPhone: '010 0000 0001',
+              address: '',
               allergies: 'No known allergies',
               conditions: 'None reported',
             },

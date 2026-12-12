@@ -87,7 +87,9 @@ function QueueRow({ visit, now }: { visit: QueueEntry; now: number }) {
         <span className="flex w-[170px] min-w-0 flex-col gap-0.5">
           <span className="truncate text-14-semibold text-gray-800">{visit.patient.name}</span>
           <span className="truncate text-12-regular text-gray-500">
-            {visit.visitCode} · {STATUS[visit.status] ?? 'Waiting'}
+            {/* The visit code does not fit next to it. */}
+            {visit.aiUnavailable ? 'AI unavailable' : visit.visitCode} ·{' '}
+            {STATUS[visit.status] ?? 'Waiting'}
           </span>
         </span>
         <PriorityBadge level={visit.priority!} />

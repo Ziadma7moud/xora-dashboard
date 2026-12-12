@@ -13,6 +13,7 @@ import {
   RequestSkeleton,
   RequestStepper,
 } from './RequestParts'
+import { RetakeNotice } from './RetakeNotice'
 import { useImagingRequest } from './useImagingRequest'
 
 /** AI analysis card per request stage. */
@@ -53,6 +54,7 @@ export function ImagingRequestDetailsPage() {
         }
       />
       <RequestStepper />
+      <RetakeNotice request={request} />
       <div className="grid grid-cols-[minmax(0,640fr)_minmax(0,428fr)] items-start gap-4">
         <RequestDetailsCard request={request} />
         <div className="flex min-w-0 flex-col gap-4">

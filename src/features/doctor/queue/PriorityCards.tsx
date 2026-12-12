@@ -41,6 +41,8 @@ export function PriorityCard({ visit, now }: { visit: Visit; now: number }) {
     const minutes = MAX_WAIT_MINUTES[priority]
     allowed = ` (allowed: ${minutes ? `${minutes} min` : 'immediate'})`
   }
+  let basis = 'Awaiting the AI result'
+  if (priority) basis = visit.aiUnavailable ? 'Default priority · AI unavailable' : 'AI result'
   return (
     <CaseCard title="Priority & waiting time">
       <FieldGrid>
@@ -53,7 +55,7 @@ export function PriorityCard({ visit, now }: { visit: Visit; now: number }) {
           label="Priority set"
           value={prioritySetAt ? `By the system at ${formatTime(prioritySetAt)}` : '—'}
         />
-        <InfoField label="Based on" value={priority ? 'AI result' : 'Awaiting the AI result'} />
+        <InfoField label="Based on" value={basis} />
       </FieldGrid>
       <ul className="flex w-[381px] max-w-full flex-col gap-2.5">
         {LEGEND.map(({ level, text, current }) => (
@@ -92,8 +94,14 @@ function caseSteps({ visit, imagingRequests }: CaseBundle): CaseStep[] {
   if (ordered) {
     stages.push(
       [`X-ray requested by ${ordered.requestedBy}`, at(ordered.requestedAt)],
-      ['X-ray uploaded by radiology', at(eventAt(visit, 'xray_uploaded'))],
-      ['AI analysis completed', at(eventAt(visit, 'ai_completed'))],
+      [
+        'X-ray uploaded by radiology',
+        // An older upload does not count while a new image is on its way.
+        visit.status === 'waiting_xray' ? null : at(eventAt(visit, 'xray_uploaded')),
+      ],
+      visit.aiUnavailable
+        ? ['AI analysis unavailable', at(eventAt(visit, 'ai_failed'))]
+        : ['AI analysis completed', visit.priority ? at(eventAt(visit, 'ai_completed')) : null],
     )
   }
   stages.push(

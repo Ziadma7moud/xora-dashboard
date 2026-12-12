@@ -1,7 +1,7 @@
 /** Writes shared by several endpoints: visit changes, notifications and the pretend AI. */
-import { PRIORITY_THRESHOLDS } from '@/config/queue'
+import { AI_UNAVAILABLE_PRIORITY, PRIORITY_THRESHOLDS } from '@/config/queue'
 import { db, useDb } from '@/store/db'
-import type { NotificationType, Role } from '@/types/domain'
+import type { NotificationType, Role, VisitStatus } from '@/types/domain'
 import type { Box, TimelineEventKey } from '@/types/models'
 import { newId } from '../ids'
 import { dueAtFor, priorityFor } from '../priority'
@@ -43,6 +43,19 @@ export function saveAnalysis(next: AnalysisRow) {
   }))
 }
 
+/** A replaced image clears the previous AI analysis and the priority it set. */
+export function clearAnalysis(request: ImagingRow) {
+  useDb.getState().update((d) => ({
+    analyses: d.analyses.filter((a) => a.imagingRequestId !== request.id),
+  }))
+  saveVisit(request.visitId, {
+    priority: null,
+    prioritySetAt: null,
+    dueAt: null,
+    aiUnavailable: false,
+  })
+}
+
 type Message = { type: NotificationType; title: string; body: string; link?: string }
 
 /** Sends a notification to every staff member of a role, or to one user. */
@@ -74,7 +87,12 @@ export const AI_ANSWER_MS = 3000
 /** Deterministic suspicion per visit so a demo run always ends the same way. */
 const suspicionFor = (visitCode: string) => [78, 55, 25][Number(visitCode.slice(-5)) % 3]!
 
-/** The seeded failing request gets no result: it waits for a retry or the admin. */
+const ANALYSED: VisitStatus[] = ['ai_processing', 'waiting_doctor', 'called', 'in_review']
+
+/**
+ * The seeded failing request gets no result. The doctor is not blocked: the first failure puts the
+ * patient in the queue as urgent, marked "AI unavailable". Another failure changes nothing.
+ */
 function failAnalysis(analysis: AnalysisRow) {
   const request = findImaging(analysis.imagingRequestId)
   const at = analysis.answersAt!
@@ -85,7 +103,29 @@ function failAnalysis(analysis: AnalysisRow) {
     answersAt: null,
   })
   saveImaging(request.id, { status: 'failed' })
-  saveVisit(request.visitId, {}, { key: 'ai_failed', by: SYSTEM, at })
+  const visit = findVisit(request.visitId)
+  if (!ANALYSED.includes(visit.status)) return
+  const first = visit.status === 'ai_processing'
+  saveVisit(
+    visit.id,
+    first
+      ? {
+          status: 'waiting_doctor',
+          priority: AI_UNAVAILABLE_PRIORITY,
+          prioritySetAt: at,
+          dueAt: dueAtFor(AI_UNAVAILABLE_PRIORITY, at),
+          aiUnavailable: true,
+          assignedDoctorId: null,
+        }
+      : {},
+    { key: 'ai_failed', by: SYSTEM, at },
+  )
+  const patient = findPatient(visit.patientId)
+  const body = `AI analysis failed for ${patient.fullName}’s ${request.exam}. Retry it, or review the X-ray yourself.`
+  const message = { type: 'analysis_failed' as const, title: 'AI analysis failed', body }
+  new Set([request.requestedById, visit.assignedDoctorId]).forEach((userId) => {
+    if (userId) notify({ userId }, { ...message, link: `/cases/${visit.id}` })
+  })
 }
 
 /** A fixed box on the first view when the pretend AI suspects a fracture. */
@@ -112,19 +152,24 @@ function completeAnalysis(analysis: AnalysisRow) {
   saveImaging(request.id, { status: 'analyzed' })
   // The visit waits until every X-ray the doctor ordered has its result.
   const open = db().imagingRequests.some((r) => r.visitId === visit.id && r.status !== 'analyzed')
-  if (open || visit.status !== 'ai_processing') return
+  if (open || !ANALYSED.includes(visit.status)) return
 
   const priority = priorityFor(suspicion)
+  // A doctor who retried the AI during the review keeps the case, and its times.
+  const reviewing = visit.status === 'called' || visit.status === 'in_review'
   saveVisit(
     visit.id,
-    {
-      status: 'waiting_doctor',
-      priority,
-      prioritySetAt: at,
-      dueAt: dueAtFor(priority, at),
-      // The case goes back to the queue; a doctor takes it again for the review.
-      assignedDoctorId: null,
-    },
+    reviewing
+      ? { priority, aiUnavailable: false }
+      : {
+          status: 'waiting_doctor',
+          priority,
+          aiUnavailable: false,
+          prioritySetAt: at,
+          dueAt: dueAtFor(priority, at),
+          // The case goes back to the queue; a doctor takes it again for the review.
+          assignedDoctorId: null,
+        },
     { key: 'ai_completed', by: SYSTEM, at },
   )
   const patient = findPatient(visit.patientId)

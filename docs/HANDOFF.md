@@ -7,7 +7,7 @@ from earlier work. The Admin section is **not** built: it belongs to the other f
 `docs/api/openapi.yaml`, which is the source of truth. By default the app runs on an in-browser
 mock database; HTTP mode points it at Prism or the real back-end. The full patient flow (reception, first exam, X-ray,
 AI result, diagnosis, report, prescription, completion) was run in the browser against the real
-back-end with the AI mock. The open design and back-end questions are listed at the
+back-end, with the AI mock and with the AI service stopped. The open design and back-end questions are listed at the
 end of this file, with details in `docs/figma-issues.md`.
 
 ## 1. Status
@@ -54,11 +54,9 @@ npm run lint
 - The registration form is a real PDF only in HTTP mode; mock mode opens a plain text copy.
 - Demo keys work in dev or with `?demo=1` (the Radiology pages list their keys in a code
   comment). The floating Demo panel described in `CLAUDE.md` does not exist yet.
-
-- `npm run dev` of the back-end uses `node --watch`. The first completed case after a start loads a
-  PDF library file, and the watcher restarts the server in the middle of the request. The app shows
-  "Could not complete the case"; **Retry** works. `npm start` does not watch. Back-end to fix, for
-  example with `--watch-path=src`.
+- To see a case without the AI in mock mode, open Karim Fouad (`ER-2026-00423`) as the doctor. In
+  HTTP mode, stop the AI service before the last view is uploaded.
+- Mock mode sends the notifications but keeps no activity log. Only the back-end writes it.
 
 ## 4. Code map (for the Admin teammate)
 
@@ -111,9 +109,8 @@ Numbers refer to `docs/figma-issues.md`.
   (#28).
 - Designer to name the frame with the **"Medial"** typo.
 
-- **Doctor section** (D1–D18): frames with no endpoint (notify radiology, request a new image), the
-  doctor has no way forward after a failed AI analysis (D4), and lists that a doctor should
-  review (D8).
+- **Doctor section**: lists that a doctor should review (D8), and the screens added without a frame
+  for the designer to draw or confirm (D19–D24).
 
 ### Contract gaps for the back-end
 

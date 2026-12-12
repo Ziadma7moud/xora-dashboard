@@ -42,12 +42,26 @@ const hasOpenVisit = (patientId: string) =>
 const isIncomplete = (p: PatientRow) =>
   !p.phone || !p.emergencyContact?.name || !p.emergencyContact.phone
 
-export const toPatient = (p: PatientRow): Patient => ({
-  ...p,
-  age: ageOf(p.dateOfBirth),
-  hasOpenVisit: hasOpenVisit(p.id),
-  isIncomplete: isIncomplete(p),
-})
+const CLINICAL_FIELDS = [
+  'bloodType',
+  'currentMedications',
+  'pregnancyStatus',
+  'pastSurgeries',
+  'familyHistory',
+  'smoking',
+] as const
+
+/** `clinical` keeps the fields only a doctor may see. */
+export function toPatient(p: PatientRow, { clinical = false } = {}): Patient {
+  const patient: Patient = {
+    ...p,
+    age: ageOf(p.dateOfBirth),
+    hasOpenVisit: hasOpenVisit(p.id),
+    isIncomplete: isIncomplete(p),
+  }
+  if (!clinical) CLINICAL_FIELDS.forEach((key) => delete patient[key])
+  return patient
+}
 
 export function toPatientSummary(p: PatientRow): PatientSummary {
   const { id, patientCode, fullName, gender, phone, createdAt } = p
@@ -65,7 +79,7 @@ export function toPatientSummary(p: PatientRow): PatientSummary {
 }
 
 export function toVisitSummary(v: VisitRow): VisitSummary {
-  const { id, visitCode, reasonForVisit, arrivalTime, status, priority, dueAt } = v
+  const { id, visitCode, reasonForVisit, arrivalTime, status, priority, dueAt, aiUnavailable } = v
   return {
     id,
     visitCode,
@@ -75,6 +89,7 @@ export function toVisitSummary(v: VisitRow): VisitSummary {
     status,
     priority,
     dueAt,
+    aiUnavailable,
     assignedDoctor: v.assignedDoctorId
       ? { id: v.assignedDoctorId, name: userName(v.assignedDoctorId) }
       : null,
@@ -103,6 +118,7 @@ export function toImagingRequest(r: ImagingRow): ImagingRequest {
   const visit = findVisit(r.visitId)
   const p = findPatient(visit.patientId)
   const { requestedById, ...row } = r
+  const retake = r.retake ?? null
   const analysis = db().analyses.find((a) => a.imagingRequestId === r.id)
   return {
     ...row,
@@ -116,13 +132,19 @@ export function toImagingRequest(r: ImagingRow): ImagingRequest {
       gender: p.gender,
     },
     requestedBy: userName(requestedById),
-    waitingMinutes: Math.max(0, Math.floor((Date.now() - Date.parse(r.requestedAt)) / 60_000)),
+    waitingMinutes: Math.max(
+      0,
+      Math.floor((Date.now() - Date.parse(retake?.requestedAt ?? r.requestedAt)) / 60_000),
+    ),
     uploadedViews: db()
       .images.filter((i) => i.imagingRequestId === r.id)
-      .map((i) => i.view),
+      .map((i) => i.view)
+      .filter((view) => !retake?.views.includes(view)),
     verifiedAt: r.verifiedAt,
     analysisStatus: analysis?.status,
     hold: r.hold ?? null,
+    remindedAt: r.remindedAt ?? null,
+    retake,
   }
 }
 

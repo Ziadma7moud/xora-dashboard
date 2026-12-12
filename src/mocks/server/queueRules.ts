@@ -77,6 +77,7 @@ export function queueResponse(filter = 'all'): QueueResponse {
       arrivalTime: v.arrivalTime,
       dueAt: v.dueAt,
       fairnessApplied: v === fairness,
+      aiUnavailable: v.aiUnavailable,
       assignedDoctor: v.assignedDoctorId ? userName(v.assignedDoctorId) : null,
       position: i + 1,
     }

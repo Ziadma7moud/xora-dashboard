@@ -1,5 +1,6 @@
 import { READY_STATUSES } from '@/config/queue'
 import { cairoMidnight, daysAgo } from '@/lib/dates'
+import { waitingSince } from '@/lib/visit'
 import { db } from '@/store/db'
 import type { ImagingRow } from '../rows'
 import { queueCounts, queueResponse } from './queueRules'
@@ -45,7 +46,7 @@ export const dashboardRoutes = [
       averageAnalysisSeconds: averageAnalysisSeconds(),
       pendingRequests: requests
         .filter((r) => r.status === 'pending' || r.status === 'verified')
-        .sort((a, b) => a.requestedAt.localeCompare(b.requestedAt))
+        .sort((a, b) => waitingSince(a).localeCompare(waitingSince(b)))
         .map(toImagingRequest),
       // Today's uploads, newest first.
       recentUploads: requests
@@ -75,8 +76,10 @@ export const dashboardRoutes = [
       readyForReview: queue.counts.ready,
       pendingReviews: db()
         .imagingRequests.filter(
-          // Analyzed X-rays whose case is still open.
-          (r) => r.status === 'analyzed' && READY_STATUSES.includes(findVisit(r.visitId).status),
+          // X-rays to review in a case that is still open; after an AI failure, without the AI.
+          (r) =>
+            (r.status === 'analyzed' || r.status === 'failed') &&
+            READY_STATUSES.includes(findVisit(r.visitId).status),
         )
         .map(toImagingRequest),
     })

@@ -80,15 +80,22 @@ Keep a dev-only page `/dev/components` that renders every component and variant.
 1. **Reception** registers the patient and opens a visit. Confirming the visit puts the patient in the **doctor queue** (status `registered`, no priority). Reception never sends a patient to radiology.
 2. **Doctor** does a first exam and, **only if needed**, orders the X-ray (`POST /visits/{id}/imaging-requests`, status `waiting_xray`).
 3. **Radiographer** verifies the patient and uploads every requested view (status `ai_processing`).
-4. **AI** sets `priority` and `dueAt` (status `waiting_doctor`).
+4. **AI** sets `priority` and `dueAt` (status `waiting_doctor`). If the AI fails, the visit also moves to `waiting_doctor`: see "When the AI fails".
 5. **Doctor** takes the case, reviews it, writes diagnosis, report and prescription, and completes it (`called` → `in_review` → `completed`).
 
 If no X-ray is needed, the doctor goes straight to diagnosis and completes the case **with no priority**.
+
+**When the AI fails**, the doctor is never blocked:
+- The visit gets priority `urgent` by default and `aiUnavailable: true`. The queue and the case show "AI unavailable".
+- The doctor can retry the analysis, or continue without AI and write the diagnosis as usual (no AI comparison).
+- A retry that works sets the real priority and clears `aiUnavailable`. A retry that fails changes nothing.
+
+**Doctor and radiology**: the doctor can remind radiology (`notify-radiology`) before the upload, or send the request back for a new image (`new-image`, with views and a reason). A new image clears the AI result and the priority, and the visit returns to `waiting_xray`.
 Hand-offs in the shared mock DB: visit created → doctor queue → X-ray ordered → Radiology Imaging Requests → upload → AI result, doctor notified → doctor queue → case completed → Admin System Activity.
 
 ## Domain rules the UI must respect
-- **No priority exists before the AI result**: no priority badge on any visit or imaging request until then ("Priority pending" / "Awaiting priority" only). Radiology lists have no priority at all and sort by waiting time only.
-- **Only the AI sets the priority**; the doctor cannot change it.
+- **No priority exists before the AI answers or fails**: no priority badge on any visit or imaging request until then ("Priority pending" / "Awaiting priority" only). Radiology lists have no priority at all and sort by waiting time only.
+- **Only the AI sets the priority** (the system sets `urgent` when the AI fails); the doctor cannot change it.
 - Priority levels: **Critical (red) · Urgent (yellow/orange) · Normal (green)**. AI suspicion ≥ 70 → critical (max wait 0 min) · ≥ 40 → urgent (15 min) · otherwise normal (30 min).
 - The timer counts down to `dueAt`; when it passes, the case shows as **Overdue** (red, `Overdue +mm:ss`) and the doctor sees an overdue alert.
 - Fairness rule: quota **3**. After 3 critical cases in a row, the next slot goes to the longest-waiting case so nobody is starved (see frame "Priority queue / Fairness rule applied").

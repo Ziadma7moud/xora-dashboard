@@ -1,5 +1,6 @@
 import type { ImagingStatus, Side } from '@/types/domain'
 import { formatTime } from '@/lib/dates'
+import { waitingSince } from '@/lib/visit'
 import type { ImagingRequest } from '@/types/models'
 
 /** Radiology routes. */
@@ -72,11 +73,11 @@ export const examSummary = (r: ImagingRequest) => `${r.exam} · ${shortViews(r)}
 export const visitLine = (r: ImagingRequest) =>
   `${r.patient.patientCode} · ${r.visitCode} · ${r.patient.age} y`
 
-export const requestedAtText = (r: ImagingRequest) => `Requested ${formatTime(r.requestedAt)}`
+export const requestedAtText = (r: ImagingRequest) => `Requested ${formatTime(waitingSince(r))}`
 
-/** Whole minutes since the doctor ordered the X-ray ("18 min"). */
+/** Whole minutes since then ("18 min"). */
 export const waitingMinutes = (r: ImagingRequest, now: number) =>
-  Math.max(0, Math.floor((now - Date.parse(r.requestedAt)) / 60_000))
+  Math.max(0, Math.floor((now - Date.parse(waitingSince(r))) / 60_000))
 
 /** "Wrist X-ray · Left" (Record on file). */
 export function examWithSide(r: ImagingRequest): string {

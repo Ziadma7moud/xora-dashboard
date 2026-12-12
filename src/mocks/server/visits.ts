@@ -45,6 +45,7 @@ export const visitRoutes = [
       prioritySetAt: null,
       dueAt: null,
       fairnessApplied: false,
+      aiUnavailable: false,
       disposition: null,
       completedAt: null,
       cancelReason: null,

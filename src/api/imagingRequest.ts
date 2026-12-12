@@ -107,11 +107,27 @@ export const deleteImage = (id: string) => request('DELETE', `/images/${id}`)
 export const markImageReviewed = (id: string, reviewedByDoctor = true) =>
   request<XrayImage>('PATCH', `/images/${id}`, { body: { reviewedByDoctor } })
 
+/** POST /imaging-requests/{id}/notify-radiology — a reminder that the X-ray is still missing. */
+export const notifyRadiology = (imagingRequestId: string) =>
+  request<ImagingRequest>('POST', `/imaging-requests/${imagingRequestId}/notify-radiology`)
+
+/**
+ * POST /imaging-requests/{id}/new-image — these views must be taken again. The request goes back to
+ * radiology; the AI result and its priority are cleared.
+ */
+export const requestNewImage = (
+  imagingRequestId: string,
+  input: { views: View[]; reason: string },
+) =>
+  request<ImagingRequest>('POST', `/imaging-requests/${imagingRequestId}/new-image`, {
+    body: input,
+  })
+
 /** GET /imaging-requests/{id}/analysis */
 export const getAnalysis = (imagingRequestId: string) =>
   request<Analysis>('GET', `/imaging-requests/${imagingRequestId}/analysis`)
 
-/** POST /imaging-requests/{id}/analysis/retry */
+/** POST /imaging-requests/{id}/analysis/retry — radiology, the admin, or the doctor of the case. */
 export const retryAnalysis = (imagingRequestId: string) =>
   request<Analysis>('POST', `/imaging-requests/${imagingRequestId}/analysis/retry`)
 

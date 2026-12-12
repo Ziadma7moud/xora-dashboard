@@ -24,10 +24,12 @@ export function caseXray({ imagingRequests, images }: CaseBundle) {
   return { request, views, allReviewed: views.every((v) => v.image?.reviewedByDoctor) }
 }
 
-/** "Uploaded 10:38 · Not reviewed" under the name of a view. */
-export function viewStatus(image: XrayImage | null, broken: boolean): string {
+/** "Uploaded 10:38 · Not reviewed" under the name of a view; "Low quality" once it must be retaken. */
+export function viewStatus(image: XrayImage | null, broken: boolean, lowQuality = false): string {
   if (!image) return 'Missing image · Imaging pending'
-  const state = broken ? 'Cannot open' : image.reviewedByDoctor ? 'Reviewed' : 'Not reviewed'
+  let state = image.reviewedByDoctor ? 'Reviewed' : 'Not reviewed'
+  if (lowQuality) state = 'Low quality'
+  if (broken) state = 'Cannot open'
   return `Uploaded ${formatTime(image.uploadedAt)} · ${state}`
 }
 

@@ -1,4 +1,5 @@
 import type { Side, View, VisitStatus } from '@/types/domain'
+import { AI_UNAVAILABLE_PRIORITY } from '@/config/queue'
 import { seedId } from '../ids'
 import { dueAtFor, priorityFor } from '../priority'
 import type { Box } from '@/types/models'
@@ -53,12 +54,15 @@ export type SeededCase = {
 const failedAt = (uploaded: string) => new Date(Date.parse(uploaded) + 120_000).toISOString()
 
 function visitOf(s: CaseSpec): VisitRow {
-  const priority = s.ai ? priorityFor(s.ai.suspicion) : null
+  // After an AI failure the patient waits for the doctor with the default priority.
+  const failed = s.xray?.failed ? failedAt(s.xray.uploaded!) : null
+  const priority = s.ai ? priorityFor(s.ai.suspicion) : failed ? AI_UNAVAILABLE_PRIORITY : null
+  const prioritySetAt = s.ai?.at ?? failed
   const events = [
     timelineEvent('visit_created', s.arrived, MONA),
     s.xray && timelineEvent('xray_requested', s.xray.requested, KARIM),
     s.xray?.uploaded && timelineEvent('xray_uploaded', s.xray.uploaded, OMAR),
-    s.xray?.failed && timelineEvent('ai_failed', failedAt(s.xray.uploaded!), SYSTEM),
+    failed && timelineEvent('ai_failed', failed, SYSTEM),
     s.ai && timelineEvent('ai_completed', s.ai.at, SYSTEM),
     s.assigned && timelineEvent('assigned', s.assigned, KARIM),
     s.review && timelineEvent('review_started', s.review, KARIM),
@@ -72,15 +76,16 @@ function visitOf(s: CaseSpec): VisitRow {
     arrivalTime: s.arrived,
     status: s.status,
     priority,
-    prioritySetAt: s.ai?.at ?? null,
-    dueAt: s.ai && priority ? dueAtFor(priority, s.ai.at) : null,
+    prioritySetAt,
+    dueAt: priority && prioritySetAt ? dueAtFor(priority, prioritySetAt) : null,
+    aiUnavailable: !!failed,
     fairnessApplied: false,
     disposition: s.completed ? 'discharge_follow_up' : null,
     completedAt: s.completed ?? null,
     cancelReason: null,
     createdBy: MONA,
-    // Ordering an X-ray assigns the case; the AI result sends it back to the queue.
-    assignedDoctorId: s.assigned || (s.xray && !s.ai) ? STAFF_IDS.karim : null,
+    // Ordering an X-ray assigns the case; the AI's answer or failure sends it back to the queue.
+    assignedDoctorId: s.assigned || (s.xray && !prioritySetAt) ? STAFF_IDS.karim : null,
     timeline: events.filter((e) => !!e),
   }
 }

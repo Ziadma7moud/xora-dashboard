@@ -47,6 +47,10 @@ export function MedicalSection() {
         <XrayViewer boxes={sampleBox} lowQuality />
         <XrayViewer state="loading" />
         <XrayViewer state="missing" onNotifyRadiology={() => {}} />
+        <XrayViewer
+          state="missing"
+          notified="Radiology was notified to upload the missing Lateral view."
+        />
         <XrayViewer state="error" onRetry={() => {}} />
       </DevItem>
       <DevItem name="AI Result Card" node="2021:795">
@@ -94,6 +98,7 @@ export function MedicalSection() {
           name="Youssef Adel"
           subtitle={subtitle}
           priority="urgent"
+          aiUnavailable
           timer={{ state: 'normal', label: '08:20 waiting' }}
           status="waiting"
         />

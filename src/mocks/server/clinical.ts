@@ -83,7 +83,7 @@ function caseBundle(visit: VisitRow): CaseBundle {
   })
   return {
     visit: toVisit(visit),
-    patient: toPatient(findPatient(visit.patientId)),
+    patient: toPatient(findPatient(visit.patientId), { clinical: true }),
     imagingRequests: requests.map(toImagingRequest),
     images,
     analysis: analysis ? toAnalysis(analysis) : null,

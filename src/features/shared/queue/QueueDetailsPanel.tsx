@@ -1,7 +1,14 @@
 import { useQuery } from '@tanstack/react-query'
 import { Circle, CircleCheck, List } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
-import { Alert, PendingTag, PriorityBadge, StatusBadge, WaitingTimer } from '@/components/ui'
+import {
+  AiUnavailableTag,
+  Alert,
+  PendingTag,
+  PriorityBadge,
+  StatusBadge,
+  WaitingTimer,
+} from '@/components/ui'
 import { getVisit, queryKeys, type QueueEntry } from '@/api'
 import { formatDayTime } from '@/lib/dates'
 import { eventAt, visitBadge } from '@/lib/visit'
@@ -60,6 +67,7 @@ function ReadyDetails({ visit, queue }: { visit: QueueEntry; queue: PriorityQueu
     <>
       <Heading visit={visit}>
         <PriorityBadge level={visit.priority!} size="lg" />
+        {visit.aiUnavailable && <AiUnavailableTag />}
         {timer && <WaitingTimer state={timer.state} label={timer.label} />}
         <StatusBadge status={visitBadge(visit.status)} />
       </Heading>

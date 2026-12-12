@@ -1,6 +1,7 @@
 import { Scale } from 'lucide-react'
 import { cn } from '@/lib/cn'
 import type { BadgeStatus, Priority, TimerState } from '@/types/domain'
+import { AiUnavailableTag } from './AiUnavailableTag'
 import { PriorityBadge } from './PriorityBadge'
 import { StatusBadge } from './StatusBadge'
 import { WaitingTimer } from './WaitingTimer'
@@ -17,6 +18,8 @@ type QueueItemProps = {
   missingInfo?: string
   /** This entry was moved up by the fairness rule. */
   fairness?: boolean
+  /** The AI failed: the priority is the default one. */
+  aiUnavailable?: boolean
   /**
    * Gray/25 fill whatever the state, keeping only the coloured border — how the Priority Queue
    * page draws its items (Figma 2554:46854). The component variants use tinted fills.
@@ -82,7 +85,14 @@ export function QueueItem(props: QueueItemProps) {
           </span>
         )}
       </span>
-      <span className="ml-auto flex shrink-0 items-center gap-4">
+      <span
+        className={cn(
+          'ml-auto flex shrink-0 items-center',
+          // One badge more: closer together, so the name keeps its space.
+          props.aiUnavailable ? 'gap-2' : 'gap-4',
+        )}
+      >
+        {props.aiUnavailable && <AiUnavailableTag />}
         <PriorityBadge level={priority} />
         <WaitingTimer state={timer.state} label={timer.label} size="compact" />
         <StatusBadge status={status} />

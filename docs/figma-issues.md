@@ -112,21 +112,20 @@ contract changes or does not have. The designer or the back-end team has to clos
 
 ### Figma frames not built
 
-The contract has no endpoint or field for them. **Designer / back-end must decide** whether to add
-one or remove the frame.
+The contract had no endpoint for them. All four are resolved now.
 
 | # | Where | Needed by Figma | What the app does now |
 |---|-------|-----------------|-----------------------|
-| D1 | X-ray & AI › Image missing, "Notify radiology" and its confirmation | An endpoint that reminds radiology. | The state is shown without the button. |
-| D2 | X-ray & AI › Low image quality, "Request new image" | A quality flag on an image and an endpoint to ask for a new one. | Not built. |
-| D3 | X-ray & AI › "Request analysis" | An endpoint to start an analysis. It starts by itself after the last upload. | Not built. |
-| D4 | X-ray & AI › AI failed, "Retry analysis" and "Escalate" | The doctor may call them. The contract allows the radiographer and the admin only. | Both buttons are drawn disabled. **The visit stays `ai_processing` after a failure, so the doctor cannot write a diagnosis until radiology or the admin gets a result.** |
+| D1 | X-ray & AI › Image missing, "Notify radiology" and its confirmation | An endpoint that reminds radiology. | **Resolved:** `POST /imaging-requests/{id}/notify-radiology`. One reminder per upload round; after it the button reads "Radiology notified". |
+| D2 | X-ray & AI › Low image quality, "Request new image" | A quality flag on an image and an endpoint to ask for a new one. | **Resolved:** `POST /imaging-requests/{id}/new-image`. Nothing measures the image quality, so the doctor decides: see D20 and D21. |
+| D3 | X-ray & AI › "Request analysis" | An endpoint to start an analysis. | **Resolved:** the first analysis starts by itself after the last upload. Asking again is the same action as "Retry analysis", so the app has one button with that text. |
+| D4 | X-ray & AI › AI failed, "Retry analysis" and "Escalate" | The doctor may call them. | **Resolved:** a failed analysis no longer stops the case. The doctor can retry, or choose "Continue without AI": see D19. Escalate stays with the radiographer. |
 
 ### Fields the contract does not have
 
 | # | Where | Figma | What the app does now |
 |---|-------|-------|-----------------------|
-| D5 | Patient information, Medical history | Blood type, current medications, pregnancy status, address, previous surgeries, family history, smoking. | Each field shows "Not recorded". |
+| D5 | Patient information, Medical history | Blood type, current medications, pregnancy status, address, previous surgeries, family history, smoking. | **Resolved:** optional fields on the patient. "Not recorded" shows only when a field is empty. |
 | D6 | Request X-ray | An X-ray request ID after submit. | Left out of the toast. |
 | D7 | Medical report | Four fields. The contract has `findingsAndPlan` and `patientSummary`. | The four fields are saved in `findingsAndPlan` under their headings. `patientSummary` is not drawn, so it is not sent. "Imaging findings" is not required without an X-ray. |
 | D8 | Request X-ray, Prescription | Lists of exams, injured areas, doses, frequencies and durations. The contract has free text. | The lists are in the front end. The exams are limbs only, because Figma asks for Right or Left. **A doctor should review them.** |
@@ -136,7 +135,7 @@ one or remove the frame.
 
 | # | Where | Issue | What the app does now |
 |---|-------|-------|-----------------------|
-| D10 | Assigned Cases, Priority Queue, dashboard | Cases that wait for an X-ray or the AI have a priority and a timer. | "Priority pending" and "Timer set by system" until the AI answers. |
+| D10 | Assigned Cases, Priority Queue, dashboard | Cases that wait for an X-ray or the AI have a priority and a timer. | "Priority pending" and "Timer set by system" until the AI answers or fails. |
 | D11 | Priority Queue › Awaiting priority | The hint names only the X-ray and the AI. | "Waiting for the first exam, X-ray or AI analysis. …" |
 | D12 | X-ray & AI | When a view counts as reviewed. | When its image is opened and the AI result exists. "Record diagnosis" is enabled after every view. |
 | D13 | Diagnosis | Severity and Disposition are drawn already filled. | No default. Disposition is required: "Select a disposition." |
@@ -145,6 +144,20 @@ one or remove the frame.
 | D16 | Complete case | Only "Medical report" is drawn as missing. | Any missing step uses the same red row. A diagnosis saved before the AI answered must be compared with the result first. |
 | D17 | Complete case › Completed | What a completed case looks like when it is opened again. | Every tab is read-only. |
 | D18 | Assigned Cases › After completion (`4216:36769`) | No "Case completed" message here, but the dashboard and the queue have one. | Follows the frames. |
+
+### Added without a frame
+
+These follow rules the team agreed after the design. The app reuses existing components.
+**Designer to draw or confirm them.**
+
+| # | Where | What is missing in Figma | What the app does now |
+|---|-------|--------------------------|-----------------------|
+| D19 | Priority Queue, dashboard, case header, X-ray & AI, Diagnosis, Complete case | A case that continues after the AI failed. | Priority "Urgent" with a gray "AI unavailable" tag. The failed state has "Retry analysis" and "Continue without AI" (opens Diagnosis) in place of "Escalate". |
+| D20 | X-ray & AI | The button and the form behind "Request new image". | A button under "Image details" and a dialog with "Views to retake" and "Reason", both required. |
+| D21 | X-ray & AI › after "Request new image" | Figma keeps the AI result on screen. | The AI result and the priority are cleared, because they describe the old image. The old image stays visible as "Low quality" until the new one arrives. |
+| D22 | Radiology › Dashboard, Imaging Request Details, X-ray Upload | What radiology sees after a reminder or a request for a new image. | A warning alert "New image requested" with the views and the reason. The dashboard lists both under "Upload alerts" with "Open". The technician verifies the patient again and uploads only the chosen views. |
+| D23 | Medical history | How the doctor edits the fields. | An "Edit" link on "Conditions & surgeries" turns the card into a form. It also holds blood type, current medications, pregnancy status and address. It is hidden on a closed case. |
+| D24 | Register patient, Edit patient, Patient details | Address. | An optional "Address" field under "Personal details", where the form has room. Patient details shows it only when it is recorded. |
 
 ## Open questions
 

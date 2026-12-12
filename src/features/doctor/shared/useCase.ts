@@ -20,7 +20,9 @@ export function useCase(visitId: string, crumb: 'visit' | 'patient' = 'visit') {
     refetchOnWindowFocus: false,
     refetchInterval: ({ state }) => {
       const status = state.data?.visit.status
-      return status === 'waiting_xray' || status === 'ai_processing'
+      // The doctor can work on while a retried analysis runs.
+      const running = state.data?.analysis?.status === 'processing'
+      return status === 'waiting_xray' || status === 'ai_processing' || running
         ? PENDING_REFRESH_MS
         : NEW_LINKS_MS
     },

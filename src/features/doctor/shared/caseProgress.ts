@@ -30,19 +30,27 @@ function firstExamAt(bundle: CaseBundle): string | null {
   return started && started < ended ? started : ended
 }
 
-type Step = { label: string; at: string | null; pending?: string; skip?: boolean }
+type Step = {
+  label: string
+  at: string | null
+  pending?: string
+  skip?: boolean
+  /** Shown instead of "—" while the step is not done. */
+  note?: string
+}
 
 /** "Your next steps": the done ones with their time, then the one to do now. */
 export function nextSteps(bundle: CaseBundle): CaseStep[] {
   const { visit, analysis, imagingRequests } = bundle
-  const uploaded = eventAt(visit, 'xray_uploaded')
+  // An older upload does not count while a new image is on its way.
+  const uploaded = visit.status === 'waiting_xray' ? null : eventAt(visit, 'xray_uploaded')
   const analyzed = analysis?.status === 'completed' ? analysis.completedAt : null
   const noXray = imagingRequests.length === 0
   const reviewed = stepAt(bundle, 'review_xray')
 
   const writing: Step[] = [
     {
-      label: 'Review X-ray and AI result',
+      label: visit.aiUnavailable ? 'Review X-ray' : 'Review X-ray and AI result',
       // The server does not keep when the images were reviewed, so the check has no time.
       at: reviewed && '',
       pending: 'Next',
@@ -70,17 +78,19 @@ export function nextSteps(bundle: CaseBundle): CaseStep[] {
         {
           label: 'AI analysis',
           at: null,
-          pending: analysis?.status === 'failed' ? 'Failed' : 'In progress',
-          skip: noXray,
+          pending: 'In progress',
+          // The AI failed: the doctor goes on without it.
+          note: visit.aiUnavailable ? 'Unavailable' : undefined,
+          skip: noXray || visit.aiUnavailable,
         },
         ...writing,
       ]
 
   const current = isClosed(visit.status) ? -1 : steps.findIndex((s) => s.at === null && !s.skip)
-  return steps.map(({ label, at, pending = '—' }, i) => {
+  return steps.map(({ label, at, pending = '—', note }, i) => {
     if (at !== null) return { label, state: 'done', note: at && formatTime(at) }
     if (i === current) return { label, state: 'current', note: pending }
     const optional = label.startsWith('Prescription') || label.startsWith('Request X-ray')
-    return { label, state: 'todo', note: optional ? 'Optional' : '—' }
+    return { label, state: 'todo', note: note ?? (optional ? 'Optional' : '—') }
   })
 }

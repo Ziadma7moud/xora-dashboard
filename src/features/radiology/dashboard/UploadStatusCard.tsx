@@ -9,9 +9,12 @@ import { useNow } from '@/hooks/useNow'
 import { cn } from '@/lib/cn'
 import { formatTime } from '@/lib/dates'
 import { imagingBadge } from '@/lib/visit'
-import { radiologyPaths } from '../shared/requestText'
+import { radiologyPaths, requestPath } from '../shared/requestText'
 
 const link = { label: 'History', to: radiologyPaths.history }
+
+/** Alerts with nothing to retry. They share the `system` type with the others (contract). */
+const FROM_DOCTOR = ['X-ray reminder', 'New image requested']
 
 type Props = {
   view: CardView<UploadStatus>
@@ -86,9 +89,13 @@ function Body({ view, onRetry, onDismissAlert }: Omit<Props, 'className'>) {
               key={alert.id}
               type="warning"
               title={alert.title}
-              actionLabel="Retry"
-              // The link is "/imaging-requests/{id}".
-              onAction={() => navigate(radiologyPaths.upload(alert.link!.split('/')[2]!))}
+              actionLabel={FROM_DOCTOR.includes(alert.title) ? 'Open' : 'Retry'}
+              // The link is "/imaging-requests/{id}". The details page shows why a doctor wrote.
+              onAction={() => {
+                const id = alert.link!.split('/')[2]!
+                const path = FROM_DOCTOR.includes(alert.title) ? 'request' : 'upload'
+                navigate(radiologyPaths[path](id))
+              }}
               onDismiss={() => onDismissAlert(alert.id)}
             >
               {alert.body}
@@ -109,11 +116,13 @@ function StatusRow({ request }: { request: RecentUpload }) {
     caption = `Started ${minutes} min ago`
   } else if (request.status === 'analyzed') {
     caption = 'Doctor notified'
+  } else if (request.retake) {
+    caption = 'New image requested'
   }
   return (
     <li>
       <Link
-        to={radiologyPaths.aiStatus(request.id)}
+        to={requestPath(request)}
         className="flex items-center justify-between gap-3 rounded-lg border border-gray-50 px-4 py-3 hover:bg-primary-25"
       >
         <TwoLine

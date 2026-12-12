@@ -5,10 +5,11 @@ import { Alert, Button, EmptyState, InfoField } from '@/components/ui'
 import { useDemoKeys } from '@/demo/useDemoKeys'
 import { CardSkeleton } from '@/features/reception/patients/details/DetailCard'
 import { formatDate } from '@/lib/dates'
+import { NOT_RECORDED, SMOKING_LABEL } from '@/lib/patientRecord'
 import { CaseCard } from '../shared/CaseCard'
 import { useCaseContext } from './caseContext'
+import { MedicalHistoryForm } from './MedicalHistoryForm'
 
-const NOT_RECORDED = 'Not recorded'
 const COLUMNS = 'grid grid-cols-[110px_minmax(0,200fr)_minmax(0,232fr)] gap-3 px-3 text-left'
 
 /**
@@ -16,7 +17,9 @@ const COLUMNS = 'grid grid-cols-[110px_minmax(0,200fr)_minmax(0,232fr)] gap-3 px
  * Demo key: E medical history unavailable.
  */
 export function HistoryPage() {
-  const { visit, patient } = useCaseContext().bundle
+  const { bundle, closed } = useCaseContext()
+  const { visit, patient } = bundle
+  const [editing, setEditing] = useState(false)
   const [forced, setForced] = useState(false)
   const [dismissed, setDismissed] = useState(false)
   const query = useQuery({
@@ -64,14 +67,37 @@ export function HistoryPage() {
       ) : (
         <CardSkeleton />
       )}
-      <CaseCard title="Conditions & surgeries">
-        <div className="flex flex-col gap-5">
-          <InfoField label="Chronic conditions" value={patient.medicalConditions || NOT_RECORDED} />
-          <InfoField label="Previous surgeries" value={NOT_RECORDED} />
-          <InfoField label="Family history" value={NOT_RECORDED} />
-          <InfoField label="Smoking" value={NOT_RECORDED} />
-        </div>
-      </CaseCard>
+      {editing ? (
+        <MedicalHistoryForm patient={patient} onClose={() => setEditing(false)} />
+      ) : (
+        <CaseCard
+          title="Conditions & surgeries"
+          action={
+            !closed && (
+              <button
+                type="button"
+                onClick={() => setEditing(true)}
+                className="cursor-pointer text-14-semibold text-primary-500 hover:underline"
+              >
+                Edit
+              </button>
+            )
+          }
+        >
+          <div className="flex flex-col gap-5">
+            <InfoField
+              label="Chronic conditions"
+              value={patient.medicalConditions || NOT_RECORDED}
+            />
+            <InfoField label="Previous surgeries" value={patient.pastSurgeries || NOT_RECORDED} />
+            <InfoField label="Family history" value={patient.familyHistory || NOT_RECORDED} />
+            <InfoField
+              label="Smoking"
+              value={patient.smoking ? SMOKING_LABEL[patient.smoking] : NOT_RECORDED}
+            />
+          </div>
+        </CaseCard>
+      )}
     </div>
   )
 }

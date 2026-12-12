@@ -1,5 +1,5 @@
 /** Radiology reads. Nothing here has a priority: lists sort by waiting time only. */
-import { eventAt } from '@/lib/visit'
+import { eventAt, waitingSince } from '@/lib/visit'
 import type { ImagingStatus } from '@/types/domain'
 import type { AppNotification, ImagingRequest, RadiologyDashboard } from '@/types/models'
 import { request, requestAll, requestPage } from './client'
@@ -53,7 +53,7 @@ export async function getImagingRequests({
 }: ImagingListParams = {}): Promise<ImagingRequestList> {
   const requests = (await requestAll<ImagingRequest>('/imaging-requests'))
     .filter((r) => r.status !== 'analyzed')
-    .sort((a, b) => a.requestedAt.localeCompare(b.requestedAt))
+    .sort((a, b) => waitingSince(a).localeCompare(waitingSince(b)))
   const count = (f: ImagingFilter) => requests.filter(FILTERS[f]).length
   return {
     rows: requests.filter(FILTERS[filter]).filter((r) => matches(r, search)),
@@ -74,7 +74,7 @@ export async function getRadiologyStats(): Promise<RadiologyStats> {
   ])
   return {
     pending: dashboard.pendingRequests.length,
-    oldestPendingAt: dashboard.pendingRequests.map((r) => r.requestedAt).sort()[0] ?? null,
+    oldestPendingAt: dashboard.pendingRequests.map(waitingSince).sort()[0] ?? null,
     aiProcessing,
     aiFailed,
     uploadedToday: dashboard.recentUploads.length,

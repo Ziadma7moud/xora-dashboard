@@ -32,6 +32,10 @@ type XrayViewerProps = {
   onLoad?: () => void
   onBroken?: () => void
   onNotifyRadiology?: () => void
+  /** "Notify radiology" is being sent. */
+  notifying?: boolean
+  /** Radiology was already notified: the text under "No X-ray image yet" (Figma 4416:50348). */
+  notified?: string
   onRetry?: () => void
   className?: string
 }
@@ -97,6 +101,8 @@ export function XrayViewer({
   onLoad,
   onBroken,
   onNotifyRadiology,
+  notifying,
+  notified,
   onRetry,
   className,
 }: XrayViewerProps) {
@@ -204,12 +210,18 @@ export function XrayViewer({
             <Image className="size-8 text-gray-200" aria-hidden />
             <p className="text-16-semibold text-gray-25">No X-ray image yet</p>
             <p className="text-14-regular text-gray-100">
-              The radiology team has not uploaded an image for this visit.
+              {notified ?? 'The radiology team has not uploaded an image for this visit.'}
             </p>
-            {onNotifyRadiology && (
-              <Button variant="neutral" onClick={onNotifyRadiology}>
-                Notify radiology
+            {notified ? (
+              <Button variant="neutral" disabled>
+                Radiology notified
               </Button>
+            ) : (
+              onNotifyRadiology && (
+                <Button variant="neutral" loading={notifying} onClick={onNotifyRadiology}>
+                  Notify radiology
+                </Button>
+              )
             )}
           </>
         )}

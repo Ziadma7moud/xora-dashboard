@@ -23,7 +23,7 @@ export type CheckRow = {
 
 /** "Before you complete": what is saved and what is still missing. */
 export function checkRows(bundle: CaseBundle): CheckRow[] {
-  const { visit, analysis, diagnosis, report, prescription } = bundle
+  const { visit, analysis, imagingRequests, diagnosis, report, prescription } = bundle
   const unsaved = (form: string) => visit.status !== 'completed' && hasUnsaved(visit.id, form)
   const diagnosed = diagnosis && !diagnosis.isDraft ? diagnosis : null
   const reported = report && !report.isDraft ? report : null
@@ -34,7 +34,8 @@ export function checkRows(bundle: CaseBundle): CheckRow[] {
   if (notCompared) diagnosisLine = 'Required — not compared with the AI result yet'
   else if (unsaved('diagnosis')) diagnosisLine = UNSAVED
   else if (diagnosed) {
-    const ai = diagnosed.aiComparison ? AGREEMENT[diagnosed.aiComparison] : 'no X-ray requested'
+    const without = imagingRequests.length ? 'AI unavailable' : 'no X-ray requested'
+    const ai = diagnosed.aiComparison ? AGREEMENT[diagnosed.aiComparison] : without
     diagnosisLine = `${diagnosisText(diagnosed.primaryDiagnosis)} · ${ai}`
   }
   const diagnosisMissing = !diagnosed || !!notCompared || unsaved('diagnosis')

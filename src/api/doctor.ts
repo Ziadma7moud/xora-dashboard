@@ -47,12 +47,13 @@ const MINE: VisitStatus[] = [
 ]
 
 export function caseStage(
-  visit: Pick<Visit, 'status' | 'priority'>,
+  visit: Pick<Visit, 'status' | 'priority' | 'aiUnavailable'>,
   imaging: Pick<ImagingRequest, 'status'> | null,
 ): CaseStage {
   if (visit.status === 'in_review') return 'in-review'
-  if (isReadyVisit(visit)) return 'ready'
+  // Without the AI the case is ready too, but the doctor reads the images alone.
   if (imaging?.status === 'failed') return 'ai-failed'
+  if (isReadyVisit(visit)) return visit.aiUnavailable ? 'ai-processing' : 'ready'
   if (visit.status === 'ai_processing') return 'ai-processing'
   return 'no-xray'
 }
@@ -73,7 +74,7 @@ const getDashboard = () => request<DoctorDashboard>('GET', '/dashboard/doctor')
 
 /**
  * The open cases of this doctor: GET /visits?assignedTo=me, plus the cases whose X-ray this doctor
- * ordered and whose AI result is ready. The server clears `assignedDoctor` when the AI answers, so
+ * ordered and the AI has answered or failed. The server clears `assignedDoctor` then, so
  * those come from the dashboard's pending reviews.
  */
 export async function getMyCases(doctorName: string): Promise<MyCase[]> {

@@ -2,7 +2,7 @@ import type { Priority, VisitStatus } from '@/types/domain'
 
 /**
  * Priority rules of the API contract (`settings` in `docs/api/openapi.yaml`). Only the AI sets a
- * priority: the suspicion percent at or above which a visit becomes critical / urgent.
+ * priority (a failed AI leaves the default, `AI_UNAVAILABLE_PRIORITY`): the suspicion percent at or above which a visit becomes critical / urgent.
  */
 export const PRIORITY_THRESHOLDS = { critical: 70, urgent: 40 } as const
 
@@ -12,6 +12,9 @@ export const MAX_WAIT_MINUTES: Record<Priority, number> = {
   urgent: 15,
   normal: 30,
 }
+
+/** The AI failed: the patient still goes to the doctor, with this priority until a retry answers. */
+export const AI_UNAVAILABLE_PRIORITY: Priority = 'urgent'
 
 /** After this many critical cases in a row are taken, the longest-waiting patient is next. */
 export const FAIRNESS_QUOTA = 3

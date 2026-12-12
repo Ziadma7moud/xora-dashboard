@@ -7,11 +7,14 @@ export function ViewTiles({
   views,
   selected,
   broken,
+  retake = [],
   onSelect,
 }: {
   views: CaseView[]
   selected: View
   broken: View | null
+  /** Views radiology must take again. */
+  retake?: View[]
   onSelect: (view: View) => void
 }) {
   return (
@@ -31,7 +34,7 @@ export function ViewTiles({
         >
           <span className="text-12-regular text-gray-400">{view} view</span>
           <span className="w-full truncate text-14-medium text-gray-800">
-            {viewStatus(image, view === broken)}
+            {viewStatus(image, view === broken, retake.includes(view))}
           </span>
         </button>
       ))}

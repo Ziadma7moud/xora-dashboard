@@ -1,10 +1,19 @@
 /** Doctor's X-ray order, verification, upload and AI analysis. */
+import { waitingSince } from '@/lib/visit'
 import { db, useDb } from '@/store/db'
 import type { Side, View } from '@/types/domain'
 import type { ImagingRequestInput, VerifyInput } from '@/types/models'
 import { newId } from '../ids'
 import type { ImagingRow, XrayImageRow } from '../rows'
-import { AI_ANSWER_MS, notify, saveAnalysis, saveImaging, saveVisit } from './effects'
+import {
+  AI_ANSWER_MS,
+  clearAnalysis,
+  notify,
+  saveAnalysis,
+  saveImaging,
+  saveVisit,
+} from './effects'
+import { checkOwnCase, tellRadiology } from './imagingDoctor'
 import {
   conflict,
   created,
@@ -74,14 +83,6 @@ function canReplace(request: ImagingRow) {
   return status === 'ai_processing' || status === 'waiting_doctor'
 }
 
-/** A replaced image clears the previous AI analysis and the priority it set. */
-function clearAnalysis(request: ImagingRow) {
-  useDb.getState().update((d) => ({
-    analyses: d.analyses.filter((a) => a.imagingRequestId !== request.id),
-  }))
-  saveVisit(request.visitId, { priority: null, prioritySetAt: null, dueAt: null })
-}
-
 export const imagingRoutes = [
   route('POST', '/visits/{id}/imaging-requests', ['doctor'], ({ params, body, user }) => {
     const input = body as ImagingRequestInput
@@ -126,13 +127,16 @@ export const imagingRoutes = [
   route('GET', '/imaging-requests', ['radiographer'], ({ query, user }) => {
     const uploadedByMe = (r: ImagingRow) =>
       db().images.some((i) => i.imagingRequestId === r.id && i.uploadedBy === user!.name)
+    // A case completed without the AI needs no retry any more.
+    const doneWithoutAi = (r: ImagingRow) =>
+      r.status === 'failed' && findVisit(r.visitId).status === 'completed'
     const rows = db()
       .imagingRequests.filter(
         (r) =>
           (!query.status || r.status === query.status) &&
-          (query.uploadedBy !== 'me' || uploadedByMe(r)),
+          (query.uploadedBy === 'me' ? uploadedByMe(r) : !doneWithoutAi(r)),
       )
-      .sort((a, b) => a.requestedAt.localeCompare(b.requestedAt))
+      .sort((a, b) => waitingSince(a).localeCompare(waitingSince(b)))
     return paginate(rows.map(toImagingRequest), query)
   }),
 
@@ -211,8 +215,14 @@ export const imagingRoutes = [
     if (replacing) {
       clearAnalysis(request)
       startAnalysis(request, user!.name)
-    } else if (request.views.every((v) => uploaded.some((i) => i.view === v))) {
-      startAnalysis(request, user!.name)
+    } else {
+      const left = request.retake?.views.filter((v) => v !== view) ?? []
+      if (request.retake) {
+        saveImaging(request.id, { retake: left.length ? { ...request.retake, views: left } : null })
+      }
+      if (!left.length && request.views.every((v) => uploaded.some((i) => i.view === v))) {
+        startAnalysis(request, user!.name)
+      }
     }
     return created(image)
   }),
@@ -229,10 +239,11 @@ export const imagingRoutes = [
   route(
     'POST',
     '/imaging-requests/{id}/analysis/retry',
-    ['radiographer', 'admin'],
-    ({ params }) => {
+    ['radiographer', 'admin', 'doctor'],
+    ({ params, user }) => {
       const analysis = analysisOf(params.id!)
       if (analysis.status !== 'failed') throw conflict('Only a failed analysis can be retried')
+      if (user!.role === 'doctor') checkOwnCase(findImaging(params.id!), user!)
       const now = Date.now()
       const next = {
         ...analysis,
@@ -245,7 +256,14 @@ export const imagingRoutes = [
         answersAt: new Date(now + AI_ANSWER_MS).toISOString(),
       }
       saveAnalysis(next)
-      saveImaging(params.id!, { status: 'uploaded' })
+      const request = saveImaging(params.id!, { status: 'uploaded' })
+      if (user!.role === 'doctor') {
+        tellRadiology(request, {
+          type: 'visit_stage_changed',
+          title: 'AI analysis requested',
+          text: `${user!.name} asked for a new AI analysis.`,
+        })
+      }
       return ok(toAnalysis(next))
     },
   ),

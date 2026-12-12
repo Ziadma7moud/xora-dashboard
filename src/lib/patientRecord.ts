@@ -1,4 +1,4 @@
-import type { Gender } from '@/types/domain'
+import type { Gender, PregnancyStatus, Smoking } from '@/types/domain'
 import type { Patient } from '@/types/models'
 
 /** Whole years between `dateOfBirth` (ISO `YYYY-MM-DD`) and now. */
@@ -10,6 +10,21 @@ export function ageOf(dateOfBirth: string, now = new Date()): number {
 }
 
 export const GENDER_LABEL: Record<Gender, string> = { female: 'Female', male: 'Male' }
+
+/** Shown for an optional field that is empty. */
+export const NOT_RECORDED = 'Not recorded'
+
+export const PREGNANCY_LABEL: Record<PregnancyStatus, string> = {
+  not_pregnant: 'Not pregnant (self-reported)',
+  pregnant: 'Pregnant',
+  possibly_pregnant: 'Possibly pregnant',
+}
+
+export const SMOKING_LABEL: Record<Smoking, string> = {
+  non_smoker: 'Non-smoker',
+  former_smoker: 'Former smoker',
+  smoker: 'Smoker',
+}
 
 /** True when the record names an allergy; "No known allergies" and the like are none. */
 export const hasAllergy = (allergies: string | undefined) =>

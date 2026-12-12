@@ -105,7 +105,7 @@ function Check({ row, onOpen }: { row: CheckRow; onOpen: () => void }) {
 
 function SummaryCard({ bundle }: { bundle: CaseBundle }) {
   const now = useNow(60_000)
-  const { visit, diagnosis, analysis } = bundle
+  const { visit, diagnosis, analysis, imagingRequests } = bundle
   const until = visit.completedAt ? Date.parse(visit.completedAt) : now
   const final = diagnosis && !diagnosis.isDraft ? diagnosis.primaryDiagnosis : undefined
   return (
@@ -117,7 +117,14 @@ function SummaryCard({ bundle }: { bundle: CaseBundle }) {
           value={`Fracture suspicion ${analysis.suspicion ?? 0}% · decision support only`}
         />
       ) : (
-        <InfoField label="X-ray & AI" value="Not requested · no AI priority" />
+        <InfoField
+          label="X-ray & AI"
+          value={
+            imagingRequests.length
+              ? 'Reviewed without AI · AI unavailable'
+              : 'Not requested · no AI priority'
+          }
+        />
       )}
       <InfoField label="Time in department" value={timeInDepartment(visit.arrivalTime, until)} />
       <InfoField label="Documents shared with" value="Reception · Patient record" />

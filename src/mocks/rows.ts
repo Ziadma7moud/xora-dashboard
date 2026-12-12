@@ -31,6 +31,7 @@ export type VisitRow = Pick<
   | 'dueAt'
   | 'prioritySetAt'
   | 'fairnessApplied'
+  | 'aiUnavailable'
   | 'disposition'
   | 'completedAt'
   | 'cancelReason'
@@ -47,6 +48,8 @@ export type ImagingRow = ImagingRequestInput & {
   verifiedAt: string | null
   /** A reported identity mismatch, until the patient is verified. */
   hold?: ImagingRequest['hold']
+  remindedAt?: string | null
+  retake?: ImagingRequest['retake']
 }
 
 export type XrayImageRow = XrayImage

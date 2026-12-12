@@ -3,7 +3,7 @@
  * fields a response always carries marked as required. Change the contract first, never these.
  */
 import type { components, paths } from './api'
-import type { Gender, Priority, Role } from './domain'
+import type { Gender, Priority, Role, View } from './domain'
 
 type Schema = components['schemas']
 /** Every property present, except the ones listed in `O`. */
@@ -24,6 +24,8 @@ export type EmergencyContact = Schema['EmergencyContact']
 
 export type PatientInput = Schema['PatientInput']
 export type PatientUpdate = Schema['PatientUpdate']
+/** What a doctor may fill in. An empty string or `null` clears a field. */
+export type MedicalHistoryInput = Schema['MedicalHistoryInput']
 
 /**
  * Patient file. National ID, phone and emergency contact are required when a patient is
@@ -31,7 +33,20 @@ export type PatientUpdate = Schema['PatientUpdate']
  */
 export type Patient = Full<
   Schema['Patient'],
-  'nationalId' | 'phone' | 'emergencyContact' | 'allergies' | 'medicalConditions' | 'appActivated'
+  | 'nationalId'
+  | 'phone'
+  | 'emergencyContact'
+  | 'allergies'
+  | 'medicalConditions'
+  | 'appActivated'
+  | 'address'
+  // Sent to doctors only, and only when recorded.
+  | 'bloodType'
+  | 'currentMedications'
+  | 'pregnancyStatus'
+  | 'pastSurgeries'
+  | 'familyHistory'
+  | 'smoking'
 >
 export type PatientSummary = Full<Schema['PatientSummary'], 'phone'>
 export type PatientLimited = Full<Schema['PatientLimited']>
@@ -45,7 +60,7 @@ export type VisitSummary = Omit<
   'patient' | 'priority' | 'dueAt' | 'assignedDoctor'
 > & {
   patient: PatientSummary
-  /** `null` until the AI result: only the AI sets it. */
+  /** `null` until the AI answers; `urgent` by default when the AI failed (`aiUnavailable`). */
   priority: Priority | null
   dueAt: string | null
   assignedDoctor: AssignedDoctor | null
@@ -71,6 +86,7 @@ export type QueueItem = {
   arrivalTime: string
   dueAt: string | null
   fairnessApplied: boolean
+  aiUnavailable: boolean
   assignedDoctor: string | null
   position: number
 }
@@ -86,10 +102,15 @@ export type QueueFilter = NonNullable<
 >
 
 export type ImagingRequestInput = Schema['ImagingRequestInput']
-export type ImagingRequest = Full<
-  Schema['ImagingRequest'],
-  'clinicalNote' | 'positioningNote' | 'verifiedAt' | 'analysisStatus' | 'hold'
-> & { patient: PatientLimited }
+/** Views a doctor asked radiology to take again; `views` are those still to be uploaded. */
+export type Retake = { views: View[]; reason: string; requestedAt: string; requestedBy: string }
+export type ImagingRequest = Omit<
+  Full<
+    Schema['ImagingRequest'],
+    'clinicalNote' | 'positioningNote' | 'verifiedAt' | 'analysisStatus' | 'hold' | 'remindedAt'
+  >,
+  'retake'
+> & { patient: PatientLimited; retake: Retake | null }
 export type VerifyInput = { dateOfBirth: string; visitCode: string; bodyPart: string }
 
 export type XrayImage = Full<Schema['XrayImage'], 'side' | 'technicianNote'>
@@ -178,7 +199,7 @@ export type RadiologyDashboard = {
 export type DoctorDashboard = {
   queueTop: QueueItem[]
   readyForReview: number
-  /** Analyzed X-rays whose case is still open, whoever ordered them. */
+  /** X-rays the AI answered or failed, whose case is still open, whoever ordered them. */
   pendingReviews: ImagingRequest[]
 }
 

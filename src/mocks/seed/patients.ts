@@ -49,6 +49,17 @@ type Seed = {
   contact?: string
   allergies?: string
   medicalConditions?: string
+  /** The optional part of the record; most patients have none of it yet. */
+  history?: Pick<
+    PatientRow,
+    | 'bloodType'
+    | 'currentMedications'
+    | 'pregnancyStatus'
+    | 'address'
+    | 'pastSurgeries'
+    | 'familyHistory'
+    | 'smoking'
+  >
 }
 
 let serial = 0
@@ -70,6 +81,7 @@ function patient(s: Seed): PatientRow {
     emergencyContact,
     allergies: s.allergies,
     medicalConditions: s.medicalConditions,
+    ...s.history,
   }
 }
 
@@ -88,6 +100,15 @@ const today: Seed[] = [
     // Doctor › Patient information and Medical history (4041:18510, 4041:18697).
     allergies: 'Penicillin — skin rash (2019)',
     medicalConditions: 'Hypothyroidism (since 2018)',
+    history: {
+      bloodType: 'A+',
+      currentMedications: 'Levothyroxine 50 mcg daily',
+      pregnancyStatus: 'not_pregnant',
+      address: 'Nasr City, Cairo',
+      pastSurgeries: 'Appendectomy (2012)',
+      familyHistory: 'Diabetes (father)',
+      smoking: 'non_smoker',
+    },
     createdAt: minutesAgo(70),
   },
   {

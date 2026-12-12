@@ -42,6 +42,7 @@ export const registerPatientSchema = z.object({
     .trim()
     .min(1, CONTACT_REQUIRED)
     .refine(isValidPhone, 'Enter a valid phone number.'),
+  address: z.string().trim().max(200, 'Use 200 characters or fewer.'),
   allergies: z.string(),
   conditions: z.string(),
 })
@@ -56,6 +57,7 @@ export const emptyRegisterValues: RegisterPatientValues = {
   phone: '',
   emergencyName: '',
   emergencyPhone: '',
+  address: '',
   allergies: '',
   conditions: '',
 }
@@ -70,6 +72,7 @@ export function toNewPatient(v: RegisterPatientValues): PatientInput {
     gender: v.gender as Gender,
     phone: compactPhone(v.phone),
     emergencyContact: { name: v.emergencyName.trim(), phone: compactPhone(v.emergencyPhone) },
+    address: v.address.trim() || undefined,
     allergies: v.allergies.trim() || undefined,
     medicalConditions: v.conditions.trim() || undefined,
   }

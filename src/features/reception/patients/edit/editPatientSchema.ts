@@ -24,6 +24,7 @@ export const editPatientSchema = z.object({
     .trim()
     .min(1, 'Emergency contact phone is required.')
     .refine(isValidPhone, 'Enter a valid phone number.'),
+  address: z.string().trim().max(200, 'Use 200 characters or fewer.'),
 })
 
 export type EditPatientValues = z.infer<typeof editPatientSchema>
@@ -36,6 +37,7 @@ export function toFormValues(p: Patient): EditPatientValues {
     phone: formatPhone(p.phone),
     emergencyName: p.emergencyContact?.name ?? '',
     emergencyPhone: formatPhone(p.emergencyContact?.phone),
+    address: p.address ?? '',
   }
 }
 
@@ -46,5 +48,7 @@ export function toUpdate(v: EditPatientValues): PatientUpdate {
     gender: v.gender,
     phone: compactPhone(v.phone),
     emergencyContact: { name: v.emergencyName.trim(), phone: compactPhone(v.emergencyPhone) },
+    // An empty text clears it.
+    address: v.address.trim(),
   }
 }

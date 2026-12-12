@@ -8,22 +8,25 @@ import { COMPARISON_LABEL } from './xrayCase'
 
 const OPTIONS = Object.entries(COMPARISON_LABEL) as [AiComparison, string][]
 
-/** "Compared with the AI result": agree, disagree or unclear. Without an X-ray only a note. */
+/** "Compared with the AI result": agree, disagree or unclear. Without an AI result only a note. */
 export function AiComparisonCard({
   form,
   hasAiResult,
+  hasXray,
   disabled,
 }: {
   form: UseFormReturn<DiagnosisValues>
   hasAiResult: boolean
+  hasXray: boolean
   disabled: boolean
 }) {
   if (!hasAiResult) {
     return (
       <CaseCard title="X-ray & AI" tight>
         <p className="text-14-regular text-gray-500">
-          No X-ray was requested for this visit, so there is no AI result and no AI priority. Your
-          clinical diagnosis completes the case.
+          {hasXray
+            ? 'AI unavailable: the analysis of this X-ray gave no result, so there is nothing to compare with. Your clinical diagnosis completes the case.'
+            : 'No X-ray was requested for this visit, so there is no AI result and no AI priority. Your clinical diagnosis completes the case.'}
         </p>
       </CaseCard>
     )

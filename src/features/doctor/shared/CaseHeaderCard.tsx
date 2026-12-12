@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Avatar, PriorityBadge, StatusBadge, WaitingTimer } from '@/components/ui'
+import { AiUnavailableTag, Avatar, PriorityBadge, StatusBadge, WaitingTimer } from '@/components/ui'
 import { useNow } from '@/hooks/useNow'
 import { useOnlineStatus } from '@/hooks/useOnlineStatus'
 import { seenAtOf, visitBadge } from '@/lib/visit'
@@ -27,6 +27,7 @@ export function CaseHeaderCard({ visit, actions }: { visit: Visit; actions?: Rea
           <div className="flex min-h-7 flex-wrap items-center gap-2">
             <p className="text-14-regular whitespace-nowrap text-gray-500">{caseMeta(visit)}</p>
             {visit.priority && <PriorityBadge level={visit.priority} />}
+            {visit.aiUnavailable && <AiUnavailableTag />}
             {timer && <WaitingTimer state={timer.state} label={timer.label} size="compact" />}
             <StatusBadge status={visitBadge(visit.status)} />
           </div>

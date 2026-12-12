@@ -86,6 +86,14 @@ export function RegisterPatientFields({
               )}
             />
           </div>
+          {/* Not in Figma. This column has room; a taller right column would push the buttons down. */}
+          <TextInput
+            label="Address"
+            placeholder="Enter address"
+            autoComplete="off"
+            error={errors.address?.message}
+            {...register('address')}
+          />
         </FormCard>
       </div>
 

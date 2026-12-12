@@ -129,6 +129,12 @@ export function EditPatientForm({ patient, onSaved, onLeave }: EditPatientFormPr
                 )}
               />
             </div>
+            <TextInput
+              label="Address"
+              placeholder="Enter address"
+              error={errors.address?.message}
+              {...register('address')}
+            />
           </FormCard>
         </div>
 

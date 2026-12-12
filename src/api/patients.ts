@@ -1,6 +1,7 @@
 import { formatDate } from '@/lib/dates'
 import { isOpenStatus } from '@/lib/visit'
 import type {
+  MedicalHistoryInput,
   Patient,
   PatientInput,
   PatientSummary,
@@ -153,6 +154,10 @@ export async function getRegistrationForm(id: string): Promise<Blob> {
 /** PATCH /patients/{id} */
 export const updatePatient = (id: string, input: PatientUpdate) =>
   request<Patient>('PATCH', `/patients/${id}`, { body: input })
+
+/** PATCH /patients/{id}/medical-history — the doctor's part of the record. */
+export const updateMedicalHistory = (id: string, input: MedicalHistoryInput) =>
+  request<Patient>('PATCH', `/patients/${id}/medical-history`, { body: input })
 
 /** 409 from POST /patients: the national ID already belongs to `existing` (Figma 2506:31427). */
 export class DuplicatePatientError extends ApiError {

@@ -168,7 +168,8 @@ const specs: CaseSpec[] = [
     n: 423,
     patient: 4185,
     reason: 'Forearm injury',
-    status: 'ai_processing',
+    // The AI failed, so the patient waits for the doctor as urgent, "AI unavailable".
+    status: 'waiting_doctor',
     arrived: minutesAgo(65),
     xray: {
       ...exam('Forearm X-ray', 'Forearm', 'left', ['AP', 'Lateral']),

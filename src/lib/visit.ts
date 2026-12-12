@@ -33,6 +33,10 @@ const IMAGING_BADGE: Record<ImagingStatus, BadgeStatus> = {
 
 export const imagingBadge = (status: ImagingStatus) => IMAGING_BADGE[status]
 
+/** When radiology got the request: the order, or the doctor asking for a new image. */
+export const waitingSince = (r: { requestedAt: string; retake?: { requestedAt: string } | null }) =>
+  r.retake?.requestedAt ?? r.requestedAt
+
 /** Newest time of a timeline event, or `null`. */
 export const eventAt = (visit: Pick<Visit, 'timeline'>, key: TimelineEventKey) =>
   visit.timeline.findLast((e) => e.event === key)?.at ?? null

@@ -185,7 +185,12 @@ function DiagnosisForm() {
             {select('disposition', 'Disposition', 'Select disposition', DISPOSITIONS)}
           </div>
         </CaseCard>
-        <AiComparisonCard form={form} hasAiResult={!!aiResult} disabled={closed} />
+        <AiComparisonCard
+          form={form}
+          hasAiResult={!!aiResult}
+          hasXray={bundle.imagingRequests.length > 0}
+          disabled={closed}
+        />
       </div>
       <CaseFooter message={message}>
         {!closed && (

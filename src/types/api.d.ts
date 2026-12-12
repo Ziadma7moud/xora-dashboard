@@ -1066,6 +1066,55 @@ export interface paths {
         };
         trace?: never;
     };
+    "/patients/{id}/medical-history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Doctor fills in the medical history
+         * @description Every field is optional; only the ones sent change. An empty string (or null for a list value) clears a field. The activity log records the edit.
+         */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: components["parameters"]["Id"];
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["MedicalHistoryInput"];
+                };
+            };
+            responses: {
+                /** @description Updated */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Success"] & {
+                            data?: components["schemas"]["Patient"];
+                        };
+                    };
+                };
+                400: components["responses"]["ValidationError"];
+                404: components["responses"]["NotFound"];
+            };
+        };
+        trace?: never;
+    };
     "/patients/{id}/registration-form": {
         parameters: {
             query?: never;
@@ -1696,6 +1745,112 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/imaging-requests/{id}/notify-radiology": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Doctor reminds radiology about an X-ray that is not uploaded yet
+         * @description Notifies every radiographer, writes the activity log and sets `remindedAt`. Reminding again changes nothing. 409 when every view is uploaded, the visit is closed, or another doctor has the case.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: components["parameters"]["Id"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Radiology notified */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Success"] & {
+                            data?: components["schemas"]["ImagingRequest"];
+                        };
+                    };
+                };
+                400: components["responses"]["ValidationError"];
+                404: components["responses"]["NotFound"];
+                409: components["responses"]["Conflict"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/imaging-requests/{id}/new-image": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Doctor asks radiology to take some views again (low image quality)
+         * @description The request goes back to `pending` with `retake` set, and the visit to `waiting_xray`. The old AI result and its priority are cleared. The old images stay readable until the new ones replace them. When every chosen view is uploaded again, the AI runs on its own. Radiology is notified and the activity log records it. 409 before the X-ray is uploaded, when the visit is closed, or when another doctor has the case.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: components["parameters"]["Id"];
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Some of the views of this request
+                         * @example [
+                         *       "AP"
+                         *     ]
+                         */
+                        views: components["schemas"]["View"][];
+                        /** @example The AP view is blurred */
+                        reason: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Back to radiology */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Success"] & {
+                            data?: components["schemas"]["ImagingRequest"];
+                        };
+                    };
+                };
+                400: components["responses"]["ValidationError"];
+                404: components["responses"]["NotFound"];
+                409: components["responses"]["Conflict"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/imaging-requests/{id}/images": {
         parameters: {
             query?: never;
@@ -1800,7 +1955,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Retry a failed analysis */
+        /**
+         * Retry a failed analysis ("Request analysis" for the doctor)
+         * @description The visit keeps its place and its `urgent` priority while the AI runs again, so the doctor can go on. A result then sets the real priority and clears `aiUnavailable`. When a doctor asks, the radiographers who uploaded the images are notified. 409 when the analysis did not fail, the visit is closed, or another doctor has the case.
+         */
         post: {
             parameters: {
                 query?: never;
@@ -3852,6 +4010,8 @@ export interface components {
             allergies?: string;
             /** @example None reported */
             medicalConditions?: string;
+            /** @example Nasr City, Cairo */
+            address?: string;
         };
         PatientUpdate: {
             fullName?: string;
@@ -3862,8 +4022,41 @@ export interface components {
             emergencyContact?: components["schemas"]["EmergencyContact"];
             allergies?: string;
             medicalConditions?: string;
+            address?: string;
         };
+        /** @enum {string} */
+        BloodType: "A+" | "A-" | "B+" | "B-" | "AB+" | "AB-" | "O+" | "O-";
+        /** @enum {string} */
+        PregnancyStatus: "not_pregnant" | "pregnant" | "possibly_pregnant";
+        /** @enum {string} */
+        Smoking: "non_smoker" | "former_smoker" | "smoker";
+        MedicalHistoryInput: {
+            /** @enum {string|null} */
+            bloodType?: "A+" | "A-" | "B+" | "B-" | "AB+" | "AB-" | "O+" | "O-" | null;
+            /** @example Levothyroxine 50 mcg daily */
+            currentMedications?: string;
+            /**
+             * @description 400 for a male patient
+             * @enum {string|null}
+             */
+            pregnancyStatus?: "not_pregnant" | "pregnant" | "possibly_pregnant" | null;
+            /** @example Nasr City, Cairo */
+            address?: string;
+            /** @example Appendectomy (2012) */
+            pastSurgeries?: string;
+            /** @example Diabetes (father) */
+            familyHistory?: string;
+            /** @enum {string|null} */
+            smoking?: "non_smoker" | "former_smoker" | "smoker" | null;
+        };
+        /** @description bloodType, currentMedications, pregnancyStatus, pastSurgeries, familyHistory and smoking are sent to doctors only. A field that is not recorded is left out. */
         Patient: components["schemas"]["PatientInput"] & {
+            bloodType?: components["schemas"]["BloodType"];
+            currentMedications?: string;
+            pregnancyStatus?: components["schemas"]["PregnancyStatus"];
+            pastSurgeries?: string;
+            familyHistory?: string;
+            smoking?: components["schemas"]["Smoking"];
             id?: string;
             /** @example PT-004191 */
             patientCode?: string;
@@ -3922,11 +4115,16 @@ export interface components {
             arrivalTime?: string;
             status?: components["schemas"]["VisitStatus"];
             /**
-             * @description null until the AI result arrives.
+             * @description null until the AI result arrives. `urgent` by default when the AI failed (see aiUnavailable).
              * @example null
              * @enum {string|null}
              */
             priority?: "critical" | "urgent" | "normal" | null;
+            /**
+             * @description True when the AI failed and the priority is the default one
+             * @example false
+             */
+            aiUnavailable?: boolean;
             /** Format: date-time */
             dueAt?: string | null;
             assignedDoctor?: {
@@ -3962,11 +4160,16 @@ export interface components {
                 gender?: components["schemas"]["Gender"];
             };
             /**
-             * @description null until the AI result arrives (status waiting_doctor or later).
+             * @description null until the AI result arrives (status waiting_doctor or later). `urgent` by default when the AI failed.
              * @example null
              * @enum {string|null}
              */
             priority?: "critical" | "urgent" | "normal" | null;
+            /**
+             * @description True when the AI failed and the priority is the default one
+             * @example false
+             */
+            aiUnavailable?: boolean;
             /** @example registered */
             status?: components["schemas"]["VisitStatus"];
             /** Format: date-time */
@@ -4038,6 +4241,7 @@ export interface components {
             waitingMinutes?: number;
             /** Format: date-time */
             verifiedAt?: string | null;
+            /** @description Without the views that must be taken again */
             uploadedViews?: components["schemas"]["View"][];
             analysisStatus?: components["schemas"]["AnalysisStatus"];
             /** @description Set while an identity mismatch is being resolved */
@@ -4047,6 +4251,22 @@ export interface components {
                 reportedAt?: string;
                 /** @example Omar Nabil */
                 reportedBy?: string;
+            } | null;
+            /**
+             * Format: date-time
+             * @description When the doctor reminded radiology
+             */
+            remindedAt?: string | null;
+            /** @description Set while radiology has to take some views again */
+            retake?: {
+                /** @description The views still to be uploaded again */
+                views?: components["schemas"]["View"][];
+                /** @example The AP view is blurred */
+                reason?: string;
+                /** Format: date-time */
+                requestedAt?: string;
+                /** @example Dr. Karim Adel */
+                requestedBy?: string;
             } | null;
         };
         XrayImage: {
