@@ -1,4 +1,5 @@
 import type { RouteObject } from 'react-router'
+import { AssignedCasesPage } from '@/features/doctor/cases/AssignedCasesPage'
 import { DoctorQueuePage } from '@/features/doctor/queue/DoctorQueuePage'
 import { PriorityDetailsPage } from '@/features/doctor/queue/PriorityDetailsPage'
 import type { RouteHandle } from '@/layouts/AppShell'
@@ -13,4 +14,5 @@ export const doctorPages: RouteObject[] = [
       breadcrumb: (p, labels) => ['Priority Queue', labels[`patient:${p.visitId}`] ?? '…'],
     } satisfies RouteHandle,
   },
+  { path: 'cases', element: <AssignedCasesPage /> },
 ]
