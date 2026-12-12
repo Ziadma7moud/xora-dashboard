@@ -1,6 +1,6 @@
 export { AccountMenu, AccountMenuItem, type AccountMenuPage } from './AccountMenu'
 export { AccountStatusBadge } from './AccountStatusBadge'
-export { ActivityRow } from './ActivityRow'
+export { ActivityHeader, ActivityRow } from './ActivityRow'
 export { AIResultCard, type AIResultState } from './AIResultCard'
 export { AiUnavailableTag } from './AiUnavailableTag'
 export { Alert, type FeedbackType } from './Alert'

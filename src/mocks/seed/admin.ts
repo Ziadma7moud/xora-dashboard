@@ -87,7 +87,7 @@ const day = (days: number, hours: number, minutes: number) => {
 const entries: Entry[] = [
   [todayAt(10, 42), STAFF_IDS.omar, 'imaging', 'Uploaded X-ray for ER-2026-00418'],
   [todayAt(10, 31), STAFF_IDS.sara, 'users', 'Changed role for Dr. Salma Nour'],
-  [todayAt(8, 14), STAFF_IDS.karim, 'security', 'Account locked after failed sign-ins', 'failed'],
+  [todayAt(8, 14), STAFF_IDS.karim, 'auth', 'Account locked after failed sign-ins', 'failed'],
   [todayAt(7, 58), STAFF_IDS.mona, 'patients', 'Registered patient PT-004191'],
   [todayAt(7, 52), STAFF_IDS.mona, 'visits', 'Opened visit ER-2026-00428'],
   [todayAt(7, 48), STAFF_IDS.salma, 'clinical', 'Completed visit ER-2026-00417'],
