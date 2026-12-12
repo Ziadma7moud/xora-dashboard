@@ -10,6 +10,7 @@ const KINDS = {
   analysis: 7,
   notification: 8,
   diagnosis: 9,
+  activity: 10,
 } as const
 
 /** Stable id for seed data, e.g. `seedId('patient', 4182)`. */

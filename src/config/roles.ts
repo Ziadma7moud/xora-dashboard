@@ -41,6 +41,7 @@ export const roles: Record<Role, RoleConfig> = {
     label: 'Admin',
     jobTitle: 'System Administrator',
     searchPlaceholder: 'Search staff, roles or activity',
+    searchPath: '/admin/users',
   },
 }
 

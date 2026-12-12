@@ -3,7 +3,7 @@
 ## Summary
 
 The Radiology Technician and Doctor sections are fully built, and the Receptionist screens exist
-from earlier work. The Admin section is **not** built: it belongs to the other front-end teammate. Data goes through `src/api` and follows the contract in
+from earlier work. The Admin section is built. Data goes through `src/api` and follows the contract in
 `docs/api/openapi.yaml`, which is the source of truth. By default the app runs on an in-browser
 mock database; HTTP mode points it at Prism or the real back-end. The full patient flow (reception, first exam, X-ray,
 AI result, diagnosis, report, prescription, completion) was run in the browser against the real
@@ -19,7 +19,7 @@ end of this file, with details in `docs/figma-issues.md`.
 | Receptionist | **Built earlier:** Dashboard, Patient list and search, Register patient, Patient details, Edit patient, Emergency Visits, Create ER visit, Visit details, Priority queue. |
 | Shared (all roles) | Notifications, My Profile, Edit profile, Change password, Account menu, Log out. |
 | Doctor | **Built:** Dashboard, Priority Queue, patient priority details, Assigned Cases, and the case page: Overview, Patient information, Medical history, Request X-ray, X-ray & AI, Diagnosis, Medical report, Prescription, Complete case. |
-| Admin | **Not built** (placeholder pages). Other teammate. |
+| Admin | **Built:** Dashboard, User Management, Staff details, Add and Edit staff, Roles & Permissions, Departments, System Activity, Reports & Statistics, Settings. No accept-invite page (A21). |
 
 ## 2. API contract
 
@@ -56,9 +56,12 @@ npm run lint
   comment). The floating Demo panel described in `CLAUDE.md` does not exist yet.
 - To see a case without the AI in mock mode, open Karim Fouad (`ER-2026-00423`) as the doctor. In
   HTTP mode, stop the AI service before the last view is uploaded.
-- Mock mode sends the notifications but keeps no activity log. Only the back-end writes it.
+- Mock mode logs sign-ins, admin actions and completed visits; other activity lines are seeded. It
+  prints invite links in the browser console.
+- The Admin flow (add staff, accept invite, log in, change role and shift, deactivate, activity log)
+  was run in the browser against the real back-end.
 
-## 4. Code map (for the Admin teammate)
+## 4. Code map
 
 | What | Where |
 | --- | --- |
@@ -85,10 +88,8 @@ npm run lint
 
 **Mock DB:** one Zustand store saved to `localStorage` (`xora-db`) and synced across tabs, so one
 role's actions show up in the others. Bump `version` in `src/store/db.ts` when the seed shape
-changes. The Doctor endpoints in the contract are already mocked. The Admin write, roles,
-departments, activity, stats, settings and dashboard endpoints, `accept-invite` and the patient
-app are not mocked: add them under `src/mocks/server/` with the contract's paths (`GET /users`
-and `GET /users/{id}` exist).
+changes. The staff, doctor and admin endpoints are mocked. The patient app is not: add it under
+`src/mocks/server/` with the contract's paths.
 
 ## 5. Open questions
 

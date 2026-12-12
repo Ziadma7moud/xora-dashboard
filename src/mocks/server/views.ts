@@ -3,6 +3,7 @@ import { OPEN_STATUSES, MAX_WAIT_MINUTES } from '@/config/queue'
 import { ageOf } from '@/lib/patientRecord'
 import { db } from '@/store/db'
 import type {
+  ActivityLog,
   Analysis,
   AppNotification,
   ImagingRequest,
@@ -11,7 +12,14 @@ import type {
   Visit,
   VisitSummary,
 } from '@/types/models'
-import type { AnalysisRow, ImagingRow, NotificationRow, PatientRow, VisitRow } from '../rows'
+import type {
+  ActivityLogRow,
+  AnalysisRow,
+  ImagingRow,
+  NotificationRow,
+  PatientRow,
+  VisitRow,
+} from '../rows'
 import { notFound } from './router'
 
 /** A copy of a row without the field only the server uses. */
@@ -149,3 +157,15 @@ export function toImagingRequest(r: ImagingRow): ImagingRequest {
 }
 
 export const toNotification = (row: NotificationRow): AppNotification => without(row, 'userId')
+
+export function toActivityLog(row: ActivityLogRow): ActivityLog {
+  const actor = row.userId ? db().users.find((u) => u.id === row.userId) : undefined
+  return {
+    id: row.id,
+    at: row.at,
+    user: actor ? { id: actor.id, name: actor.name } : null,
+    action: row.action,
+    module: row.module,
+    result: row.result,
+  }
+}

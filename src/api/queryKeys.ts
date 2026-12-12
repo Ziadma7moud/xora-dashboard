@@ -1,4 +1,5 @@
 import type { ImagingStatus } from '@/types/domain'
+import type { ActivityParams, StaffListParams } from './admin'
 import type { ImagingListParams } from './imaging'
 import type { PatientListParams } from './patients'
 import type { VisitListParams } from './visitList'
@@ -51,5 +52,17 @@ export const queryKeys = {
     queue: () => ['reception-dashboard', 'queue'] as const,
     tasks: () => ['reception-dashboard', 'tasks'] as const,
   },
-  staff: (search = '') => ['staff', search] as const,
+  /** Admin reads: staff, roles, departments, activity, stats and settings. */
+  admin: {
+    dashboard: () => ['admin', 'dashboard'] as const,
+    staffList: (params: StaffListParams) => ['admin', 'staff', 'list', params] as const,
+    staffAll: () => ['admin', 'staff', 'all'] as const,
+    staffMember: (id: string) => ['admin', 'staff', 'member', id] as const,
+    roles: () => ['admin', 'roles'] as const,
+    departments: () => ['admin', 'departments'] as const,
+    departmentOverview: () => ['admin', 'departments', 'overview'] as const,
+    activity: (params: ActivityParams) => ['admin', 'activity', params] as const,
+    stats: (weeks: number) => ['admin', 'stats', weeks] as const,
+    settings: () => ['admin', 'settings'] as const,
+  },
 }

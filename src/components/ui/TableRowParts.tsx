@@ -59,13 +59,17 @@ export function CellText({
   children,
   muted,
   medium,
+  title,
 }: {
   children: ReactNode
   muted?: boolean
   medium?: boolean
+  /** Full text on hover, for a cell that may be cut off. */
+  title?: string
 }) {
   return (
     <p
+      title={title}
       className={cn(
         'truncate whitespace-nowrap',
         medium ? 'text-14-medium text-gray-800' : 'text-14-regular',

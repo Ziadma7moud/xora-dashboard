@@ -9,12 +9,13 @@ import type {
   ImagingRequest,
   ImagingRequestInput,
   Patient,
+  Permission,
   Prescription,
   Report,
   Visit,
   XrayImage,
 } from '@/types/models'
-import type { ImagingStatus } from '@/types/domain'
+import type { ImagingStatus, Role } from '@/types/domain'
 
 export type AccountRow = { userId: string; email: string; password: string }
 
@@ -66,3 +67,16 @@ export type AnalysisRow = Analysis & {
 }
 
 export type NotificationRow = AppNotification & { userId: string }
+
+/** One line of the admin's audit log. `userId` is `null` for the system's own steps. */
+export type ActivityLogRow = {
+  id: string
+  at: string
+  userId: string | null
+  module: string
+  action: string
+  result: 'success' | 'failed'
+}
+
+/** A role's saved permissions; name, description and locked permissions are fixed by the system. */
+export type RoleRow = { key: Role; permissions: Permission[] }

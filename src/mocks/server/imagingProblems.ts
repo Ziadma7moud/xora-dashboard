@@ -3,6 +3,7 @@ import { db } from '@/store/db'
 import { notify, saveAnalysis, saveImaging } from './effects'
 import { conflict, invalid, notFound, ok, route } from './router'
 import { findImaging, findPatient, findVisit, toAnalysis, toImagingRequest } from './views'
+import { logActivity } from './activity'
 
 function reasonOf(body: unknown): string {
   const reason = (body as { reason?: string }).reason?.trim()
@@ -29,6 +30,12 @@ export const imagingProblemRoutes = [
       title: 'Identity mismatch reported',
       body: `${findPatient(visit.patientId).fullName} · ${visit.visitCode}: radiology paused the imaging request. Reason: ${reason}`,
     }
+    logActivity(
+      user,
+      'imaging',
+      `Reported an identity mismatch on visit ${visit.visitCode}`,
+      'failed',
+    )
     notify({ role: 'receptionist' }, { ...message, link: `/visits/${visit.id}` })
     notify({ userId: request.requestedById }, { ...message, link: `/cases/${visit.id}` })
     return ok(toImagingRequest(held))

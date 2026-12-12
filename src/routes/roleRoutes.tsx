@@ -2,6 +2,17 @@ import type { ReactNode } from 'react'
 import { Navigate, type RouteObject } from 'react-router'
 import { navigation } from '@/config/navigation'
 import { roles } from '@/config/roles'
+import { AdminDashboardPage } from '@/features/admin/dashboard/AdminDashboardPage'
+import { AddStaffPage } from '@/features/admin/staff/AddStaffPage'
+import { ActivityPage } from '@/features/admin/activity/ActivityPage'
+import { ReportsPage } from '@/features/admin/reports/ReportsPage'
+import { SettingsPage } from '@/features/admin/settings/SettingsPage'
+import { DepartmentsPage } from '@/features/admin/departments/DepartmentsPage'
+import { RolesPage } from '@/features/admin/roles/RolesPage'
+import { EditStaffPage } from '@/features/admin/staff/EditStaffPage'
+import { StaffDetailsPage } from '@/features/admin/staff/StaffDetailsPage'
+import { crumbKey } from '@/features/admin/staff/useStaffMember'
+import { UserManagementPage } from '@/features/admin/users/UserManagementPage'
 import { DoctorDashboardPage } from '@/features/doctor/dashboard/DoctorDashboardPage'
 import { AiAnalysisPage } from '@/features/radiology/analysis/AiAnalysisPage'
 import { RadiologyDashboardPage } from '@/features/radiology/dashboard/RadiologyDashboardPage'
@@ -34,6 +45,7 @@ const dashboards: Partial<Record<Role, ReactNode>> = {
   receptionist: <ReceptionDashboardPage />,
   radiographer: <RadiologyDashboardPage />,
   doctor: <DoctorDashboardPage />,
+  admin: <AdminDashboardPage />,
 }
 
 /** Built pages per role. They replace the nav placeholder with the same path. */
@@ -62,6 +74,37 @@ const rolePages: Partial<Record<Role, RouteObject[]>> = {
     },
   ],
   doctor: doctorPages,
+  admin: [
+    { path: 'users', element: <UserManagementPage /> },
+    { path: 'roles', element: <RolesPage /> },
+    { path: 'departments', element: <DepartmentsPage /> },
+    { path: 'activity', element: <ActivityPage /> },
+    { path: 'reports', element: <ReportsPage /> },
+    { path: 'settings', element: <SettingsPage /> },
+    {
+      path: 'users/new',
+      element: <AddStaffPage />,
+      handle: { breadcrumb: ['User Management', 'Add staff member'] } satisfies RouteHandle,
+    },
+    {
+      path: 'users/:userId/edit',
+      element: <EditStaffPage />,
+      handle: {
+        breadcrumb: (p, labels) => [
+          'User Management',
+          labels[crumbKey(p.userId ?? '')] ?? '…',
+          'Edit',
+        ],
+      } satisfies RouteHandle,
+    },
+    {
+      path: 'users/:userId',
+      element: <StaffDetailsPage />,
+      handle: {
+        breadcrumb: (p, labels) => ['User Management', labels[crumbKey(p.userId ?? '')] ?? '…'],
+      } satisfies RouteHandle,
+    },
+  ],
   radiographer: [
     { path: 'requests', element: <ImagingRequestsPage /> },
     { path: 'history', element: <ImagingHistoryPage /> },

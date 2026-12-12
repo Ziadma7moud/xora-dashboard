@@ -8,7 +8,8 @@ function urlOf(base: string, { path, query }: TransportRequest): string {
   for (const [key, value] of Object.entries(query ?? {})) {
     if (value !== undefined && value !== '') params.set(key, String(value))
   }
-  const search = params.toString()
+  // The back-end rejects reserved characters in a query: a space must be %20 (not "+"), "*" %2A.
+  const search = params.toString().replace(/\+/g, '%20').replace(/\*/g, '%2A')
   return `${base.replace(/\/$/, '')}${path}${search ? `?${search}` : ''}`
 }
 

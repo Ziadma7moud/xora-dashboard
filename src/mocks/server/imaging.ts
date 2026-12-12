@@ -26,6 +26,7 @@ import {
   route,
 } from './router'
 import { findImaging, findPatient, findVisit, toAnalysis, toImagingRequest } from './views'
+import { logActivity } from './activity'
 
 /** JPG/PNG, max 20 MB. */
 const MAX_IMAGE_BYTES = 20 * 1024 * 1024
@@ -224,6 +225,11 @@ export const imagingRoutes = [
         startAnalysis(request, user!.name)
       }
     }
+    logActivity(
+      user,
+      'imaging',
+      `Uploaded the ${view} X-ray of visit ${findVisit(request.visitId).visitCode}`,
+    )
     return created(image)
   }),
 
