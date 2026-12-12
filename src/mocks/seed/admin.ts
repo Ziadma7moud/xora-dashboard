@@ -12,25 +12,25 @@ export const ROLE_DEFINITIONS: Record<
 > = {
   doctor: {
     name: 'Doctor',
-    description: 'Examines patients, orders X-rays and completes cases.',
+    description: 'Reviews cases, X-rays and AI results and makes the final clinical decision.',
     lockedPermissions: [],
     defaults: ['patients.view', 'imaging.view', 'analysis.view', 'clinical.view', 'clinical.write'],
   },
   receptionist: {
     name: 'Receptionist',
-    description: 'Registers patients and opens emergency visits.',
+    description: 'Registers patients, creates emergency visits and follows the priority queue.',
     lockedPermissions: [],
     defaults: ['patients.write', 'patients.view'],
   },
   radiographer: {
     name: 'Radiology Technician',
-    description: 'Verifies patients and uploads X-ray views.',
+    description: 'Verifies patients, uploads X-rays and monitors AI analysis. Cannot diagnose.',
     lockedPermissions: [],
     defaults: ['imaging.view', 'imaging.upload', 'analysis.view'],
   },
   admin: {
     name: 'Admin',
-    description: 'Manages staff, roles, settings and the activity log.',
+    description: 'Manages staff accounts, roles, permissions and system settings. No clinical access.',
     lockedPermissions: ['staff.manage', 'roles.manage'],
     defaults: ['staff.manage', 'roles.manage', 'activity.view', 'settings.manage'],
   },

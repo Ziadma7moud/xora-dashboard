@@ -4,6 +4,7 @@ import { navigation } from '@/config/navigation'
 import { roles } from '@/config/roles'
 import { AdminDashboardPage } from '@/features/admin/dashboard/AdminDashboardPage'
 import { AddStaffPage } from '@/features/admin/staff/AddStaffPage'
+import { RolesPage } from '@/features/admin/roles/RolesPage'
 import { EditStaffPage } from '@/features/admin/staff/EditStaffPage'
 import { StaffDetailsPage } from '@/features/admin/staff/StaffDetailsPage'
 import { crumbKey } from '@/features/admin/staff/useStaffMember'
@@ -71,6 +72,7 @@ const rolePages: Partial<Record<Role, RouteObject[]>> = {
   doctor: doctorPages,
   admin: [
     { path: 'users', element: <UserManagementPage /> },
+    { path: 'roles', element: <RolesPage /> },
     {
       path: 'users/new',
       element: <AddStaffPage />,
