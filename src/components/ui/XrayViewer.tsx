@@ -25,6 +25,12 @@ type XrayViewerProps = {
   overlayDefault?: boolean
   /** Shows "AI overlay: Off" as plain text, for roles that cannot view AI findings. */
   overlayLocked?: boolean
+  /** Controlled overlay: the toggle then shows on every view, also one without a box. */
+  overlay?: boolean
+  onOverlayChange?: (on: boolean) => void
+  /** The picture opened, or could not be opened. */
+  onLoad?: () => void
+  onBroken?: () => void
   onNotifyRadiology?: () => void
   onRetry?: () => void
   className?: string
@@ -61,16 +67,18 @@ function ToolButton({
 export function BoundingBoxOverlay({ box }: { box: BoundingBox }) {
   return (
     <div
-      className="absolute flex flex-col gap-1"
-      style={{ left: `${box.x}%`, top: `${box.y}%`, width: `${box.width}%` }}
+      className="absolute border-2 border-warning-300"
+      style={{
+        left: `${box.x}%`,
+        top: `${box.y}%`,
+        width: `${box.width}%`,
+        height: `${box.height}%`,
+      }}
     >
-      <span className="self-start rounded bg-warning-100 px-1.5 py-0.5 text-12-semibold whitespace-nowrap text-warning-800">
+      {/* Above the box, so the box itself sits exactly on the marked area. */}
+      <span className="absolute -top-0.5 -left-0.5 -translate-y-[calc(100%+4px)] rounded bg-warning-100 px-1.5 py-0.5 text-12-semibold whitespace-nowrap text-warning-800">
         {box.label ?? 'AI: suspected area'}
       </span>
-      <div
-        className="w-full border-2 border-warning-300"
-        style={{ aspectRatio: `${box.width} / ${box.height}` }}
-      />
     </div>
   )
 }
@@ -84,13 +92,18 @@ export function XrayViewer({
   lowQuality,
   overlayDefault = false,
   overlayLocked,
+  overlay: controlledOverlay,
+  onOverlayChange,
+  onLoad,
+  onBroken,
   onNotifyRadiology,
   onRetry,
   className,
 }: XrayViewerProps) {
   const rootRef = useRef<HTMLDivElement>(null)
   const [zoomIndex, setZoomIndex] = useState(2)
-  const [overlay, setOverlay] = useState(overlayDefault)
+  const [ownOverlay, setOwnOverlay] = useState(overlayDefault)
+  const overlay = controlledOverlay ?? ownOverlay
   const [brokenSrc, setBrokenSrc] = useState<string>()
   // A link that does not open (expired, or the file is gone) shows the error state.
   const shownState = state === 'loaded' && src && src === brokenSrc ? 'error' : state
@@ -139,11 +152,11 @@ export function XrayViewer({
             <Eye className="size-5" aria-hidden />
           </p>
         )}
-        {!overlayLocked && loaded && boxes.length > 0 && (
+        {!overlayLocked && loaded && (onOverlayChange || boxes.length > 0) && (
           <button
             type="button"
             aria-pressed={overlay}
-            onClick={() => setOverlay((v) => !v)}
+            onClick={() => (onOverlayChange ?? setOwnOverlay)(!overlay)}
             className="flex cursor-pointer items-center gap-3 text-12-medium text-gray-25"
           >
             AI overlay: {overlay ? 'On' : 'Off'}
@@ -159,7 +172,11 @@ export function XrayViewer({
               <img
                 src={src}
                 alt={alt}
-                onError={() => setBrokenSrc(src)}
+                onLoad={onLoad}
+                onError={() => {
+                  setBrokenSrc(src)
+                  onBroken?.()
+                }}
                 className="block max-h-[320px] max-w-[400px] rounded"
               />
             ) : (

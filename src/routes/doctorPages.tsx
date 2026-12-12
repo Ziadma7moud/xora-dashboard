@@ -4,6 +4,7 @@ import { HistoryPage } from '@/features/doctor/case/HistoryPage'
 import { OverviewPage } from '@/features/doctor/case/OverviewPage'
 import { PatientInfoPage } from '@/features/doctor/case/PatientInfoPage'
 import { RequestXrayPage } from '@/features/doctor/case/RequestXrayPage'
+import { XrayPage } from '@/features/doctor/case/XrayPage'
 import { AssignedCasesPage } from '@/features/doctor/cases/AssignedCasesPage'
 import { DoctorQueuePage } from '@/features/doctor/queue/DoctorQueuePage'
 import { PriorityDetailsPage } from '@/features/doctor/queue/PriorityDetailsPage'
@@ -36,6 +37,7 @@ export const doctorPages: RouteObject[] = [
       { index: true, element: <OverviewPage />, handle: caseCrumb() },
       { path: 'patient', element: <PatientInfoPage />, handle: caseCrumb('Patient information') },
       { path: 'history', element: <HistoryPage />, handle: caseCrumb('Medical history') },
+      { path: 'xray', element: <XrayPage />, handle: caseCrumb('X-ray & AI') },
       { path: 'request-xray', element: <RequestXrayPage />, handle: caseCrumb('Request X-ray') },
     ],
   },
